@@ -2981,7 +2981,7 @@ function cardArt(name,variant){
 // 絵は名前でCARD_ARTから引く
 const POOL=[
 ["集う戦士","",2,2,2,"gatherWarrior","登場時、カードを1枚引く。死亡時、見習い兵士(1/1)を1体召喚"],
-["旗手","",3,2,3,"banner","登場時、他の味方が2体以上いれば味方全体+1/+1。そうでなければ他の味方全体+1攻撃"],
+["旗手","",3,2,2,"banner","登場時、他の味方が2体以下なら他の味方全体+1/+1。3体以上なら他の味方全体+1/+0"],
 ["妖精の案内人","",1,1,1,"bounce","登場時、味方1体を手札に戻し、相手のモンスター1体に1ダメージ。フェアリーを戻したら1ドロー"],
 ["巫女","",3,1,4,"totem","味方全体+1攻撃。登場時、0コストのフェアリー1枚を手札に加える"],
 ["軍曹","",4,1,3,"token2BuffAll","登場時、見習い兵士(1/1)を2体召喚し、味方全体+1/+1"],
@@ -3049,7 +3049,7 @@ const POOL=[
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["大剣の乙女","",5,3,4,"greatswordMaiden","登場時、最大PP+1・リーダー3回復。最大PPを増やすたび1ドロー。ターン開始時、リーダー3回復・1ドロー"],
-["城壁の巨女","",5,3,4,"wallGiant","守護。死亡時、守護を持つ見習い兵士(1/1)を1体召喚"],
+["城壁の巨女","",5,3,5,"wallGiant","守護。死亡時、守護を持つ見習い兵士(1/1)を1体召喚"],
 ["戦場の暴君","",8,8,8,"tyrant","守護。味方が2体以上いるとき、全て破壊して破壊した枚数だけ安く出る。そのとき相手モンスター全体に破壊した枚数だけダメージ。3体以上破壊したら突進"],
 ["竜血の女王","",7,6,8,"dragonQueen","突進。モンスターにのみ3回攻撃。倒すたび相手リーダーに1ダメージ"],
 /* 2026-12-21追加: PPブースト4枚。通常プール(解放ショップには入れない)。
@@ -3108,7 +3108,7 @@ const POOL=[
    絵は仮絵(赤い「仮」バッジ入りプレースホルダー、本絵はComfyUI復旧後に差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["森羅の妖精王","",6,3,4,"fairyKing","疾走。登場時、0コストのフェアリー2枚を手札に加える。このターン、フェアリーを出すたび+1/+0"],
-["翠風の精霊","",5,3,4,"spiritWind","登場時、0コストのフェアリー3枚を手札に加える。場にいる間、自分のモンスターを召喚するたび相手モンスター1体に2ダメージ"],
+["翠風の精霊","",5,3,4,"spiritWind","登場時、0コストのフェアリー2枚を手札に加える。場にいる間、フェアリーを出すたび相手モンスター1体に2ダメージ"],
 ["歯車の調律師","",4,3,3,"gearTuner","守護。登場時、機械人形1枚を手札に加え、手札の機械人形全体+1/+0"],
 ["人形の巨神","",7,1,1,"dollGiant","登場時、このバトル中に破壊された自分の機械人形の数だけ相手モンスター全体にダメージを与え、自身+1/+1"]
 ];
@@ -4910,11 +4910,12 @@ function placeMonster(m,opp,slot,playedBefore,fromEdge,suppressOnSummon){
   setTimeout(()=>{if(G.summonedId===m.id){G.summonedId=null;
     const el=cardElById(m.id);if(el)el.classList.remove("summoned");}},520);
   landFx(m.id);
-  /* 翠風の精霊(2026-12-24 v5b): 場にいる間、自分のモンスターを召喚するたび
-     相手モンスター1体にランダムに2ダメージ。精霊自身の登場時には発動せず、
-     トークン召喚・コピー・ランダム召喚も数える。聖者の復活は召喚扱いしない。
-     登場時効果より先に発動する */
-  if(!(m.ability==="saint"&&m.revived)){
+  /* 翠風の精霊(2026-12-24調整): 場にいる間、フェアリーを出すたび
+     相手モンスター1体にランダムに2ダメージ。「フェアリー」は
+     疾風の妖精姫・森羅の妖精王と同じくフェアリートークン
+     (ability==="fairy")だけを指し、妖精系カードの召喚では発動しない。
+     精霊自身の登場時にも発動しない。登場時効果より先に発動する */
+  if(m.ability==="fairy"&&!(m.ability==="saint"&&m.revived)){
     const winds=s.field.filter(a=>a&&a.ability==="spiritWind"&&a.id!==m.id);
     for(const w of winds){
       const foes=side(!opp).field.map((x,i)=>x&&x.hp>0?i:-1).filter(i=>i>=0);
@@ -5087,7 +5088,7 @@ function onSummon(m,opp){
       G.message=sideName(opp)+"の森羅の妖精王！0コストのフェアリー"+added+"枚を手札に加えた";
       break;}
     case "spiritWind":{
-      const added=addFairiesToHand(opp,3,0);
+      const added=addFairiesToHand(opp,2,0);
       G.message=sideName(opp)+"の翠風の精霊！0コストのフェアリー"+added+"枚を手札に加えた";
       break;}
     case "gearTuner":{
@@ -5151,13 +5152,14 @@ function onSummon(m,opp){
       break;
     case "token2Plain":summonTokens(opp,2);break; // 旧炎の魔女。2026-12-22にコピー召喚へ変更し現行カードでは未使用
     case "banner":{
-      // 旗手(2026-12-24): 登場時に他の味方が2体以上いれば自身含め全体+1/+1、
-      // そうでなければ従来通り他の味方全体+1攻撃(どちらも登場時の永続バフ)
+      // 旗手(2026-12-24調整): 3c 2/2。バフは自分には適用しない。
+      // 他の味方が2体以下なら他の味方全体+1/+1、3体以上なら
+      // 他の味方全体+1/+0(どちらも登場時の永続バフ)
       const others=s.field.filter(x=>x&&x.id!==m.id).length;
-      if(others>=2){buffAll(opp,1,1);SFX.buff();
-        G.message=sideName(opp)+"の旗手！味方全体+1/+1";}
-      else{buffOthers(opp,m.id,1,0);
-        G.message=sideName(opp)+"の旗手！他の味方全体+1攻撃";}
+      if(others<=2){buffOthers(opp,m.id,1,1);SFX.buff();
+        G.message=sideName(opp)+"の旗手！他の味方全体+1/+1";}
+      else{buffOthers(opp,m.id,1,0);SFX.buff();
+        G.message=sideName(opp)+"の旗手！他の味方全体+1/+0";}
       break;}
     case "bounce":{
       // 妖精の案内人(2026-12-23): 味方バウンス+相手モンスター1体に1ダメージ
@@ -5589,7 +5591,8 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
       if(x.ability==="sweepKnight")sc+=foeCount>=2?3:(foeCount===1?0:-5);
       if(x.ability==="corpse")sc+=s.discard.some(c=>c.inDeck&&!c.isSpell)?3:-5;
       if(x.ability==="bloodPing")sc+=(foeCount>=1&&s.leaderHP>4)?2:-6; // 自傷2点込みで得なときだけ
-      if(x.ability==="banner"||x.ability==="token2BuffAll")sc+=ownCount>=3?2.5:-3;
+      if(x.ability==="banner")sc+=(ownCount-1)>=1&&(ownCount-1)<=2?2.5:(ownCount-1)>=4?1.5:-3; // 出し直しは他1〜2体で+1/+1が最効率
+      if(x.ability==="token2BuffAll")sc+=ownCount>=3?2.5:-3;
       // 指揮官の出し直しは、エンハンス(4PP・味方がいる)で全体+1/+1できるときだけ得
       if(x.ability==="commander")sc+=(ownCount>=2&&s.pp>=4)?2.5:-3;
       if(x.ability==="undeadLord")sc+=ownCount>=2?2:-3; // 出し直しは破壊する味方がいるときだけ得
@@ -7449,7 +7452,7 @@ function aiSummonScore(c,opp){
   else if(c.ability==="aoe2")
     sc+=(side(!opp).field.filter(m=>m).length>=2&&side(opp).leaderHP>4)?26:-30; // 2体以上+自傷込み
   else if(c.ability==="fairyKing")sc+=16+side(opp).hand.filter(x=>x.ability==="fairy").length*5; // 疾走+フェアリー2枚、フェアリーより先
-  else if(c.ability==="spiritWind")sc+=18; // フェアリー3枚+召喚のたび2ダメージ。先に出す
+  else if(c.ability==="spiritWind")sc+=14+Math.min(2,side(opp).hand.filter(x=>x.ability==="fairy").length)*4; // フェアリー2枚+フェアリーを出すたび2ダメージ。手札フェアリーより先に出す
   else if(c.ability==="gearTuner")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
   else if(c.ability==="dollGiant"){const x=side(opp).dollDeaths||0;
     sc+=x>=3?26:x===2?16:x===1?6:-16;} // 溜まってから出す
@@ -7748,6 +7751,7 @@ function aiThemeHold(c,opp,phase,useXenh){
     }
     if(ab==="dollGiant"){
       const xd=s.dollDeaths||0;
+      const spareGiant=s.hand.some(o=>o.id!==c.id&&o.ability==="dollGiant"); // 2枚目が手札にあれば1枚目は早めに切れる
       const kills=foeF.filter(d=>!d.shield&&d.hp<=xd).length;
       // 攻撃前に手札の人形を当てて倒せばカウントが増える。
       // その形なら巨神は攻撃後(post)まで貯める。
@@ -7757,10 +7761,10 @@ function aiThemeHold(c,opp,phase,useXenh){
         if(x.late&&noOther&&!foeF.length)return null;
         return "巨神のカウント0";
       }
-      if(xd===1&&kills<2&&!x.danger&&!x.late&&!noOther)
+      if(xd===1&&kills<2&&!spareGiant&&!x.danger&&!x.late&&!noOther)
         return "巨神のカウント不足";
       if(xd===2&&!foeF.length&&!x.late&&!noOther)return "巨神の対象なし";
-      if(xd===2&&kills===0&&foeF.length<=1&&!x.danger&&!x.late&&!noOther)
+      if(xd===2&&kills===0&&foeF.length<=1&&!spareGiant&&!x.danger&&!x.late&&!noOther)
         return "巨神を盤面が広がるまで温存";
     }
     if(ab==="dollRelay"&&s.hand.length>=7&&!x.handHas("dollQueen")&&
@@ -7812,7 +7816,7 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
   // 全体バフ系は味方が並んでから
   if(ab==="commander"&&useXenh)a+=own.length>=3?1.6:own.length===2?0.6:-2.0;
   if(ab==="token2BuffAll")a+=own.length>=3?2.6:own.length>=1?0.6:-0.6;
-  if(ab==="banner")a+=own.length>=3?2.4:own.length===2?1.2:own.length===1?0:-2.0;
+  if(ab==="banner")a+=own.length===2?2.2:own.length===1?1.2:own.length>=4?1.6:own.length===3?0.6:-2.0; // 他2体以下で+1/+1、3体以上で+1/+0(自分には付かない)。2体が最効率、4体でも打点は伸びる
   if(ab==="queenOrder")a+=own.length>=3?2.6:own.length>=1?0.6:-1.2;
   if(ab==="totem")a+=own.length>=3?1.2:own.length>=1?0.4:-0.4;
   // フィニッシャーは盤面/空きが整ってから
@@ -7841,7 +7845,7 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
   if(["manaSpring","spiritBlessing","timeShrineMaiden"].includes(ab))
     a+=s.maxPP<MAX_PP_CAP?1.0:-1.0; // ランプは先に
   if(prof==="fairy"){
-    if(ab==="spiritWind")a+=2.2; // 先に出して召喚のたび2ダメージを取る
+    if(ab==="spiritWind")a+=1.6+Math.min(2,x.handCount("fairy"))*0.8; // 先に出してフェアリーを出すたび2ダメージを取る(加える2枚も対象)
     if(ab==="fairyKing"){
       const fairies=x.handCount("fairy");
       a+=fairies>=1?2.2:1.2; // 自分でフェアリー2枚も加える。疾走フィニッシャー
@@ -7857,7 +7861,7 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
     }
     if(ab==="fairy"){
       if(x.fieldHas("fairyBlade")||x.fieldHas("fairyKing"))a+=1.4;
-      else if(x.fieldHas("spiritWind"))a+=1.6; // 召喚のたび2ダメージ
+      else if(x.fieldHas("spiritWind"))a+=1.6; // フェアリーを出すたび2ダメージ
       else if(c.fairyRush||s.fairyRushTurn)a+=1.0;
       else if(x.handHas("fairyBlade")||x.handHas("fairyKing"))a-=2.4;
     }
@@ -7887,6 +7891,7 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
     if(ab==="dollGiant"){
       const xd=s.dollDeaths||0;
       a+=xd>=4?3.2:xd===3?2.4:xd===2?0.8:xd===1?-2.4:-4.5;
+      if(s.hand.some(o=>o.id!==c.id&&o.ability==="dollGiant")&&xd>=1)a+=1.2; // 2枚目がある分、1枚目は早めに切れる
       if(foeF.length>=3&&xd>=2)a+=1.8;
       if(phase==="post")a+=0.8; // 人形トレード後の方がカウントが増える
     }
@@ -7937,9 +7942,11 @@ function aiCardValue(c,opp,phase,level,useXenh){
       if(phase==="pre"&&!foeField.some(m=>m.guard)&&c.attack+playable>=foe.leaderHP)v+=6;
       break;}
     case "spiritWind":{
-      const summons=s.hand.filter(x=>x.id!==c.id&&!x.isSpell).length;
-      v+=Math.min(3,Math.max(0,HAND_LIMIT-(s.hand.length-1)))*2.2
-        +Math.min(3,summons)*1.4+(foeField.length?0.8:-0.8);
+      // フェアリー2枚+フェアリーを出すたびランダム2ダメージ
+      // (加えた2枚+手札のフェアリーがトリガー対象)
+      const fairies=s.hand.filter(x=>x.id!==c.id&&x.ability==="fairy").length;
+      const fit=Math.min(2,Math.max(0,HAND_LIMIT-(s.hand.length-1)));
+      v+=fit*2.2+Math.min(3,fit+fairies)*(foeField.length?1.3:0.4);
       break;}
     case "gearTuner":{
       const fit=Math.max(0,Math.min(1,HAND_LIMIT-(s.hand.length-1)));
@@ -7990,7 +7997,7 @@ function aiCardValue(c,opp,phase,level,useXenh){
       const bladeUp=s.field.some(a=>a&&a.ability==="fairyBlade")||
         s.hand.some(x=>x.id!==c.id&&x.ability==="fairyBlade");
       v+=fit*(bladeUp?3.4:2.7)+1.6;break;} // 守護無視・必殺分
-    case "banner":v+=ownCount>=2?(ownCount+1)*1.7:ownCount*1.15-(ownCount===0?2.2:0);break; // 2体以上で全体+1/+1
+    case "banner":v+=ownCount===0?-2.2:ownCount<=2?ownCount*1.7:ownCount*1.05;break; // 他2体以下で他全体+1/+1、3体以上で他全体+1/+0(自分には付かない)
     case "totem":v+=1.15*ownCount;break; // 守護は削除済み
     case "paladinBuff":
       v+=ownCount>=1?4.6:-2.6;break; // 味方1人に+2/+2と聖なる盾
@@ -9335,11 +9342,12 @@ const FOUR_KINGS=[
    // 2026-12-23コンセプト7枚調整後: 竜血の女王1追加(鍛冶の見習い2->1)。
    // 適性測定2600戦92.8%(現行91.7%)
     // 2026-12-24 v5b: 氷の騎士1・戦場の指揮官1・竜血の女王1→歯車の調律師2・人形の巨神1
+    // 2026-12-24調整: 人形の巨神を2枚採用(城壁の巨女2→1と入替、20枚維持)
     deck:[["人形遣いの少女",2],["からくり職人",2],["人形工房の主",1],
      ["裏工房の調律士",2],["人形劇場の女王",2],["集う戦士",2],
-      ["水晶の獅子",2],["城壁の巨女",2],
+      ["水晶の獅子",2],["城壁の巨女",1],
       ["鍛冶の見習い",1],["戦場の指揮官",1],
-      ["歯車の調律師",2],["人形の巨神",1]]},
+      ["歯車の調律師",2],["人形の巨神",2]]},
   {id:"general",name:"総攻撃の将軍",theme:"展開",
    // 総攻撃の将軍をリーサルカードとした展開型。20枚固定・同じカード
    // 2枚まで(将軍2枚固定)で探した最強構成
