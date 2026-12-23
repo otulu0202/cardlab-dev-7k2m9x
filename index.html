@@ -698,6 +698,10 @@ button.priceBtn{background-color:#6e4c0e!important}
 #skillBtn{background-color:#46236e!important}
 #endTurnBtn{background-color:#265c31!important}
 #endTurnBtn:disabled{background-color:#3a4050!important}
+#coinBtn{background-color:#8a5c0a!important;color:#fff3d6;font-size:16px;padding:12px 16px;border:2px solid #ffd76a}
+#coinBtn:disabled{background-color:#5a4a22!important;opacity:.65}
+@media (max-width:640px){#coinBtn{font-size:15px;padding:10px 12px}}
+.ppBox .ppNum.ppOver{color:#ffd76a;text-shadow:2px 2px 0 rgba(0,40,70,.9),0 0 16px rgba(255,215,106,.8)}
 .choiceRow button.sel,.challengeBar button.sel,button.sel{background-color:#7a4414!important}
 button.selDeck{background-color:#265c31!important}
 .titlePanel button{padding-top:15px;padding-bottom:15px}
@@ -4071,7 +4075,7 @@ const G={
 function newSide(){return{leaderHP:20,leaderMaxHP:20,field:[null,null,null,null,null],hand:[],deck:[],discard:[],
   pp:0,maxPP:0,deaths:0,deathsThisTurn:0,played:0,overload:0,fatigue:0,
   sick:new Set(),rushOnly:new Set(),attacksUsed:{},buffed:new Set(),tempAtk:{},delayedDraws:[],
-  skillUsed:false,skillCD:0,fairyRushTurn:false};}
+  skillUsed:false,skillCD:0,fairyRushTurn:false,coin:false,ownTurns:0};}
 function side(opp){return opp?G.e:G.p;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* 例外の安全弁(2026-12-22 白画面/フリーズ対策): 非同期ループで例外が
@@ -4168,6 +4172,78 @@ function isAutoBattle(){
 function isChallengeManual(){
   return G.mode==="challenge"&&!!G.ch&&G.ch.kind==="challenge"
     &&G.ch.playMode==="manual";
+}
+/* 強化コイン(2026-12-24): 後攻補償。0PPで使えて、そのターンだけPP+2。
+   1回限り。付けるのは本編ボス戦(第3・6・9戦、敵ボス側)と
+   コード対戦(自動・手動とも後攻側)だけ。四天王・チャンピオン
+   (自分後攻固定)とチャレンジ・本編雑魚/エリートには付けない。
+   測定根拠: second-player-compensation-20261224.md
+   (先行勝率81.9%→強化コインで51.8%)。
+   コインは手札のカードではなくside.coinフラグで持つので、
+   マリガン交換・手札上限/燃焼・スカウト・デッキ保存/コードに混入しない。 */
+const COIN_PP=2;
+function useCoin(opp){
+  const s=side(opp);
+  if(!s||!s.coin)return false;
+  s.coin=false;s.pp+=COIN_PP;
+  addFloat(opp?"el":"pl","+2PP",true);
+  SFX.coin();
+  G.message=sideName(opp)+"の強化コイン！PP+2";
+  return true;
+}
+function queuedCoinPP(){
+  return G.queue&&G.queue.some(q=>q.type==="coin")?COIN_PP:0;
+}
+function clickCoin(){
+  if(busyBlock()||G.pending||!G.p||!G.p.coin)return;
+  if(G.animating||G.processingQueue||G.queue.length){
+    if(G.queue.some(q=>q.type==="coin"))return;
+    G.queue.push({type:"coin"});
+    G.message="強化コインの使用を予約したよ";
+    SFX.queue();processQueue();render();return;
+  }
+  if(useCoin(false))render();
+}
+/* AIのコイン使用判断は測定スクリプト(second-player-sim-20261224.js)の
+   前提に合わせる: 召喚ステップ開始時に「コインがなければ出せない
+   カードが出せる(強化コインはpp+2のカードか、4ターン目以降はpp+1でも)」
+   「2枚出しが可能になる」「カード+号令が可能になる(場2体以上)」
+   「エンハンス閾値に届く(戦場の指揮官は味方2体以上)」のいずれかで使う。 */
+function aiCoinBeneficial(opp){
+  const s=side(opp),bonus=COIN_PP,pp=s.pp;
+  if(!s.hand.length)return false;
+  const withCoin=s.hand.map(c=>({c:c,cost:playCostOf(c,opp,pp+bonus).cost}));
+  for(const x of withCoin){
+    if(x.cost>pp&&x.cost<=pp+bonus){
+      if(x.cost===pp+bonus)return true;
+      if((s.ownTurns||0)>=4)return true;
+    }
+  }
+  const costs=withCoin.map(x=>x.cost).filter(c=>c<=pp+bonus)
+    .sort((a,b)=>a-b);
+  for(let i=0;i<costs.length;i++)
+    for(let j=i+1;j<costs.length;j++){
+      const sum=costs[i]+costs[j];
+      if(sum>pp&&sum<=pp+bonus&&sum>=pp+bonus)return true;
+    }
+  const fieldN=s.field.filter(m=>m).length;
+  if(fieldN>=2&&!s.skillUsed){
+    for(const x of withCoin)
+      if(x.cost+2>pp&&x.cost+2<=pp+bonus)return true;
+  }
+  for(const c of s.hand){
+    const xc=XENHANCE_COST[c.ability];
+    if(xc&&pp<xc&&pp+bonus>=xc){
+      if(c.ability==="commander"&&fieldN<2)continue;
+      return true;
+    }
+  }
+  return false;
+}
+async function aiMaybeUseCoin(opp){
+  const s=side(opp);
+  if(!s||!s.coin||!aiCoinBeneficial(opp))return;
+  if(useCoin(opp)){render();await sleep(550);}
 }
 function makeCard(t){return{id:nextID++,name:t.name,emoji:t.emoji,cost:t.cost,attack:t.attack,
   hp:t.hp,maxHP:t.hp,ability:t.ability||"",text:t.text||"",isSpell:!!t.isSpell,
@@ -5477,6 +5553,7 @@ function startBattle(){
   G.e.leaderHP=ENEMY_HP[G.battle-1];G.e.leaderMaxHP=G.e.leaderHP;
   for(let i=0;i<4;i++){G.p.hand.push(G.p.deck.shift());G.e.hand.push(G.e.deck.shift());}
   G.p.maxPP=1;G.p.pp=1;G.e.maxPP=0;G.e.pp=0;
+  if(isBossBattle())G.e.coin=true; // 本編ボス戦だけ敵(後攻)に強化コイン
   const opp0=currentOpponent();
   G.message="第"+G.battle+"戦："+enemyName()
     +(opp0?"「"+opp0.title+"」"+"♥"+opp0.hp+"・"+opp0.deck:"")
@@ -5528,7 +5605,7 @@ function confirmMulligan(redraw){
     sleep(900).then(()=>{if(G.mode==="manual"&&G.screen==="battle")manualCpuTurn(true);});
     return;
   }
-  G.phase="player";
+  G.phase="player";G.p.ownTurns=1;
   render();
 }
 /* ================= セーブ(localStorage、使えない環境でも落ちない) ================= */
@@ -6464,7 +6541,7 @@ function handAvailPP(excludeId){
     .reduce((sum,q)=>{const c=G.p.hand.find(x=>x.id===q.cardId);
       return sum+(typeof q.cost==="number"?q.cost:
         (q.xenh?xenhanceCost(c,false):(c?effCost(c,false):0)));},0);
-  return G.p.pp-reserved;
+  return G.p.pp+queuedCoinPP()-reserved;
 }
 // 戦場の暴君の代替コスト召喚: 自分の場を全て破壊し、着地スロットを予約してから
 // 死亡時処理を通す(死亡時トークンで着地場所が埋まらないように)。
@@ -6497,7 +6574,7 @@ function enqueueSummon(id,useXenh){
   // エンハンスは予約分を引いた残りPPで自動判定(選択は受け付けない)
   let cost;
   if(isEnhanceCard(card)){
-    const info=playCostOf(card,false,G.p.pp-reservedPP);
+    const info=playCostOf(card,false,G.p.pp+queuedCoinPP()-reservedPP);
     useXenh=info.xenh;cost=info.cost;
   }else if(card.ability==="tyrant"){
     // 先行入力でも選択なし。予約済み召喚が先に場へ出る分も見込んで、
@@ -6510,7 +6587,7 @@ function enqueueSummon(id,useXenh){
   }else{
     cost=useXenh?xenhanceCost(card,false):effCost(card,false);
   }
-  if(cost>G.p.pp-reservedPP){
+  if(cost>G.p.pp+queuedCoinPP()-reservedPP){
     G.message="PPが足りないよ(コスト"+cost+"／PP"+G.p.pp+(reservedPP?"・予約分"+reservedPP:"")+")";
     render();return;}
   const queuedSummons=G.queue.filter(q=>q.type==="summon")
@@ -6712,8 +6789,9 @@ async function processQueue(){
   try{
   while(G.queue.length&&G.phase==="player"){
     if(G.pending)break; // 対象選択が終わるまで待つ(applyPending等から再開)
-    if(G.queue[0].type==="summon"&&G.animating){await sleep(80);continue;}
+    if((G.queue[0].type==="summon"||G.queue[0].type==="coin")&&G.animating){await sleep(80);continue;}
     const q=G.queue.shift();
+    if(q.type==="coin"){useCoin(false);render();continue;}
     if(q.type==="summon"){
       if(G.p.hand.some(c=>c.id===q.cardId))await playHandNow(q.cardId,{xenh:q.xenh});
       render();continue;
@@ -6978,6 +7056,7 @@ async function endTurnInner(){
 async function challengeManualCpuTurn(){
   const ch=G.ch;
   if(!ch||!isChallengeManual())return;
+  G.e.ownTurns++;
   const runId=ch.runId;
   const alive=()=>G.mode==="challenge"&&G.ch===ch&&ch.runId===runId;
   G.p.deathsThisTurn=0;G.e.deathsThisTurn=0;
@@ -6997,6 +7076,7 @@ async function challengeManualCpuTurn(){
   startPlayerTurn();
 }
 async function cpuTurn(){
+  G.e.ownTurns++;
   G.p.deathsThisTurn=0;G.e.deathsThisTurn=0;
   const e=G.e;
   e.maxPP=Math.min(10,e.maxPP+1);
@@ -7725,6 +7805,7 @@ async function aiPlayCard(opp,card,useXenh){
   return true;
 }
 async function aiSummonStep(opp,smart,reservePP,phase,level){
+  await aiMaybeUseCoin(opp);
   const s=side(opp);
   const lv=level||aiLevelFor(opp);
   if(smart&&lv>=6){
@@ -8096,6 +8177,7 @@ function aiTarget(opp,attacker,level){
   return (!canFace||guards.length)?{type:"monster",id:foe.field[alive[0]].id}:{type:"leader"};
 }
 function startPlayerTurn(){
+  G.p.ownTurns++;
   G.p.deathsThisTurn=0;G.e.deathsThisTurn=0;
   onTurnEndAbilities(true);
   const p=G.p;
@@ -9213,7 +9295,7 @@ async function aiSmartActions(opp,level){
   await aiAttackPhase(opp,level); // 突進・疾走の即時攻撃(2026-12-22)
 }
 async function challengeAiTurn(opp,firstTurn){
-  const s=side(opp);
+  const s=side(opp);s.ownTurns++;
   G.p.deathsThisTurn=0;G.e.deathsThisTurn=0;
   if(!firstTurn){
     s.maxPP=Math.min(10,s.maxPP+1);
@@ -9736,6 +9818,7 @@ function startVersusBattle(){
   const retP=aiMulligan(false,6),retE=aiMulligan(true,6);
   const first=ch.firstIsMe?G.p:G.e,second=ch.firstIsMe?G.e:G.p;
   first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
+  second.coin=true; // コード対戦(自動)は後攻側に強化コイン
   G.message="デッキコード対戦 第"+ch.battles+"戦(現在"+ch.wins+"勝"+ch.losses
     +"敗・10勝先取)。先行は"+(ch.firstIsMe?"あなた":"相手")
     +"。両者とも一番賢いAIが操作するよ"
@@ -9805,6 +9888,7 @@ function startManualBattle(){
   aiMulligan(true,6); // 相手は一番賢いAIが自動マリガン
   const first=ch.firstIsMe?G.p:G.e,second=ch.firstIsMe?G.e:G.p;
   first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
+  second.coin=true; // コード対戦(手動)は後攻側に強化コイン
   G.message="手動対戦 第"+ch.battles+"戦「"+ch.deckName+"」vs「"+ch.oppName
     +"」。先行は"+(ch.firstIsMe?"あなた":"相手")
     +"。敵は一番賢いAIが操作するよ。マリガン：引き直したいカードを選んでね";
@@ -9819,6 +9903,7 @@ function manualRematch(){
 // 手動対戦の敵ターン: 一番賢いAI(level6)の判断をそのまま使う
 async function manualCpuTurn(firstTurn){
   if(G.mode!=="manual"||!G.ch)return;
+  G.e.ownTurns++;
   G.p.deathsThisTurn=0;G.e.deathsThisTurn=0;
   const e=G.e;
   if(!firstTurn){
@@ -10222,8 +10307,8 @@ function cardHtml(m,opts){
   }else if(inHand&&!opp){
     const playable=G.phase==="player"&&!G.pending&&G.p&&
       (m.ability==="tyrant"
-        ?cost<=G.p.pp // 場に味方がいれば自動破壊、空なら8PP。どちらも出せる
-        :cost<=G.p.pp&&(m.isSpell?(m.ability==="premonition"?G.p.field.some(x=>x):true)
+        ?cost<=G.p.pp+queuedCoinPP() // 場に味方がいれば自動破壊、空なら8PP。どちらも出せる
+        :cost<=G.p.pp+queuedCoinPP()&&(m.isSpell?(m.ability==="premonition"?G.p.field.some(x=>x):true)
         :firstEmpty(false)>=0));
     cls+=playable?" playable":" unplayable";
   }
@@ -10284,7 +10369,14 @@ function ppBoxHtml(opp){
   const s=side(opp);let dots="";
   for(let i=0;i<10;i++)if(i<s.maxPP)dots+='<span class="ppDot'+(i<s.pp?" on":"")+'"></span>';
   return '<div class="ppBox"><div class="ppLabel">'+(opp?"相手":"自分")+' PP</div>'
-    +'<div class="ppNum">'+s.pp+" / "+s.maxPP+'</div><div class="ppDots">'+dots+"</div></div>";
+    +'<div class="ppNum'+(s.pp>s.maxPP?" ppOver":"")+'">'+s.pp+" / "+s.maxPP+'</div><div class="ppDots">'+dots+"</div></div>";
+}
+function coinBtnHtml(){
+  if(!G.p||(!G.p.coin&&!queuedCoinPP()))return "";
+  const queued=queuedCoinPP()>0;
+  return '<button id="coinBtn" onclick="clickCoin()" title="強化コイン"'
+    +((G.phase==="player"&&!G.pending&&!queued)?"":" disabled")
+    +">"+px("coin")+" +2PP</button>";
 }
 function skillBtnHtml(){
   const cd=G.p.skillUsed?'<span class="cd">このターンは使用済み</span>':"";
@@ -10406,7 +10498,7 @@ function battleHtml(){
   h+='<div class="centerBand">'
     +'<div class="centerSide">'+ppBoxHtml(true)
     +'<div class="sideCounts">'+px("oni")+" "+px("deck")+G.e.deck.length+"・"+px("trash")+G.e.discard.length
-    +"・"+px("hand")+G.e.hand.length+"/"+HAND_LIMIT+delayedDrawHtml(true)+"</div></div>"
+    +"・"+px("hand")+G.e.hand.length+"/"+HAND_LIMIT+(G.e.coin?"・"+px("coin"):"")+delayedDrawHtml(true)+"</div></div>"
     +'<div class="leaderStack">'
     +'<div id="enemyLeader" class="leader'+(leaderTargetable?" targetable":"")
     +(fxLeaderBlastUntil>Date.now()?" leaderExploding":"")
@@ -10426,13 +10518,13 @@ function battleHtml(){
     +"</div>"
     +'<div class="centerSide right">'+ppBoxHtml(false)
     +'<div class="sideCounts">'+px("person")+" "+px("deck")+G.p.deck.length+"・"+px("trash")+G.p.discard.length
-    +"・"+px("hand")+G.p.hand.length+"/"+HAND_LIMIT+delayedDrawHtml(false)+"</div></div>"
+    +"・"+px("hand")+G.p.hand.length+"/"+HAND_LIMIT+(G.p.coin?"・"+px("coin"):"")+delayedDrawHtml(false)+"</div></div>"
     +"</div>";
   h+=fieldHtml(false);
   // 操作(号令・ターン終了 / チャレンジ観戦)
   h+='<div id="controlsBar">'
     +(isChAuto?challengeControlsHtml()
-      :'<div id="controls" style="flex:1">'+skillBtnHtml()
+      :'<div id="controls" style="flex:1">'+skillBtnHtml()+coinBtnHtml()
       +'<button id="endTurnBtn" onclick="endTurn()" '
       +((G.phase==="player"&&!G.animating&&!G.pending&&!G.queue.length)?"":"disabled")
       +">ターン終了 "+px("play")+"</button></div>")
@@ -11393,6 +11485,8 @@ function mulliganHtml(){
       ?'<span class="chip">'+px("trophy")+" 第"+G.ch.battles+"戦</span>"
        +'<span class="chip">先行 あなた</span>'
        +'<span class="chip">'+px("oni")+px("heart")+G.e.leaderHP+"</span>":"")
+    +(G.p.coin?'<span class="chip">'+px("coin")+" 自分+2PP</span>":"")
+    +(G.e.coin?'<span class="chip">'+px("coin")+" 相手+2PP</span>":"")
     +"</div>"
     +'<div class="mulliganCards">';
   for(const c of G.p.hand){
@@ -12425,14 +12519,15 @@ function handDragDroppable(card){
   }else if(card.ability!=="tyrant"&&G.p.field.filter(m=>m).length+queuedSummons>=5)return false;
   const reservedPP=(G.animating||G.processingQueue||G.queue.length)
     ?queuedReservedPP():0;
+  const availPP=G.p.pp+queuedCoinPP()-reservedPP;
   if(isEnhanceCard(card))
-    return playCostOf(card,false,G.p.pp-reservedPP).cost<=G.p.pp-reservedPP;
+    return playCostOf(card,false,availPP).cost<=availPP;
   if(card.ability==="tyrant"){
     const bodies=G.p.field.filter(m=>m).length+queuedSummons;
     const cost=bodies>0?Math.max(0,effCost(card,false)-bodies):effCost(card,false);
-    return cost<=G.p.pp-reservedPP;
+    return cost<=availPP;
   }
-  return effCost(card,false)<=G.p.pp-reservedPP;
+  return effCost(card,false)<=availPP;
 }
 // ドラッグ中の見た目(元カードの半透明・場のハイライト・ゴーストの可否色)を付け直す。
 // render()の差分描画はclass属性を新しいHTMLに同期するため、手で付けた
