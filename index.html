@@ -2992,7 +2992,7 @@ const POOL=[
 ["水晶の獅子","",6,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
 ["不死の軍団長","",3,2,2,"undeadLord","聖なる盾。登場時、他の味方1体を破壊し、4/4を1体召喚"],
 ["女王の号令","",6,2,2,"queenOrder","疾走。登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+1"],
-["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない。エンハンス3：+1/+1"],
+["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない"],
 ["聖盾の騎士","",3,3,2,"shieldKnight","聖なる盾"],
 ["盾授けの僧侶","",3,2,3,"shieldPriest","登場時、味方1体に聖なる盾"],
 ["凍結の魔女","",3,2,3,"freezeWitch","登場時、相手1体を凍結"],
@@ -4392,7 +4392,7 @@ function enhanceLabel(kind){
    自動でエンハンスのコストを消費して追加効果が発動する。
    PPが足りなければ通常コストで出る。
    ショップの「強化」(enh)とは別物。対象は能力キーで引く。 */
-const XENHANCE_COST={commander:4,doubleStorm:8,fairyTamer:3}; // 戦場の指揮官: エンハンス4 / 双頭のドラゴン: エンハンス8 / 妖精使い: エンハンス3(2026-12-23。暗殺者は4コスト化でエンハンス廃止)
+const XENHANCE_COST={commander:4,doubleStorm:8}; // 戦場の指揮官: エンハンス4 / 双頭のドラゴン: エンハンス8(妖精使いのエンハンス3は2026-12-24廃止)
 function isEnhanceCard(c){return !!(c&&XENHANCE_COST[c.ability]);}
 // 今このカードを出したら実際に払うコストとエンハンス発動可否。
 // availPP省略時は現在の残りPPで判定する(先行入力キューでは予約分を引いた値)。
@@ -4871,7 +4871,7 @@ function onCardPlayed(opp,playedCard){
   }
 }
 function resetXenhStatBuff(m){
-  // エンハンスで付いたスタッツ(双頭+3/+3・妖精使い+1/+1)は手札に戻ると消える
+  // エンハンスで付いたスタッツ(双頭+3/+3)は手札に戻ると消える
   if(m&&m.xenhStatBuff){m.attack-=m.xenhStatBuff[0];m.maxHP-=m.xenhStatBuff[1];
     m.hp=Math.min(m.hp,m.maxHP);delete m.xenhStatBuff;}
 }
@@ -5042,11 +5042,9 @@ function onSummon(m,opp){
   const a=m.ability,s=side(opp);
   switch(a){
     case "fairyTamer":{
-      // 妖精使い(2026-12-24底上げ): フェアリーは常時0コスト。エンハンス3は+1/+1のみ
-      if(m.xenhUsed&&!m.xenhStatBuff){m.attack+=1;m.hp+=1;m.maxHP+=1;m.xenhStatBuff=[1,1];SFX.buff();}
+      // 妖精使い(2026-12-24底上げ): フェアリーは常時0コスト。エンハンスは同日廃止
       const added=addFairiesToHand(opp,2,0);
-      G.message=sideName(opp)+"が0コストのフェアリー"+added+"枚を手札に加えた！"
-        +(m.xenhUsed?"(エンハンス！+1/+1)":"");
+      G.message=sideName(opp)+"が0コストのフェアリー"+added+"枚を手札に加えた！";
       break;}
     case "fairyTrio":
       // 花園の妖精(2026-12-23変更): 登場時効果はなく、場を離れたときに発動(onDeath/bounce)
@@ -8008,9 +8006,7 @@ function aiCardValue(c,opp,phase,level,useXenh){
       // 疾風の妖精姫が手札/場にいれば、フェアリー連打でリーサル打点になる分を加算
       const bladeUp=s.field.some(a=>a&&a.ability==="fairyBlade")||
         s.hand.some(x=>x.id!==c.id&&x.ability==="fairyBlade");
-      // エンハンス3: +1/+1。フェアリーは出したターンに出せない
-      // (召喚制限)ので、温存前提で割引いて評価する
-      if(useXenh)v+=1.05;
+      // フェアリーは出したターンに出せない(召喚制限)ので、温存前提で割引いて評価する
       v+=fit*(bladeUp?1.9:1.35);break;}
     case "fairyTrio":{
       // 花園の妖精: 場を離れたとき0コストフェアリー2枚(遅効性を割引。
