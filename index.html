@@ -3158,7 +3158,7 @@ const POOL=[
 ["死体集め","",3,2,2,"corpseGrant","登場時、味方全員に「倒されたら見習い兵士(1/1)を1体召喚」を付与"],
 ["水晶の獅子","",7,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
 ["不死の軍団長","",3,1,2,"undeadLord","死亡時、不死の巨兵(3/3)を1体召喚"],
-["女王の号令","",6,2,2,"queenOrder","登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+0"],
+["女王の号令","",6,2,2,"queenOrder","疾走。登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+0"],
 ["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない"],
 ["聖盾の騎士","",3,3,2,"shieldKnight","聖なる盾"],
 ["盾授けの僧侶","",3,2,3,"shieldPriest","登場時、味方1体に聖なる盾"],
@@ -3241,7 +3241,7 @@ const POOL=[
 /* 2026-12-22追加: レジェンド「戦場の指揮官」。通常プール(解放ショップには入れない)。
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["戦場の指揮官","",4,3,3,"commander","突進。登場時、他の味方全体+1/+0"],
+["戦場の指揮官","",4,3,3,"commander","突進。登場時、味方全員(自身を含む)+1/+1"],
 /* 2026-12-22: 石像女神を削除し、宝石少女を初期デッキ+通常プールへ(敵専用ではなくなる。
    解放ショップには入れない)。デッキコードのカタログではLATE_CARDS扱いにして
    既存の番号(敵初期デッキ枠)を守る(DECK_CODE_CARDS参照) */
@@ -3294,7 +3294,7 @@ const POOL=[
 /* 2026-12-24追加: 1枚再展開「招集の伝令」。通常プール。絵は仮絵
    (TEMP_ART_ALIASESで捨て身の伝令を流用、本絵が来たら差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["招集の伝令","",5,1,1,"summon2cost","登場時、2コストのカードをランダムに3枚召喚する(登場時効果も発動)"],
+["招集の伝令","",5,1,1,"summon2cost","登場時、2コストのカードをランダムに2枚召喚し(登場時効果も発動)、味方全員(自身を含む)+1/+1"],
 /* 2026-12-24: 初期デッキ専用のくくりを廃止し、初期デッキ4種も通常出現プールへ
    (報酬・ショップ・ガチャ・敵ランダムデッキ・ランダム召喚に出る)。
    初期デッキ自体の構成は従来通り。デッキコードのカタログ番号はSTARTER枠のまま不変。 */
@@ -4655,7 +4655,7 @@ function syncDollQueenAura(opp){
 function hasStorm(m,opp,playedBefore){
   if(m.ability==="mechDoll"&&m.dollQueenBuff)return true; // 女王の加護で疾走
   const a=m.ability;
-  if(["storm","ancientDragon","finalDragon","revengeStorm","stormCommander","doubleStorm","fairyBlade"].includes(a))return true;
+  if(["storm","ancientDragon","finalDragon","revengeStorm","stormCommander","doubleStorm","fairyBlade","queenOrder"].includes(a))return true; // 女王の号令は2026-12-24に疾走を復活
   if(a==="bloodPaladin"&&side(opp).leaderHP<=10)return true;
   if(a==="awakenWhelp"&&side(opp).maxPP>=7)return true;
   return false;
@@ -5292,11 +5292,15 @@ function onSummon(m,opp){
       break;}
     case "doubleStorm":
       break; // 双頭のドラゴン: 疾走・2回攻撃のみ(エンハンス廃止)
-    case "commander":
-      // 戦場の指揮官(2026-12-24シンプル化): 4c 3/3 突進、他の味方全体+1/+0
-      buffOthers(opp,m.id,1,0);SFX.buff();
-      G.message=sideName(opp)+"の"+m.name+"！他の味方全体+1/+0";
-      break;
+    case "commander":{
+      // 戦場の指揮官(2026-12-24変更): 4c 3/3 突進(本人が突進)。
+      // 登場時、味方全員(自身を含む)+1/+1。味方への突進付与ではない。
+      let buffed=0;
+      for(const a of s.field)if(a){
+        a.attack+=1;a.hp+=1;a.maxHP+=1;buffed++;}
+      SFX.buff();
+      G.message=sideName(opp)+"の"+m.name+"！味方"+buffed+"体が+1/+1";
+      break;}
     // 軍曹(2026-12-24変更): 3c 2/2疾走。登場時効果なし(旧・兵士2体召喚は廃止)
     case "randomPingDraw":{
       // 猛進の騎兵(2026-12-24変更): 突進。登場時、手札のカード1枚に
@@ -5364,7 +5368,7 @@ function onSummon(m,opp){
       // 不死の軍団長(2026-12-24変更): 死亡時召喚のみ。守護なし・登場時効果なし
       break;
     case "queenOrder":{
-      // 女王の号令(2026-12-24シンプル化): 鉄壁の騎士召喚+味方全体+1/+0
+      // 女王の号令(2026-12-24変更): 本体に疾走を復活。鉄壁の騎士召喚+味方全体+1/+0(自身・騎士含む)
       const slot=firstEmpty(opp);
       if(slot>=0){const t=makeCard(poolByName("鉄壁の騎士"));
         placeMonster(t,opp,slot,0,false);}
@@ -5647,14 +5651,15 @@ async function summonFateGoddess(m,opp){
   G.message=sideName(opp)+"の"+m.name+"！"+count+"体を召喚した";
   render();
 }
-/* 招集の伝令(2026-12-24追加): 5コスト1/1。登場時、全てのカード
+/* 招集の伝令(2026-12-24変更): 5コスト1/1。登場時、全てのカード
    (カード一覧のメイン枠=出現プール+初期デッキ専用。トークン・
    お荷物・戦場の暴君は含まない)の中から2コストのカードを
-   ランダムにSUMMON_2COST_COUNT枚召喚する。登場時効果も発動する
-   (運命の女神と違い抑制しない)。封印(登場OFF)カードは含まない。
-   同名の重複もあり得る。場の空きが足りなければその分だけ。
+   ランダムにSUMMON_2COST_COUNT枚召喚し(登場時効果も発動)、
+   その後味方全員(自身・召喚したカードを含む)+1/+1する。
+   封印(登場OFF)カードは含まない。同名の重複もあり得る。
+   場の空きが足りなければ召喚はその分だけ(+1/+1は発動する)。
    プレイヤーの対象選択が複数発生する場合はpendingキューで順に選ぶ。 */
-let SUMMON_2COST_COUNT=3; // 測定で強すぎれば2に減らす(2026-12-24)
+let SUMMON_2COST_COUNT=2; // 2026-12-24変更: 3枚→2枚+味方全員+1/+1
 function summon2CostCandidates(){
   return cardListMainTemplates().filter(c=>!c.isSpell&&c.cost===2&&
     !isCardAppearanceOff(c.name));
@@ -5664,8 +5669,16 @@ async function summon2CostCards(m,opp){
   const space=s.field.filter(x=>!x).length;
   const cand=summon2CostCandidates();
   const count=Math.min(space,SUMMON_2COST_COUNT,cand.length?SUMMON_2COST_COUNT:0);
+  const buffAll=()=>{
+    let n=0;
+    for(const a of s.field)if(a){a.attack+=1;a.hp+=1;a.maxHP+=1;n++;}
+    if(n)SFX.buff();
+    return n;
+  };
   if(count<=0){
-    G.message=sideName(opp)+"の"+m.name+"！召喚できるカードがなかった";
+    const n=buffAll();
+    G.message=sideName(opp)+"の"+m.name+"！招集はできなかったが、味方"+n+"体が+1/+1";
+    render();
     return;
   }
   const picked=[];
@@ -5686,8 +5699,10 @@ async function summon2CostCards(m,opp){
       if(G.phase==="finished")break;
     }
   }finally{G._reinforceSummon=false;}
-  if(G.phase!=="finished")
-    G.message=sideName(opp)+"の"+m.name+"！"+count+"枚を招集した";
+  if(G.phase!=="finished"){
+    const n=buffAll();
+    G.message=sideName(opp)+"の"+m.name+"！"+count+"枚を招集し、味方"+n+"体が+1/+1";
+  }
   render();
 }
 // 登場時ダメージ(対象モンスター)。聖盾は防ぐ
@@ -7648,7 +7663,7 @@ function aiSummonScore(c,opp){
   else if(c.ability==="dollMaker"||c.ability==="dollWorkshop")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
   else if(c.ability==="draw1")sc+=14; // 2/2+1ドロー
   else if(c.ability==="commander"){
-    // 4c 3/3突進+他の味方全体+1/+0。他の召喚の後に回す
+    // 4c 3/3突進(本人)+味方全員(自身含む)+1/+1。他の召喚の後に回す
     const own=side(opp).field.filter(m=>m).length;
     sc+=own>=2?-4:-12;}
   else if(c.ability==="fairyBlade")
@@ -7664,7 +7679,8 @@ function aiSummonScore(c,opp){
     sc+=stormInHand?34:side(opp).hand.length>1?16:6;}
   else if(c.ability==="summon2cost"){
     const space3=side(opp).field.filter(x=>!x).length;
-    sc+=space3>=4?26:space3===3?16:4;} // 招集の伝令: 本体+2コスト複数体
+    const own3=side(opp).field.filter(x=>x).length;
+    sc+=space3>=3?26:space3===2?16:own3>=3?10:4;} // 招集の伝令: 本体+2コスト2体+全体+1/+1
   else if(c.ability==="drawHeal2")sc+=14;
   else if(c.ability==="drawHeal3")sc+=14;
   else if(c.ability==="tempPP2")sc+=16; // 次ターンのPP+2は早く出すほど得
@@ -7857,8 +7873,9 @@ function aiThemeHold(c,opp,phase,useXenh){
       if(!lethal)return "疾走を猛進の騎兵の後まで温存";
     }
   }
-  // 招集の伝令: 本体+1体分しか空きがなければ温存(1枚再展開の価値が落ちる)
-  if(ab==="summon2cost"&&space<=2&&!x.danger&&!x.late&&!noOther&&
+  // 招集の伝令: 空きが本体+1体分以下でも、味方が並んでいれば
+  // 全体+1/+1で十分元が取れるので温存しない。盤面も薄いときだけ温存
+  if(ab==="summon2cost"&&space<=2&&own.length<=1&&!x.danger&&!x.late&&!noOther&&
      (s.ownTurns||0)<8)
     return "招集の空き不足";
   if(ab==="dragonQueen"){
@@ -8143,9 +8160,10 @@ function aiCardValue(c,opp,phase,level,useXenh){
       break;}
     case "draw1":v+=2.0;break;
     case "gatherWarrior":v+=1.7;break; // 死亡時見習い兵士1体
-    case "commander":
-      v+=1.2+ownCount*1.05; // 突進+他の味方全体+1/+0
-      break;
+    case "commander":{
+      // 本人が突進+味方全員(自身含む)+1/+1
+      v+=(ownCount+1)*1.85+0.6;
+      break;}
     case "token2Plain":v+=tokens(2);break;
     case "corpseGrant":
       // 味方全員(自身含む)に死亡時1/1。並んでいるほど得
@@ -8190,13 +8208,13 @@ function aiCardValue(c,opp,phase,level,useXenh){
         (x.ability==="mechDoll"&&s.field.some(a=>a&&a.ability==="dollQueen")));
       v+=1.2+(stormT?3.6:others.length?2.0:-2.2);break;}
     case "summon2cost":{
-      // 2コストを複数体召喚(登場時効果あり)。候補の平均スタッツ+
-      // 効果分で評価し、空き不足で出ない分は割り引く
+      // 2コストを2体召喚(登場時効果あり)+味方全員(自身・召喚分含む)+1/+1。
+      // 候補の平均スタッツ+効果分+全体バフ分で評価する
       const cand=summon2CostCandidates();
       const avg=cand.length?cand.reduce((sum,x)=>sum+x.attack*1.05+x.hp*0.8,0)/cand.length:3;
       const n=Math.min(SUMMON_2COST_COUNT,Math.max(0,space-1));
-      if(n<=0){v-=5.5;break;}
-      v+=n*(avg+0.9)-(SUMMON_2COST_COUNT-n)*1.2;break;}
+      v+=n*(avg+0.9)-(SUMMON_2COST_COUNT-n)*1.2+(ownCount+1+n)*1.85;
+      break;}
     case "storm":v+=1.4;break; // 疾走(軍曹など即時打点)
     case "corpseReturn":{
       const cand=s.discard.filter(x=>x.inDeck&&!x.isSpell);
@@ -8216,8 +8234,9 @@ function aiCardValue(c,opp,phase,level,useXenh){
         v+=aiThreatValue(d,!opp)*0.55+(d.guard?1.6:0);}
       break;}
     case "undeadLord":v+=3.0;break; // 死亡時不死の巨兵3/3(守護なし・遅効性を割引)
-    case "queenOrder": // 鉄壁の騎士(2/4守護)召喚+味方全体+1/+0
-      v+=(space>=2?2*1.05+4*0.8+1.6:0)+(ownCount+1+(space>=2?1:0))*1.05;
+    case "queenOrder": // 疾走+鉄壁の騎士(2/4守護)召喚+味方全体+1/+0
+      v+=(space>=2?2*1.05+4*0.8+1.6:0)+(ownCount+1+(space>=2?1:0))*1.05
+        +(foeField.some(m=>m.guard)?0.8:1.6); // 疾走の即時打点(守護があれば割引)
       break;
     case "guard":v+=1.6;break;
     case "wallGiant":v+=1.6+1.3;break; // 守護+死亡時の守護1/1×1(遅効性を割引)
@@ -8399,13 +8418,13 @@ function aiPlayOrder(c,useXenh,opp){
   const order={manaSpring:0,tempPP2:0.3,drawHeal3:1,drawHeal2:1,timeShrineMaiden:0.1,starSage:3,
     greatswordMaiden:-1,enhPPGuard:0,
     fairyTamer:12,hanazonoDraw:5.5,storm:6.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
-    pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodBuff:9,bloodTemp:8.5,bloodTokens:3,guardPing:2,enemyBounce:2.5,randomPingDraw:0.4,summon2cost:3.5,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollWorkshop:1,dollRelay:5,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
+    pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodBuff:9,bloodTemp:8.5,bloodTokens:3,guardPing:2,enemyBounce:2.5,randomPingDraw:0.4,summon2cost:8.8,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollWorkshop:1,dollRelay:5,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
     reinforcement:1,corpseGrant:9.2,corpseReturn:4,corpseWard:8,totem:1,commander:9,flameSniper:8,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
     gatherWarrior:3,handBuffAll:6,generalAssault:8.5,queenOrder:7.5,doubleStorm:7,dragonQueen:7,fateGoddess:9,
     undeadLord:6};
   if(c.ability==="tyrant")return -2; // 全破壊が登場時効果なので、同じ計画の他召喚より先に出す(後続は破壊されない)
-  if(c.ability==="commander")return 9; // 他全体+1/+0は他の召喚の後
-  if(c.ability==="queenOrder")return 9; // 味方全体+1/+0は他の召喚の後
+  if(c.ability==="commander")return 9; // 全体+1/+1は他の召喚の後
+  if(c.ability==="queenOrder")return 9; // 味方全体+1/+0は他の召喚の後(疾走は攻撃フェーズで使う)
   return order[c.ability]!==undefined?order[c.ability]:6;
 }
 // PP予算内で出すカードの組み合わせを全探索して最善を選ぶ。
@@ -8490,13 +8509,14 @@ function aiSummonPlan(opp,budget,phase,level){
     if(has("spiritWind"))syn+=n("fairy")*1.0; // フェアリーを出すたび1ダメージ
         if(has("dollQueen"))syn+=(n("mechDoll")+n("dollMaker")+n("dollWorkshop"))*1.3+n("dollRelay")*2.0; // 裏工房の3体も疾走
     if(has("gearTuner"))syn+=n("mechDoll")*1.1; // 手札人形全体+1/+0してから出す
-        if(has("commander"))syn+=Math.max(0,chosen.length-1)*0.9;
+        if(has("commander"))syn+=Math.max(0,chosen.length-1)*1.6; // 同ターン召喚分も+1/+1
             if(has("handBuffAll"))syn+=(n("mechDoll")+n("dollMaker")+n("dollWorkshop"))*0.7;
     if(has("generalAssault"))syn+=chosen.filter(it=>["commander","corpseGrant"].includes(it.card.ability)).length*1.2;
     if(has("corpseGrant"))syn+=Math.max(0,chosen.length-1)*0.8; // 同ターンに出した味方にも付与できる
     // 2026-12-24追加: 同ターンに出して初めて強い組み合わせ
     if(has("fairyBlade"))syn+=n("spiritWind")*2.0;
                 if(has("queenOrder"))syn+=Math.max(0,chosen.length-1)*0.9;
+    if(has("summon2cost"))syn+=Math.max(0,chosen.length-1)*1.4; // 同ターン召喚分も+1/+1
     if(has("fateGoddess"))syn+=(n("manaSpring")+n("tempPP2")+
       n("timeShrineMaiden"))*1.2;
     return syn;
