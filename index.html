@@ -3280,7 +3280,7 @@ const POOL=[
    森羅の妖精王は2026-12-24削除(疾風の妖精姫の立場を奪うため)。
    POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで
    疾風の妖精姫へ置換移行。絵とfairyKingコードは残置。 */
-["翠風の精霊","",4,3,3,"spiritWind","登場時、機械人形を2枚手札に加える。機械人形を出すたび、相手モンスター1体に1ダメージ"], // 2026-12-25 5c3/4→4c3/3、統一トークンに合わせフェアリー→機械人形
+["翠風の精霊","",3,2,2,"spiritWind","登場時、機械人形を1枚手札に加える。機械人形を出すたび、相手モンスター1体に1ダメージ"], // 2026-12-25 4c3/3・人形2枚→3c2/2・人形1枚（3コスト帯のつなぎ）
 /* 歯車の調律師は2026-12-25削除(つなぎ整理、統一デッキで-6.7pt)。POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで裏工房の調律士へ置換移行。絵とgearTunerコードは残置。デッキコード番号はLATE_CARDSで保持。 */
 ["人形の巨神","",6,4,4,"dollGiant","登場時、破壊された自分の機械人形の数だけ+1/+1し、すべてのモンスターにその数だけダメージ"], // 2026-12-25 アッパー前(全モンスター対象)に戻した
 /* 2026-12-24追加: 暴君への貢物。通常プール。破壊されたら特殊カード
@@ -5271,10 +5271,10 @@ function onSummon(m,opp){
       G.message=sideName(opp)+"の森羅の妖精王！0コストのフェアリー"+added+"枚を手札に加えた";
       break;}
     case "spiritWind":{
-      // 翠風の精霊(2026-12-25): 4c 3/3。機械人形2枚を手札に加える
+      // 翠風の精霊(2026-12-25): 3c 2/2。機械人形1枚を手札に加える
       // (統一トークン。場にいる間、機械人形を出すたび相手1体に1ダメージ)
       let added=0;
-      for(let i=0;i<2;i++){
+      for(let i=0;i<1;i++){
         const r=addToHand(opp,makeCard({name:"機械人形",emoji:"",cost:0,attack:1,hp:1,
           ability:"mechDoll",text:"突進。相手のターン終了時に消滅する"}));
         if(r==="hand")added++;
@@ -7757,7 +7757,7 @@ function aiSummonScore(c,opp){
     const ownN=side(opp).field.filter(m=>m).length,foeN=side(!opp).field.filter(m=>m).length;
     sc+=foeN>=2&&ownN<=1?30:ownN>=2&&foeN<=1?-30:8; // 自軍盤面も消えるので有利な盤面では温存
   }
-  else if(c.ability==="spiritWind")sc+=12+Math.min(2,side(opp).hand.filter(x=>x.ability==="mechDoll").length)*3; // 機械人形2枚+出すたび1ダメージ。手札の機械人形より先に出す
+  else if(c.ability==="spiritWind")sc+=9+Math.min(2,side(opp).hand.filter(x=>x.ability==="mechDoll").length)*3; // 機械人形1枚+出すたび1ダメージ。手札の機械人形より先に出す
   else if(c.ability==="gearTuner")sc+=side(opp).hand.some(x=>x.ability==="mechDoll")?16:6; // 手札人形全体+1/+0
   else if(c.ability==="dollGiant"){const x=side(opp).dollDeaths||0;
     sc+=x>=3?26:x===2?16:x===1?6:-16;} // 溜まってから出す
@@ -8042,7 +8042,7 @@ function aiThemeHold(c,opp,phase,useXenh){
         return "フェアリーをバフ札まで温存";
     }
     if(ab==="spiritWind"){
-      if(s.hand.length>=7&&foeF.length<2&&!x.danger&&!x.late)
+      if(s.hand.length>=8&&foeF.length<2&&!x.danger&&!x.late)
         return "翠風の機械人形が燃える";
       if(space<=1&&!foeF.length&&!x.danger&&!x.late&&!noOther)
         return "翠風の召喚先なし";
@@ -8250,9 +8250,9 @@ function aiCardValue(c,opp,phase,level,useXenh){
     case "kunoichiAlly":v+=ownCount>=1?1.05:-0.6;break;
     case "gemGirl":v+=1.6+0.8;break; // 守護+死亡時味方1体+1/+1
     case "spiritWind":{
-      // 機械人形2枚+機械人形を出すたび1ダメージ
+      // 機械人形1枚+機械人形を出すたび1ダメージ
       const dolls=s.hand.filter(x=>x.id!==c.id&&x.ability==="mechDoll").length;
-      const fit=Math.min(2,Math.max(0,HAND_LIMIT-(s.hand.length-1)));
+      const fit=Math.min(1,Math.max(0,HAND_LIMIT-(s.hand.length-1)));
       v+=fit*2.0+Math.min(3,fit+dolls)*(foeField.length?0.8:0.2);
       break;}
     case "gearTuner":{
