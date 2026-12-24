@@ -3269,7 +3269,7 @@ const POOL=[
    絵は仮(既存流用、TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["花園の妖精","",2,1,2,"hanazonoDraw","守護。死亡時、カードを1枚引く"],
-["花嵐の妖精騎士","",4,3,4,"fairyCharge","突進。登場時、0コストのフェアリー2枚を手札に加える"],
+["花嵐の妖精騎士","",4,3,3,"fairyCharge","突進。登場時、0コストのフェアリー2枚を手札に加える"],
 /* 2026-12-23追加: 人形の中継ぎ「人形劇場の継ぎ手」。通常プール
    (封印ショップには入れない)。絵は本絵(裏工房の調律士、2026-12-23差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
@@ -3286,7 +3286,7 @@ const POOL=[
 /* 2026-12-24追加: 暴君への貢物。通常プール。破壊されたら特殊カード
    「戦場の暴君」を手札に加える。絵は本絵(2026-12-24実装)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["暴君への貢物","",3,2,2,"tyrantTribute","このカードが破壊されたら、戦場の暴君をコスト-2で手札に加える"],
+["暴君への貢物","",3,2,2,"tyrantTribute","このカードが破壊されたら、戦場の暴君をコスト-1で手札に加える"],
 /* 2026-12-24追加: 先陣の槍兵・炎の狙撃手。通常プール。絵は仮絵
    (TEMP_ART_ALIASESで既存絵を流用、本絵が来たら差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
@@ -4802,9 +4802,9 @@ function onDeath(m,opp){
   }
   // 暴君への貢物(2026-12-24): 破壊されたら戦場の暴君を手札に加える
   if(m.ability==="tyrantTribute"&&G.phase!=="finished"){
-    const tyrant=makeCard(tyrantTmpl());tyrant.cost=Math.max(0,tyrant.cost-2); // 2026-12-25: コスト-2(4c)で手札へ
+    const tyrant=makeCard(tyrantTmpl());tyrant.cost=Math.max(0,tyrant.cost-1); // 2026-12-25: コスト-1(5c)で手札へ(-2は保有側55.5%で行き過ぎ)
     const r=addToHand(opp,tyrant);
-    if(r==="hand")G.message=sideName(opp)+"の暴君への貢物！戦場の暴君をコスト-2で手札に加えた";
+    if(r==="hand")G.message=sideName(opp)+"の暴君への貢物！戦場の暴君をコスト-1で手札に加えた";
   }
 }
 function checkFinished(){
@@ -5489,7 +5489,7 @@ function onSummon(m,opp){
       if(!cand.length){
         G.message=sideName(opp)+"の"+m.name+"！デッキにレジェンドがなかった";
       }else if(opp||isAutoBattle()){
-        const picked=cand.slice().sort((a,b)=>b.cost-a.cost||b.attack-a.attack)[0];
+        const playable=cand.filter(c=>c.cost<=s.maxPP+2);const picked=(playable.length?playable:cand).slice().sort((a,b)=>b.cost-a.cost||b.attack-a.attack)[0]; // AIは次ターンまでに出せるレジェンドを優先
         s.deck.splice(s.deck.indexOf(picked),1);
         const r=addToHand(opp,picked);
         G.message=sideName(opp)+"の"+m.name+"！「"+picked.name+"」を選んで手札に加えた"
