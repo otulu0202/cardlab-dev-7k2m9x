@@ -2981,10 +2981,10 @@ const CARD_NAME_ALIASES={"若き騎士":"氷の騎士","ちびモンスター":"
 "集う兵士":"集う戦士","増援の隊長":"増援の総隊長","兵士":"見習い兵士",
 "迷子のお荷物":"食べすぎたクノイチ","盾のお荷物":"食べすぎたクノイチ（守護）",
 "火薬のお荷物":"食べすぎたクノイチ（火薬）","疾風のお荷物":"食べすぎたクノイチ（疾風）",
-"宝探しの案内人":"からくり職人","世界樹の守り手":"人形劇場の女王",
+"宝探しの案内人":"魔力の泉","からくり職人":"魔力の泉", // 2026-12-25 からくり職人削除→魔力の泉へ置換移行"世界樹の守り手":"人形劇場の女王",
 "三人組の義勇兵":"猛進の騎兵","親子の義勇兵":"猛進の騎兵",
 "炎の竜":"女王の号令","総進軍":"軍曹","御者の娘":"集う戦士","人形劇場の継ぎ手":"裏工房の調律士",
-"森羅の妖精王":"疾風の妖精姫"}; // 2026-12-24 森羅の妖精王削除→疾風の妖精姫へ置換移行 // 2026-12-23 炎の竜・総進軍削除→女王の号令・軍曹へ置換移行 // 2026-12-22 三人組・親子の義勇兵削除→猛進の騎兵へ置換移行 // 2026-12-22 世界樹の守り手削除→人形劇場の女王へ置換移行 // 2026-12-21改名。旧セーブ・旧記録の読み替え用
+"森羅の妖精王":"疾風の妖精姫","招集の伝令":"総攻撃の将軍"}; // 2026-12-25 招集の伝令削除→総攻撃の将軍へ置換移行 // 2026-12-24 森羅の妖精王削除→疾風の妖精姫へ置換移行 // 2026-12-23 炎の竜・総進軍削除→女王の号令・軍曹へ置換移行 // 2026-12-22 三人組・親子の義勇兵削除→猛進の騎兵へ置換移行 // 2026-12-22 世界樹の守り手削除→人形劇場の女王へ置換移行 // 2026-12-21改名。旧セーブ・旧記録の読み替え用
 function canonicalCardName(name){return CARD_NAME_ALIASES[name]||name;}
 const cardArtCache={};
 /* 白画面対策(2026-12-22): カード絵は描画HTML文字列に data URI を直接
@@ -3200,7 +3200,7 @@ const POOL=[
 /* 2026-12-20追加15枚(展開号令プール。デッキコード互換のため末尾に追加) */
 ["火花の射手","",2,1,1,"pingMonster","登場時、相手のモンスター1体に3ダメージ"],
 ["門番の兵士","",2,1,3,"guard","守護"],
-["からくり職人","",2,2,2,"tempPP2","登場時、次の自分のターン開始時にPPを2増やす"],
+/* からくり職人は2026-12-25削除(強すぎるため)。POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで魔力の泉へ置換移行。絵とtempPP2コードは残置。 */
 ["鉄壁の騎士","",3,2,4,"guard","守護"],
 ["炎弾の魔術師","",3,2,2,"pingAny","登場時、敵のリーダーかモンスター1体に2ダメージ。モンスターを倒したら1ドロー"],
 ["スライム娘","",2,2,1,"splitSlime","死亡時、能力を失ったスライム娘(2/1)を1体召喚"],
@@ -3210,7 +3210,7 @@ const POOL=[
 ["暗殺者","",5,3,3,"destroyMonster","登場時、相手モンスター1体を破壊"],
 ["大火炎","",6,1,1,"aoe3","登場時、相手のモンスター全体に3ダメージ"],
 ["増援の総隊長","",4,3,3,"reinforcement","登場時、デッキからレジェンドカード1枚をランダムに手札に加える"],
-["総攻撃の将軍","",7,4,4,"generalAssault","登場時、突進を持つ見習い兵士(1/1)を3体召喚。このターン、自分のモンスター全体の攻撃+2"],
+["総攻撃の将軍","",5,3,3,"generalAssault","突進。登場時、他の味方全体+2/+0(このターン)"], // 2026-12-25: 7c 4/4・兵士3体召喚+全体+2から5c 3/3突進・他の味方+2/+0へ
 ["双頭のドラゴン","",5,2,5,"doubleStorm","疾走。2回攻撃"], // 2026-12-23: 8コスト3/3・2回攻撃から5コスト3/4・エンハンス8で2回攻撃へ
 /* 2026-12-21追加: 甲賀の忍び。通常プール(解放ショップには入れない。今後の追加カードも通常プール)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ(DECK_CODE_CARDS参照) */
@@ -3291,10 +3291,9 @@ const POOL=[
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["先陣の槍兵","",1,2,1,"charge","突進"],
 ["炎の狙撃手","",4,2,2,"flameSniper","登場時、相手のリーダーに3ダメージ"],
-/* 2026-12-24追加: 1枚再展開「招集の伝令」。通常プール。絵は仮絵
-   (TEMP_ART_ALIASESで捨て身の伝令を流用、本絵が来たら差し替え)。
-   デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["招集の伝令","",5,1,1,"summon2cost","登場時、2コストのカードをランダムに2枚召喚し(登場時効果も発動)、味方全員(自身を含む)+1/+1"],
+/* 招集の伝令は2026-12-25削除(総攻撃の将軍5コスト化に伴い)。
+   POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで
+   総攻撃の将軍へ置換移行。絵とsummon2costコードは残置。 */
 /* 2026-12-24: 初期デッキ専用のくくりを廃止し、初期デッキ4種も通常出現プールへ
    (報酬・ショップ・ガチャ・敵ランダムデッキ・ランダム召喚に出る)。
    初期デッキ自体の構成は従来通り。デッキコードのカタログ番号はSTARTER枠のまま不変。 */
@@ -3374,7 +3373,7 @@ const OPPONENTS=[
   {name:"リリィ",title:"見習いスカウト",art:"見習いクノイチ",hp:10,deck:"全カード・ランダム"},
   {name:"セリカ",title:"街道の旗手",art:"旗手",hp:10,deck:"全カード・ランダム"},
   {name:"ヴェル",title:"門の女王",art:"女王の号令",hp:20,deck:"全カード・ランダム"},
-  {name:"ノア",title:"宝探しスカウト",art:"からくり職人",hp:10,deck:"全カード・ランダム"},
+  {name:"ノア",title:"宝探しスカウト",art:"魔力の泉",hp:10,deck:"全カード・ランダム"},
   {name:"アイシャ",title:"氷結の騎士",art:"氷の騎士",hp:10,deck:"全カード・ランダム"},
   {name:"ルナリア",title:"月詠みの女王",art:"時詠みの巫女",hp:20,deck:"全カード・ランダム"},
   {name:"カグラ",title:"影のスカウト",art:"甲賀の忍び",hp:10,deck:"全カード・ランダム"},
@@ -3431,10 +3430,10 @@ function poolIndexByName(n){return POOL.findIndex(r=>r[0]===n);}
    レジェンド=各テーマのフィニッシャー+汎用フィニッシャー(8種:
    疾風の妖精姫・人形劇場の女王・人形の巨神・総攻撃の将軍・水晶の獅子・
    運命の女神・双頭のドラゴン・竜血の女王)。
-   エピック=フィニッシャーまでの良いつなぎ(16種)。
-   レア=ないとテーマが始まらない起点(13種)。
-   ノーマル=その他(21種)。出現プール58種(初期デッキ4種の通常出現化と
-   新規3種を含むため、提案時の20/13/14/8から21/13/16/8)。 */
+   エピック=フィニッシャーまでの良いつなぎ(15種、招集の伝令削除2026-12-25)。
+   レア=ないとテーマが始まらない起点(12種、からくり職人削除2026-12-25)。
+   ノーマル=その他(21種)。出現プール56種(58種から招集の伝令・からくり職人を削除、
+   2026-12-25。分布は21/12/15/8)。 */
 const NEW_CARDS_RARITY={
   // ノーマル(その他)21種
   "見習いクノイチ":"normal","妖精の案内人":"normal","甲賀の忍び":"normal",
@@ -3446,14 +3445,14 @@ const NEW_CARDS_RARITY={
   "掃討の騎士":"normal","聖騎士":"normal","炎の狙撃手":"normal",
   // レア(起点)13種
   "妖精使い":"rare","人形遣いの少女":"rare","影の狼":"rare",
-  "からくり職人":"rare","魔力の泉":"rare","花園の妖精":"rare",
+  "魔力の泉":"rare","花園の妖精":"rare",
   "巫女":"rare","鍛冶の見習い":"rare","人形工房の主":"rare",
   "暴君への貢物":"rare","花嵐の妖精騎士":"rare","軍曹":"rare",
   "歯車の調律師":"rare",
   // エピック(つなぎ)16種
   "氷の騎士":"epic","炎の魔女":"epic","不死の軍団長":"epic",
   "戦場の指揮官":"epic","死体集め":"epic","時詠みの巫女":"epic",
-  "翠風の精霊":"epic","招集の伝令":"epic","城壁の巨女":"epic",
+  "翠風の精霊":"epic","城壁の巨女":"epic",
   "大剣の乙女":"epic","星詠みの賢者":"epic","暗殺者":"epic",
   "裏工房の調律士":"epic","大火炎":"epic","増援の総隊長":"epic",
   "女王の号令":"epic",
@@ -3494,7 +3493,7 @@ function rollRarity(rates){
    そのまま使える(没収しない)。
    旧仕様(ロック14枚を5枚で解放)からの移行はunlockTicketsV8参照。 */
 const UNLOCK_TICKET_COST=5; // OFF1枚あたり預けるチケット
-const APPEARANCE_OFF_MAX=12; // 出現プール58種に合わせて10->12(2026-12-24)
+const APPEARANCE_OFF_MAX=12; // 出現プール56種(58種時に10->12、2026-12-24。56種でも12のまま)
 function appearanceOffNames(){
   return Array.isArray(G.challengeData.appearanceOffCards)
     ?G.challengeData.appearanceOffCards:[];
@@ -3556,7 +3555,7 @@ const DAMAGE_ABILITIES=["pingMonster","pingAny","pingAny1","aoe2","aoe3","destro
   "sniperCard","finalDragon","weaken","premonition","sweepKnight",
   "charge","rushDrawDeath","spiritWind","guardPing","flameSniper","enemyBounce"]; // 突進はダメージ系(2026-12-22 穴埋め)
 const SUMMON_ABILITIES=["wolfRushCopy","flameWitchCopy","lastToken","token2Plain","corpseGrant","undeadLord",
-  "queenOrder","fairyTamer","fairyCharge","splitSlime","corpseGrant","generalAssault","fateGoddess","dollMaker","dollWorkshop","dollQueen","dollRelay","starSage","spiritWind","gearTuner"];
+  "queenOrder","fairyTamer","fairyCharge","splitSlime","corpseGrant","fateGoddess","dollMaker","dollWorkshop","dollQueen","dollRelay","starSage","spiritWind","gearTuner"];
 const BUFF_ABILITIES=["smuggler","tailor",
   "forgeMaster","gemTech","forgeLord","forgeGod","handBuffAll","generalAssault",
   "doubleBuff","shieldPriest","sanctuary","bell","shieldGiant","queenOrder",
@@ -3694,7 +3693,7 @@ const FINAL_BOSS_DECKS=[
     ["総攻撃の将軍",1]]},
   {theme:"PPブースト＋高コスト型",list:[
     ["妖精使い",1],["甲賀の忍び",1],
-    ["魔力の泉",2],["集う戦士",1],["からくり職人",1],
+    ["魔力の泉",2],["集う戦士",1],["時を待つ占い師",1], // からくり職人削除(2026-12-25)で差し替え
     ["精霊の加護",2],["鉄壁の騎士",1],
     ["時詠みの巫女",2],["大剣の乙女",1],
     ["星詠みの賢者",1],["城壁の巨女",1],
@@ -4381,10 +4380,10 @@ function aiDetectThemeProfile(opp){
   const doll=n(["dollMaker","dollWorkshop","dollRelay",
     "dollQueen","gearTuner","dollGiant"]);
   const generalCore=n(["generalAssault","queenOrder"]);
-  const generalWide=n(["commander","corpseGrant","summon2cost",
-    "reinforcement","gatherWarrior","undeadLord","corpseGrant","bloodBuff"]);
+  const generalWide=n(["commander","corpseGrant",
+    "reinforcement","gatherWarrior","undeadLord","bloodBuff","randomPingDraw"]);
   const guards=cards.filter(c=>c.guard).length;
-  const ramp=n(["manaSpring","tempPP2","timeShrineMaiden",
+  const ramp=n(["manaSpring","timeShrineMaiden",
     "greatswordMaiden"]);
   const goddess=n(["fateGoddess"]);
   let prof=null;
@@ -4903,7 +4902,7 @@ function checkFinished(){
 /* 手札上限は8枚(2026-12-22)。上限で手札に加えられないカードは、
    召喚提示のように中央に大きく表示されて燃えて消える(手札には入らない)。
    対象は手札に加える全経路: ターンドロー・登場時ドロー・フェアリー生成・
-   バウンス(妖精の案内人/虫の知らせ)・機械人形生成(人形遣いの少女/からくり職人)・
+   バウンス(妖精の案内人/虫の知らせ)・機械人形生成(人形遣いの少女)・
    スカウト成功コピー・選択のドルイド等。addToHandが唯一の入口。
    例外: 初期手札4枚・マリガン交換・対象選択キャンセルでの手札復帰は
    枚数が増えないため上限に触れない。捨て札の悪魔は効果通り場に出る
@@ -5072,7 +5071,7 @@ function placeMonster(m,opp,slot,playedBefore,fromEdge,suppressOnSummon){
   syncDollQueenAura(opp); // 女王が場に出たら手札と場の機械人形に+1/+0・疾走
   refreshConditionals(opp);
   if(hasStorm(m,opp,playedBefore)){s.sick.delete(m.id);s.rushOnly.delete(m.id);}
-  else if(m.grantedRush||["charge","dragonQueen","rushDrawDeath","mechDoll","commander","starSpirit","randomPingDraw","dollQueen","sweepKnight","wolfRushCopy"].includes(m.ability)||(m.ability==="fairy"&&(s.fairyRushTurn||m.fairyRush))){s.sick.delete(m.id);s.rushOnly.add(m.id);} // 突進(掃討の騎士・影の狼は2026-12-24追加。フェアリーは疾風の妖精姫の登場時効果中、または花嵐の妖精騎士で加えた分)
+  else if(m.grantedRush||["charge","dragonQueen","rushDrawDeath","mechDoll","commander","starSpirit","randomPingDraw","dollQueen","sweepKnight","wolfRushCopy","generalAssault"].includes(m.ability)||(m.ability==="fairy"&&(s.fairyRushTurn||m.fairyRush))){s.sick.delete(m.id);s.rushOnly.add(m.id);} // 突進(掃討の騎士・影の狼は2026-12-24追加。フェアリーは疾風の妖精姫の登場時効果中、または花嵐の妖精騎士で加えた分)
   else s.sick.add(m.id);
   G.summonedId=m.id;
   // summonedクラスを残し続けると再描画のたびにsummonPopが再生され点滅するので、
@@ -5200,7 +5199,10 @@ function moushinBuffTarget(opp){
   for(const c of s.hand){
     if(c.isSpell)continue;
     const storm=hasStorm(c,opp)||(c.ability==="mechDoll"&&queenUp);
-    const sc=(storm?1000:0)+c.attack*(c.ability==="doubleStorm"?2:1)+c.cost*0.1;
+    // 総攻撃の将軍(2026-12-25): 突進3/3+他の味方+2/+0。疾走の次に優先
+    // (5/3突進で守護を割れる+全体バフがそのターン効く)
+    const sc=(storm?1000:c.ability==="generalAssault"?500:0)
+      +c.attack*(c.ability==="doubleStorm"?2:1)+c.cost*0.1;
     if(sc>bs){bs=sc;best=c;}
   }
   return best;
@@ -5610,9 +5612,12 @@ function onSummon(m,opp){
       addFairiesToHand(opp,2,0);
       G.message=sideName(opp)+"の巫女！0コストのフェアリー2枚を手札に加えた";break;}
     case "generalAssault":{
-      summonTokens(opp,3,null,{rush:true});
-      for(const x of s.field)if(x)addTempAtk(opp,x,2);
-      G.message=sideName(opp)+"の"+m.name+"！突進1/1を3体召喚、味方全体の攻撃+2(このターン)";
+      // 総攻撃の将軍(2026-12-25変更): 5c 3/3突進(本人)。
+      // 登場時、他の味方全体+2/+0(このターンだけ。tempAtkで戻る。
+      // 自身には付かない。後から出した味方にも付かない)
+      let buffed=0;
+      for(const x of s.field)if(x&&x.id!==m.id){addTempAtk(opp,x,2);buffed++;}
+      G.message=sideName(opp)+"の"+m.name+"！他の味方"+buffed+"体が+2/+0(このターン)";
       SFX.skill();
       break;}
   }
@@ -5845,7 +5850,7 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
     const prof=lv>=8?aiProfileFor(opp):null;
     
     if(prof==="doll"&&["dollQueen","dollRelay","dollWorkshop","handBuffAll","gearTuner"].includes(x.ability))sc+=2.5;
-    if(prof==="general"&&["generalAssault","corpseGrant","summon2cost"].includes(x.ability))sc+=2;
+    if(prof==="general"&&["generalAssault","corpseGrant"].includes(x.ability))sc+=2;
     if((prof==="wall"||prof==="champion")&&
       ["manaSpring","timeShrineMaiden","greatswordMaiden","starSage","queenOrder"].includes(x.ability))sc+=2.5;
     if(prof==="fairy"&&["spiritWind","fairyCharge"].includes(x.ability))sc+=2.5;
@@ -6927,6 +6932,26 @@ function loadChallengeData(){
           +UNLOCK_TICKET_COST;
       saveChallengeData();
     }
+    // V11(2026-12-25): 招集の伝令削除。封印していた場合は
+    // 預けた封印チケット5枚を返還する(損しない移行)。
+    if(!G.challengeData.unlockTicketsV11){
+      G.challengeData.unlockTicketsV11=true;
+      const rawOff11=Array.isArray(d.appearanceOffCards)?d.appearanceOffCards:[];
+      if(rawOff11.includes("招集の伝令"))
+        G.challengeData.unlockTickets=(G.challengeData.unlockTickets||0)
+          +UNLOCK_TICKET_COST;
+      saveChallengeData();
+    }
+    // V12(2026-12-25): からくり職人削除。封印していた場合は
+    // 預けた封印チケット5枚を返還する(損しない移行)。
+    if(!G.challengeData.unlockTicketsV12){
+      G.challengeData.unlockTicketsV12=true;
+      const rawOff12=Array.isArray(d.appearanceOffCards)?d.appearanceOffCards:[];
+      if(rawOff12.includes("からくり職人"))
+        G.challengeData.unlockTickets=(G.challengeData.unlockTickets||0)
+          +UNLOCK_TICKET_COST;
+      saveChallengeData();
+    }
     if(G.challengeData.appearanceOffCards.length>APPEARANCE_OFF_MAX){
       G.challengeData.appearanceOffCards=
         G.challengeData.appearanceOffCards.slice(0,APPEARANCE_OFF_MAX);
@@ -7671,7 +7696,7 @@ function aiSummonScore(c,opp){
   else if(c.ability==="fairy"&&side(opp).field.some(m=>m&&m.ability==="fairyBlade"||m&&m.ability==="spiritWind"))sc+=8;
   else if(c.ability==="rushDrawDeath"||c.ability==="mechDoll")sc+=8;
   else if(c.ability==="pingAny1")sc+=5;
-  else if(c.ability==="generalAssault")sc-=8;
+  else if(c.ability==="generalAssault")sc+=side(opp).field.filter(m=>m).length>=2?-6:-14; // 他の味方+2/+0は他の召喚の後・盤面があるほど
   else if(c.ability==="starSage")sc+=16; // 3/3+星の大英霊4/4突進・守護
   else if(c.ability==="randomPingDraw"){
     // 猛進の騎兵: 手札の疾走に+2/+0してから疾走を使うため最優先で出す
@@ -7838,15 +7863,17 @@ function aiThemeHold(c,opp,phase,useXenh){
   }
   // ---- 共通: フィニッシャーは盤面・空きが整ってから ----
   if(ab==="generalAssault"){
+    // 5c 3/3突進+他の味方全体+2/+0(このターン)。リーサル計算は
+    // 攻撃可能な味方の+2分(将軍本人は突進で顔に行けないので数えない)
     const faceDmg=faceOpen?x.readyList
       .filter(m=>!s.rushOnly.has(m.id)&&m.ability!=="dragonQueen"&&!tyrantFaceBlocked(m,opp))
       .reduce((t,m)=>t+effAtk(m,opp)+2,0):0;
     if(faceDmg>=foe.leaderHP)return null; // リーサル
     if(phase==="post"&&!foeF.length&&!x.late)return "攻撃後の将軍";
-    if(ready===0&&foeF.length<=1&&foe.leaderHP>12&&
-       (s.ownTurns||0)<8&&!x.danger&&!noOther)
+    if(ready===0&&own.length===0&&foeF.length<=1&&foe.leaderHP>12&&
+       (s.ownTurns||0)<7&&!x.danger&&!noOther)
       return "将軍の受け皿なし";
-    if(ready<=1&&!foeF.length&&foe.leaderHP>14&&s.maxPP<8&&!noOther)
+    if(ready===0&&!foeF.length&&foe.leaderHP>14&&s.maxPP<6&&!noOther)
       return "将軍を横並びまで温存";
   }
   if(ab==="fateGoddess"&&space<=1&&!x.danger&&!x.late&&!noOther&&
@@ -8040,7 +8067,7 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
   if(ab==="totem")a+=s.hand.length>=7?-1.2:0.4; // フェアリー供給
   // フィニッシャーは盤面/空きが整ってから
   if(ab==="generalAssault"){
-    a+=ready>=3?3.4:ready===2?1.6:ready===1?-1.2:-3.0;
+    a+=ready>=3?3.4:ready===2?2.0:ready===1?0.2:-2.2;
     if(phase==="post")a-=2.0;
   }
   if(ab==="fateGoddess"){
@@ -8350,9 +8377,12 @@ function aiCardValue(c,opp,phase,level,useXenh){
       v+=Math.max(2.2,avg*0.55)+(s.hand.length>=8?-2.0:0);
       break;}
     case "generalAssault":{
+      // 5c 3/3突進+他の味方全体+2/+0(このターン)。攻撃可能な味方ほど
+      // +2が打点になる。突進の即時トレード分も加算(守護があれば割引なし)
       const ready=s.field.filter(m=>m&&canAttackNow(m,opp,false)).length;
-      v+=tokens(3)+(ready+Math.min(3,Math.max(0,space-1)))*1.7+Math.min(3,Math.max(0,space-1))*0.9
-        -(phase==="post"?1.6:0); // 攻撃前に出すほど+2が効く
+      const readyFace=s.field.filter(m=>m&&canAttackNow(m,opp,true)).length;
+      v+=1.2+ready*1.7+(foe.leaderHP<=readyFace*2+6?1.5:0)
+        -(phase==="post"?1.6:0)-(ownCount===0?1.2:0);
       break;}
     case "doubleStorm":v+=c.attack*1.8+1.2;break; // 疾走・2回攻撃
     case "greatswordMaiden":{
@@ -8478,7 +8508,7 @@ function aiSummonPlan(opp,budget,phase,level){
         :c.ability==="corpseGrant"?1 // 死体集めは付与のみ
         :c.ability==="starSage"?Math.min(2,space)
         :c.ability==="bloodTokens"?Math.min(3,space) // 本体+兵士2体
-        :c.ability==="generalAssault"?Math.min(4,space) // 将軍+突進兵士3体
+        :c.ability==="generalAssault"?1 // 将軍は本体のみ(2026-12-25)
         :c.ability==="queenOrder"?Math.min(2,space) // 女王+鉄壁の騎士
         :c.ability==="summon2cost"?Math.min(1+SUMMON_2COST_COUNT,space) // 招集の伝令+2コスト複数体
         :1; // 総隊長はサーチ・軍団長は守護+死亡時召喚で体数は1
@@ -8511,7 +8541,7 @@ function aiSummonPlan(opp,budget,phase,level){
     if(has("gearTuner"))syn+=n("mechDoll")*1.1; // 手札人形全体+1/+0してから出す
         if(has("commander"))syn+=Math.max(0,chosen.length-1)*1.6; // 同ターン召喚分も+1/+1
             if(has("handBuffAll"))syn+=(n("mechDoll")+n("dollMaker")+n("dollWorkshop"))*0.7;
-    if(has("generalAssault"))syn+=chosen.filter(it=>["commander","corpseGrant"].includes(it.card.ability)).length*1.2;
+    if(has("generalAssault"))syn+=chosen.filter(it=>["commander","corpseGrant"].includes(it.card.ability)).length*1.2+chosen.filter(it=>it.card.ability!=="generalAssault"&&(hasStorm(it.card,opp)||["charge","commander","randomPingDraw","sweepKnight","wolfRushCopy","mechDoll"].includes(it.card.ability))).length*1.0; // 同ターン突進/疾走にも+2/+0
     if(has("corpseGrant"))syn+=Math.max(0,chosen.length-1)*0.8; // 同ターンに出した味方にも付与できる
     // 2026-12-24追加: 同ターンに出して初めて強い組み合わせ
     if(has("fairyBlade"))syn+=n("spiritWind")*2.0;
@@ -9502,8 +9532,8 @@ const FOUR_KINGS=[
    // 適性測定2600戦92.8%(現行91.7%)
     // 2026-12-24 v5b: 氷の騎士1・戦場の指揮官1・竜血の女王1→歯車の調律師2・人形の巨神1
     // 2026-12-24調整: 人形の巨神を2枚採用(城壁の巨女2→1と入替、20枚維持)
-    // 2026-12-24未実装まとめ: 水晶の獅子2→招集の伝令2(候補測定で最良56.8%→60.8%)
-    deck:[["人形遣いの少女",2],["からくり職人",2],["人形工房の主",2],["鍛冶の見習い",2],["歯車の調律師",2],["裏工房の調律士",2],["人形劇場の女王",2],["人形の巨神",2],["集う戦士",2],["招集の伝令",2]]},
+    // 2026-12-25 招集の伝令・からくり職人削除: 空き4枠は候補測定で最良の双頭のドラゴン2+妖精の案内人2
+    deck:[["人形遣いの少女",2],["人形工房の主",2],["鍛冶の見習い",2],["歯車の調律師",2],["裏工房の調律士",2],["人形劇場の女王",2],["人形の巨神",2],["集う戦士",2],["双頭のドラゴン",2],["妖精の案内人",2]]},
   {id:"general",name:"総攻撃の将軍",theme:"展開",
    // 総攻撃の将軍をリーサルカードとした展開型。20枚固定・同じカード
    // 2枚まで(将軍2枚固定)で探した最強構成
@@ -9518,7 +9548,8 @@ const FOUR_KINGS=[
    // 2026-12-24底上げ: 時を待つ占い師1+氷の騎士1→暗殺者2、城壁の巨女1→女王の号令1
    // 2026-12-24未実装まとめ: 新構成(甲賀/影狼/軍曹疾走/死体集め/猛進/招集)へ組み直し
    // (候補測定44.3%→49.8%、代表9デッキ相手・先行level8)
-   deck:[["甲賀の忍び",2],["集う戦士",2],["影の狼",2],["軍曹",2],["死体集め",2],["戦場の指揮官",2],["猛進の騎兵",2],["招集の伝令",2],["女王の号令",2],["総攻撃の将軍",2]]},
+   // 2026-12-25 招集の伝令削除・将軍5コスト化: 招集2→妖精の案内人2(候補測定で最良)
+   deck:[["甲賀の忍び",2],["集う戦士",2],["影の狼",2],["軍曹",2],["死体集め",2],["戦場の指揮官",2],["猛進の騎兵",2],["妖精の案内人",2],["女王の号令",2],["総攻撃の将軍",2]]},
   {id:"wall",name:"城壁の巨女",theme:"守護・壁",
    // 集う戦士・戦場の指揮官なしで、空いている型(守護・壁/凍結・妨害/
    // 墓地/高コスト時計、各120候補)から20枚固定・同じカード2枚までで探索
@@ -10918,12 +10949,12 @@ function devLogCopyButtonHtml(){
    デッキ編集はこのモード内だけ(G.cpu)で、他のモード/セーブに影響しない。 --- */
 const CPU_PRESET_DECKS=[
   {id:"beatdown",name:"ビートダウン",list:[["先陣の槍兵",2],["甲賀の忍び",2],["捨て身の伝令",2],["集う戦士",2],["影の狼",2],["旗手",2],["妖精の案内人",2],["掃討の騎士",2],["炎の狙撃手",2],["双頭のドラゴン",2]]},
-  {id:"wide",name:"展開",list:[["甲賀の忍び",2],["集う戦士",2],["影の狼",2],["軍曹",2],["死体集め",2],["戦場の指揮官",2],["猛進の騎兵",2],["招集の伝令",2],["女王の号令",2],["総攻撃の将軍",2]]},
+  {id:"wide",name:"展開",list:[["甲賀の忍び",2],["集う戦士",2],["影の狼",2],["軍曹",2],["死体集め",2],["戦場の指揮官",2],["猛進の騎兵",2],["妖精の案内人",2],["女王の号令",2],["総攻撃の将軍",2]]},
   {id:"tempo",name:"テンポ",list:[["先陣の槍兵",2],["見習いクノイチ",2],["影の狼",2],["火花の射手",2],["妖精の案内人",2],["炎弾の魔術師",2],["氷の騎士",2],["掃討の騎士",2],["炎の狙撃手",2],["疾風の妖精姫",2]]},
   {id:"midrange",name:"ミッドレンジ",list:[["火花の射手",2],["氷の騎士",2],["宝石少女",2],["鉄壁の騎士",2],["聖騎士",2],["掃討の騎士",2],["暗殺者",2],["大剣の乙女",2],["水晶の獅子",2],["精霊の加護",2]]},
   {id:"comboFairy",name:"コンボ(フェアリー)",list:[["妖精使い",2],["疾風の妖精姫",2],["花園の妖精",2],["巫女",2],["花嵐の妖精騎士",2],["翠風の精霊",2],["妖精の案内人",2],["旗手",2],["女王の号令",2],["魔力の泉",2]]},
-  {id:"comboDoll",name:"コンボ(人形)",list:[["人形遣いの少女",2],["人形工房の主",2],["鍛冶の見習い",2],["歯車の調律師",2],["裏工房の調律士",2],["人形劇場の女王",2],["人形の巨神",2],["集う戦士",2],["水晶の獅子",2],["からくり職人",2]]},
-  {id:"ramp",name:"ランプ",list:[["魔力の泉",2],["からくり職人",2],["時詠みの巫女",2],["大剣の乙女",2],["精霊の加護",2],["星詠みの賢者",2],["城壁の巨女",2],["水晶の獅子",2],["竜血の女王",2],["運命の女神",2]]},
+  {id:"comboDoll",name:"コンボ(人形)",list:[["人形遣いの少女",2],["人形工房の主",2],["鍛冶の見習い",2],["歯車の調律師",2],["裏工房の調律士",2],["人形劇場の女王",2],["人形の巨神",2],["集う戦士",2],["水晶の獅子",2],["妖精の案内人",2]]},
+  {id:"ramp",name:"ランプ",list:[["魔力の泉",2],["宝石少女",2],["時詠みの巫女",2],["大剣の乙女",2],["精霊の加護",2],["星詠みの賢者",2],["城壁の巨女",2],["水晶の獅子",2],["竜血の女王",2],["運命の女神",2]]},
   {id:"control",name:"コントロール",list:[["門番の兵士",2],["鉄壁の騎士",2],["宝石少女",2],["氷の騎士",2],["精霊の加護",2],["聖騎士",2],["炎の雨",2],["大火炎",2],["城壁の巨女",2],["水晶の獅子",2]]},
   {id:"goodstuff",name:"グッドスタッフ",list:[["甲賀の忍び",2],["火花の射手",2],["氷の騎士",2],["宝石少女",2],["掃討の騎士",2],["聖騎士",2],["暗殺者",2],["大剣の乙女",2],["双頭のドラゴン",2],["水晶の獅子",2]]}
 ];
