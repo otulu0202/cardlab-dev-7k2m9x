@@ -2240,6 +2240,15 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
 body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay)::after{display:none}
 .overlay.compactPickOverlay .gachaResultGrid{margin:8px 0}
 .overlay.compactPickOverlay .choiceRow button{padding:10px 20px!important}
+/* ショップは確保エリアの下でもカード2段と購入ボタンが見えるよう見出しを詰める */
+.overlay.compactPickOverlay .shopPanel h2{font-size:16px;margin:7px 0 4px}
+.overlay.compactPickOverlay .shopPanel .statChips{margin:5px 0}
+.overlay.compactPickOverlay .shopPanel .oppBanner{padding:3px 8px}
+.overlay.compactPickOverlay .shopPanel p{margin:4px 0}
+.overlay.compactPickOverlay .shopPanel .shopCards{margin:6px 0}
+.overlay.compactPickOverlay .shopPanel .chip{padding:3px 10px;font-size:13px}
+.overlay.compactPickOverlay .shopPanel>div>button{padding:7px 12px}
+.overlay.compactPickOverlay .shopPanel .oppFace.big{width:36px;height:36px}
 :is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel{
   top:8px;width:min(372px,calc(100vw - 16px));height:258px;max-height:258px;
   padding:7px 9px;overflow:hidden;box-sizing:border-box;
@@ -2271,6 +2280,11 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
   grid-area:action;margin-top:0}
 :is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailButtons button{
   width:100%;min-height:36px;padding:6px 8px;font-size:14px}
+/* 全身絵なしのカード情報・アイテム情報も確保エリア内だけに収める */
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel:not(.fullArtPanel){
+  top:8px;left:50%;transform:translateX(-50%);
+  width:min(372px,calc(100vw - 16px));height:258px;max-height:258px;
+  box-sizing:border-box;overflow:auto}
 </style>
 
 <style id="decktabs-20261223">
@@ -10854,7 +10868,8 @@ function syncPopupDock(){
   // 必要になる場合だけ確保をやめ、半透明オーバーレイにする。
   const reserveScreen=(G.screen==="mulligan"||G.screen==="reward"
     ||G.screen==="scoutpick"||G.screen==="bringpick"
-    ||G.screen==="swappick");
+    ||G.screen==="swappick"||G.screen==="shop"
+    ||G.screen==="freeshop"||G.screen==="ticketshop");
   body.classList.toggle("popupNoReserve",
     (G.screen==="mulligan"&&window.innerHeight<700)
     ||((G.screen==="reward"||G.screen==="scoutpick"
@@ -12116,7 +12131,7 @@ function openTicketShop(){
   render();
 }
 function ticketShopHtml(){
-  let h='<div class="overlay"><div class="panel shopPanel"><h1>'+px("cart","pxMid")+' ショップ</h1>'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel"><h1>'+px("cart","pxMid")+' ショップ</h1>'
     +(G.ticketShopMsg?'<p style="color:#ffd76a;font-weight:bold">'+esc(G.ticketShopMsg)+"</p>":"");
   h+=unlockShopHtml()
     +'<div style="margin-top:16px"><button class="sub" onclick="backToStart()">'+px("home")+' タイトル</button>'
@@ -12376,7 +12391,7 @@ function deckPickHtml(){
 function freeShopHtml(){
   const sh=G.shop;
   const isRetry=!!(sh&&sh.retryFree);
-  let h='<div class="overlay"><div class="panel shopPanel" style="max-width:980px">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">'
     +"<h1>"+(isRetry?px("repeat","pxMid")+" リトライショップ":px("gift","pxMid")+" 無料ショップ")+"</h1>"
     +opponentBannerHtml("次")
     +'<div class="statChips"><span class="chip">'+px("gift")+(shopFreePick(sh)?' 1つだけ無料':' 無料 使用済み')+'</span>'
@@ -12449,7 +12464,7 @@ function freeShopHtml(){
 }
 function shopHtml(){
   const sh=G.shop;if(!sh)return "";
-  let h='<div class="overlay"><div class="panel shopPanel" style="max-width:980px">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">'
     +"<h1>"+px("cart","pxMid")+" ショップ</h1>"
     +opponentBannerHtml("次")
     +'<div class="statChips"><span class="chip">'+goldHtml()+'</span>'
