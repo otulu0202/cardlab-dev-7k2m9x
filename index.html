@@ -5088,7 +5088,130 @@ function beginPending(kind,monster,paidCost){
   if(G.pending){(G.pendingQueue=G.pendingQueue||[]).push(pend);return;}
   G.pending=pend;
   G.message=pendingPrompt(kind);
+  maybeAutoResolvePending();
 }
+
+/* ===== 使い勝手(2026-12-24): 対象1体の選択省略＋自動ターン終了 =====
+   対象候補が1つだけの効果は選択UIを出さず自動で決める。
+   攻撃対象は「攻撃しない」選択に意味があるため自動化しない。
+   ドルイドの二択も対象選択ではないので従来通り。 */
+function pendingCandidates(pend){
+  if(!pend||pend.kind==="druid")return null;
+  const k=pend.kind,out=[];
+  if(k==="pingAny"||k==="pingAny1"){
+    G.e.field.forEach((m,i)=>{if(m)out.push({index:i,opp:true});});
+    out.push({leader:true,opp:true}); // リーダーも候補
+    return out;
+  }
+  if(["freezeWitch","weaken","pingMonster","destroyMonster","scout","bloodPing","bouncePing"].includes(k)){
+    G.e.field.forEach((m,i)=>{if(m)out.push({index:i,opp:true});});
+    return out;
+  }
+  G.p.field.forEach((m,i)=>{
+    if(!m)return;
+    if((k==="bounce"||k==="paladinBuff"||k==="undeadLord")&&m.id===pend.sourceId)return;
+    out.push({index:i,opp:false});
+  });
+  return out;
+}
+function maybeAutoResolvePending(){
+  const pend=G.pending;
+  if(!pend||pend._autoScheduled)return;
+  const cands=pendingCandidates(pend);
+  if(!cands||cands.length!==1)return;
+  pend._autoScheduled=true;
+  const step=()=>{
+    if(G.pending!==pend)return; // キャンセル/解決済み
+    if(G.animating||G.processingQueue){setTimeout(step,200);return;}
+    const now=pendingCandidates(pend);
+    if(!now||now.length!==1)return; // 状況が変わったら通常選択に戻す
+    const c=now[0];
+    if(c.leader){
+      G.pending=null;
+      const amt=pend.kind==="pingAny1"?1:2;
+      damageLeader(true,amt);
+      G.message=pend.card.name+"！相手リーダーに"+amt+"ダメージ";
+      SFX.hit();advancePending();render();processQueue();
+    }else applyPending(c.index,c.opp);
+  };
+  setTimeout(step,350);
+}
+/* 自動ターン終了: 何も行うことができない時だけ。
+   誤って終了しないことを最優先し、少しでも行動余地があれば終了しない。
+   攻撃できるがあえてしない/温存したいカードが出せる場合は行動余地あり。 */
+let autoEndTimer=null,autoEndNoticeTimer=null;
+function popupOpen(){
+  return ["cardPopup","kwPopup","deckViewer","giftPopup"].some(id=>{
+    const el=document.getElementById(id);return el&&!el.hidden;});
+}
+function hasLegalAttackTarget(m){
+  if(canAttackNow(m,false,true)&&!hasGuard(true))return true;
+  return G.e.field.some(d=>d&&canAttackNow(m,false,false)&&
+    isLegalAttackTarget(false,{type:"monster",id:d.id},m));
+}
+function playerHasAnyAction(){
+  if(G.screen!=="battle"||G.phase!=="player"||isAutoBattle())return true;
+  if(!G.p||!G.e)return true;
+  if(G.pending||(G.pendingQueue&&G.pendingQueue.length))return true;
+  if(G.queue.length||G.processingQueue||G.animating||G.anim)return true;
+  if(G.selected!==null)return true;
+  if(popupOpen())return true;
+  if(document.querySelector(".dragGhost"))return true;
+  if(G.p.coin)return true; // 強化コインが残っている間は終了しない
+  // 出せる手札カード
+  for(const card of G.p.hand){
+    if(summonLockBlocks(card,false))continue;
+    if(playCostOf(card,false,G.p.pp).cost>G.p.pp)continue;
+    if(card.isSpell){
+      if(card.ability==="premonition"&&!G.p.field.some(m=>m))continue;
+      return true;
+    }
+    if(firstEmpty(false)>=0)return true;
+  }
+  // 攻撃できる味方（合法な対象がある場合のみ）
+  for(const m of G.p.field){
+    if(m&&canAttackNow(m,false,false)&&hasLegalAttackTarget(m))return true;
+  }
+  // リーダースキル（使えて、かつ意味がある場合のみ）
+  if(!G.p.skillUsed&&G.p.pp>=2){
+    if(playerSkillIsScout()){
+      if(G.e.field.some(m=>m))return true;
+    }else{
+      // 号令: +1で攻撃できるようになる味方がいる場合のみ意味がある
+      for(const m of G.p.field){
+        if(!m||m.frozen||G.p.sick.has(m.id))continue;
+        if((G.p.attacksUsed[m.id]||0)>=maxAttacks(m,false))continue;
+        if(effAtk(m,false)+1<=0)continue;
+        const faceOk=!G.p.rushOnly.has(m.id)&&m.ability!=="dragonQueen"&&
+          !tyrantFaceBlocked(m,false)&&!hasGuard(true);
+        const monOk=G.e.field.some(d=>d&&
+          isLegalAttackTarget(false,{type:"monster",id:d.id},m));
+        if(faceOk||monOk)return true;
+      }
+    }
+  }
+  return false;
+}
+function clearAutoEndTimers(){
+  if(autoEndTimer){clearTimeout(autoEndTimer);autoEndTimer=null;}
+  if(autoEndNoticeTimer){clearTimeout(autoEndNoticeTimer);autoEndNoticeTimer=null;}
+}
+function scheduleAutoEndCheck(){
+  if(playerHasAnyAction()){clearAutoEndTimers();return;}
+  if(autoEndTimer||autoEndNoticeTimer)return;
+  autoEndTimer=setTimeout(()=>{
+    autoEndTimer=null;
+    if(playerHasAnyAction())return;
+    G.message="自動でターン終了";
+    render();
+    autoEndNoticeTimer=setTimeout(()=>{
+      autoEndNoticeTimer=null;
+      if(playerHasAnyAction())return;
+      endTurn();
+    },500);
+  },800);
+}
+
 function advancePending(){
   if(G.pending||G.phase==="finished"){if(G.phase==="finished")G.pendingQueue=[];return;}
   const q=G.pendingQueue||[];
@@ -5097,7 +5220,7 @@ function advancePending(){
     // 対象が消えていたら飛ばす
     if(["freezeWitch","weaken","pingMonster","destroyMonster","bloodPing","bouncePing"].includes(pend.kind)
        &&!G.e.field.some(m=>m))continue;
-    G.pending=pend;G.message=pendingPrompt(pend.kind);return;
+    G.pending=pend;G.message=pendingPrompt(pend.kind);maybeAutoResolvePending();return;
   }
 }
 const MAX_PP_CAP=10; // 最大PPの上限(ターン開始の増加もここで頭打ち)
@@ -6936,7 +7059,7 @@ async function playHandNowInner(id,opts){
     }
     if(!G.p.field.some(m=>m)){G.message="戻す自分のモンスターがいないよ";render();return;}
     G.pending={kind:"premonition",sourceId:card.id,card:card,paidCost:0,isSpell:true};
-    G.message=pendingPrompt("premonition");SFX.button();render();return;
+    G.message=pendingPrompt("premonition");SFX.button();render();maybeAutoResolvePending();return;
   }
   let slot=firstEmpty(false);
   if(slot<0){G.message="場がいっぱいだよ";render();return;}
@@ -7191,7 +7314,7 @@ function clickSkill(){
     G.pending={kind:"scout",sourceId:null,card:{name:"スカウト"},
       paidCost:0,isSpell:false,isSkill:true};
     G.selected=null;
-    G.message=pendingPrompt("scout");SFX.button();render();return;
+    G.message=pendingPrompt("scout");SFX.button();render();maybeAutoResolvePending();return;
   }
   G.p.pp-=2;G.p.skillUsed=true;
   for(const m of G.p.field)if(m){m.attack+=1;G.p.buffed.add(m.id);}
@@ -10627,6 +10750,7 @@ function showKeyword(kw){
 function closeKeyword(){
   const el=document.getElementById("kwPopup");
   if(el){el.hidden=true;el.innerHTML="";}
+  scheduleAutoEndCheck();
 }
 /* カード詳細ポップアップ(シャドバ方式): カード面には効果を書かず、
    タップでコスト・名前・絵・スタッツ・効果を小さなパネルに表示する。
@@ -10843,6 +10967,7 @@ function closeCardDetail(){
   if(el&&!el.hidden){el.hidden=true;el.innerHTML="";SFX.button();}
   else if(el){el.hidden=true;el.innerHTML="";}
   syncPopupDock();
+  scheduleAutoEndCheck();
 }
 document.addEventListener("click",function(ev){
   const el=document.getElementById("cardPopup");
@@ -12745,6 +12870,7 @@ function closeDeckViewer(){
   if(el){el.hidden=true;el.innerHTML="";}
   if(G.deckViewerOpen)SFX.button();
   G.deckViewerOpen=false;
+  scheduleAutoEndCheck();
 }
 /* 差分描画: innerHTML全置換だと毎回全DOMが作り直され、CSSアニメーション
    (summonPop/spinY/shake等)が再スタートしてカードが点滅・二重に見える。
@@ -12829,7 +12955,7 @@ function morphApp(html){
 }
 function render(){
   // 戦闘画面以外では演出用一時要素を残さない(残留ゴースト対策の最終防衛)
-  if(G.screen!=="battle")cleanupTransientFx();
+  if(G.screen!=="battle"){cleanupTransientFx();clearAutoEndTimers();}
   const before={};
   document.querySelectorAll(".field .card").forEach(el=>{
     before[el.getAttribute("data-mid")]=el.getBoundingClientRect();});
@@ -12875,6 +13001,7 @@ function render(){
   // 手札ドラッグ中の再描画でも元カードの半透明と場のハイライトを保つ
   // (差分描画のclass同期で消えたままだとゴーストと二重に見える)
   if(typeof refreshHandDragVisuals==="function")refreshHandDragVisuals();
+  scheduleAutoEndCheck();
 }
 function toggleMute(){muted=!muted;saveSettings();if(!muted)SFX.button();render();}
 function backToStart(){SFX.button();stopChallenge();G.mode="run";G.ch=null;clearRewardFx();cleanupTransientFx();G.screen="start";G.phase="player";G.queue=[];G.selected=null;G.pending=null;render();}
