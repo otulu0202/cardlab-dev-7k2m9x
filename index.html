@@ -2989,7 +2989,7 @@ const POOL=[
 ["水晶の獅子","",6,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
 ["不死の軍団長","",3,2,2,"undeadLord","聖なる盾。登場時、他の味方1体を破壊し、4/4を1体召喚"],
 ["女王の号令","",6,2,2,"queenOrder","疾走。登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+1"],
-["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。エンハンス3：+1/+1"],
+["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない。エンハンス3：+1/+1"],
 ["聖盾の騎士","",3,3,2,"shieldKnight","聖なる盾"],
 ["盾授けの僧侶","",3,2,3,"shieldPriest","登場時、味方1体に聖なる盾"],
 ["凍結の魔女","",3,2,3,"freezeWitch","登場時、相手1体を凍結"],
@@ -4087,7 +4087,7 @@ const G={
 function newSide(){return{leaderHP:20,leaderMaxHP:20,field:[null,null,null,null,null],hand:[],deck:[],discard:[],
   pp:0,maxPP:0,deaths:0,deathsThisTurn:0,played:0,overload:0,fatigue:0,
   sick:new Set(),rushOnly:new Set(),attacksUsed:{},buffed:new Set(),tempAtk:{},delayedDraws:[],
-  skillUsed:false,skillCD:0,fairyRushTurn:false,coin:false,ownTurns:0,dollDeaths:0};}
+  skillUsed:false,skillCD:0,fairyRushTurn:false,coin:false,ownTurns:0,dollDeaths:0,summonLock:false};}
 function side(opp){return opp?G.e:G.p;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* 例外の安全弁(2026-12-22 白画面/フリーズ対策): 非同期ループで例外が
@@ -4427,6 +4427,12 @@ function effCost(c,opp){let v=c.cost;const s=side(opp);if(!s)return v;
   if(c.ability==="handGiant")v-=s.hand.length;
   return Math.max(0,v);}
 function maxAttacks(m,opp){return m.ability==="dragonQueen"?3:m.ability==="doubleStorm"?2:1;} // 双頭は常時2回攻撃(2026-12-23)
+/* 妖精使い(2026-12-24追加): 手札から召喚した後、そのターンは
+   他のカードを召喚できない(加えたフェアリーも出せない)。
+   先に他のカードを召喚してから妖精使いを出すのは可(ユーザーの意図通り)。
+   スペル・リーダースキル・効果による召喚(死亡時トークン等)は制限しない。 */
+function summonLocked(opp){const s=side(opp);return !!(s&&s.summonLock);}
+function summonLockBlocks(c,opp){return !!(c&&!c.isSpell&&summonLocked(opp));}
 function queuedCount(id){return G.queue.filter(q=>q.attackerId===id).length;}
 function canAttackNow(m,opp,targetLeader){
   const s=side(opp);
@@ -6815,6 +6821,13 @@ function enqueueSummon(id,useXenh){
   const card=G.p.hand.find(c=>c.id===id);if(!card)return;
   if(G.queue.some(q=>q.type==="summon"&&q.cardId===id)){
     G.message=card.name+"はもう予約済みだよ";render();return;}
+  // 妖精使いの召喚制限: 出した後は他のモンスターを予約できない。
+  // 予約済み召喚の中に妖精使いが先にある場合も、その後の予約は不可
+  // (妖精使いを最後に予約するのは可)。
+  if(!card.isSpell&&(summonLocked(false)||
+     G.queue.some(q=>q.type==="summon"&&
+       (G.p.hand.find(x=>x.id===q.cardId)||{}).ability==="fairyTamer"))){
+    G.message="妖精使いの効果で、このターンは召喚できないよ";render();return;}
   const reservedPP=queuedReservedPP();
   // エンハンスは予約分を引いた残りPPで自動判定(選択は受け付けない)
   let cost;
@@ -6856,6 +6869,8 @@ async function playHandNowInner(id,opts){
   if(busyBlock()||G.pending)return;
   const idx=G.p.hand.findIndex(c=>c.id===id);if(idx<0)return;
   const card=G.p.hand[idx];
+  if(summonLockBlocks(card,false)){
+    G.message="妖精使いの効果で、このターンは召喚できないよ";render();return;}
   // エンハンスは実行時点の残りPPで自動判定(optsの指定は無視)
   const playInfo=playCostOf(card,false,G.p.pp);
   const useXenh=(isEnhanceCard(card)||card.ability==="tyrant")?playInfo.xenh
@@ -6880,6 +6895,7 @@ async function playHandNowInner(id,opts){
   const playedBefore=G.p.played;
   G.p.pp-=cost;G.lastPaidCost=cost;card.xenhUsed=useXenh;
   G.p.hand.splice(idx,1);
+  if(card.ability==="fairyTamer")G.p.summonLock=true; // 以後このターンは召喚不可
   onCardPlayed(false,card);
   G.message=card.name+"を召喚！"+(useXenh?"("+cost+"PP)":"");SFX.summon();
   G.animating=true;render();
@@ -7313,7 +7329,7 @@ async function challengeManualCpuTurn(){
   const e=G.e;
   e.maxPP=Math.min(10,e.maxPP+1);
   e.pp=Math.max(0,e.maxPP-e.overload);e.overload=0;
-  e.played=0;e.skillUsed=false;e.attacksUsed={};
+  e.played=0;e.skillUsed=false;e.attacksUsed={};e.summonLock=false;
   drawCard(true);render();
   if(G.phase==="finished"||!alive()){G.animating=false;render();return;}
   for(const m of e.field)if(m){e.sick.delete(m.id);e.rushOnly.delete(m.id);}
@@ -7331,7 +7347,7 @@ async function cpuTurn(){
   const e=G.e;
   e.maxPP=Math.min(10,e.maxPP+1);
   e.pp=Math.max(0,e.maxPP-e.overload);e.overload=0;
-  e.played=0;e.skillUsed=false;e.attacksUsed={};
+  e.played=0;e.skillUsed=false;e.attacksUsed={};e.summonLock=false;
   drawCard(true);render();
   if(G.phase==="finished"){G.animating=false;render();return;}
   for(const m of e.field)if(m){e.sick.delete(m.id);e.rushOnly.delete(m.id);}
@@ -7432,12 +7448,12 @@ async function aiSkillSmart(opp,level){
   render();await sleep(450);
 }
 function aiSummonScore(c,opp){
-  // 旧ボス級AI用: 軍曹・妖精使い・掃討を先に、全体バフ系を後に回す
+  // 旧ボス級AI用: 軍曹・掃討を先に、全体バフ系と妖精使いを後に回す
   let sc=effCost(c,opp)*10;
   const foeField=side(!opp).field.filter(m=>m).length;
   if(c.ability==="token2BuffAll")sc+=-22; // 軍曹: エンハンス5で兵士2体+全体バフ(他の召喚の後)、通常時は全体+1オーラなので先に出す
   else if(c.ability==="fairyTamer")
-    sc+=side(opp).hand.length>=HAND_LIMIT?11:22; // 手札8枚ではフェアリーが燃える(エンハンス3で0コスト化)
+    sc-=30; // 出した後は召喚不可。他を先に出し切ってから最後に出す
   else if(c.ability==="fairyTrio")sc+=8; // 花園の妖精: 場を離れたとき0コストフェアリー2枚
   else if(c.ability==="fairyCharge")
     sc+=side(opp).hand.length>=HAND_LIMIT?14:24; // 0コスト突進フェアリーはすぐ盤面に出せる
@@ -7664,10 +7680,11 @@ function aiThemeHold(c,opp,phase,useXenh){
   if(prof==="fairy"){
     if(ab==="fairyBlade"){
       const fairies=x.handCount("fairy");
-      const genInHand=["fairyTamer","fairyCharge","fairyTrio",
+      // 妖精使いは出したターンにフェアリーを出せないので供給札に数えない
+      const genInHand=["fairyCharge","fairyTrio",
         "spiritWind","fairyKing"].some(a=>x.handHas(a));
       const genAffordable=s.hand.some(o=>o.id!==c.id&&
-        ["fairyTamer","fairyCharge","fairyTrio","spiritWind","fairyKing"]
+        ["fairyCharge","fairyTrio","spiritWind","fairyKing"]
           .includes(o.ability)&&effCost(o,opp)<=s.pp-2);
       const lethal=faceOpen&&c.attack+fairies>=foe.leaderHP;
       if(lethal||x.danger)return null;
@@ -7982,9 +7999,10 @@ function aiCardValue(c,opp,phase,level,useXenh){
       // 疾風の妖精姫が手札/場にいれば、フェアリー連打でリーサル打点になる分を加算
       const bladeUp=s.field.some(a=>a&&a.ability==="fairyBlade")||
         s.hand.some(x=>x.id!==c.id&&x.ability==="fairyBlade");
-      // エンハンス3: +1/+1と0コストフェアリー(すぐ出せる分高い)
-      if(useXenh)v+=1.05+0.8;
-      v+=fit*(bladeUp?(useXenh?3.2:2.5):(useXenh?2.5:1.7));break;}
+      // エンハンス3: +1/+1。フェアリーは出したターンに出せない
+      // (召喚制限)ので、温存前提で割引いて評価する
+      if(useXenh)v+=1.05;
+      v+=fit*(bladeUp?1.9:1.35);break;}
     case "fairyTrio":{
       // 花園の妖精: 場を離れたとき0コストフェアリー2枚(遅効性を割引。
       // バウンスで自分から発動できる分は少し上乗せ)
@@ -8214,11 +8232,12 @@ function aiCardValue(c,opp,phase,level,useXenh){
 }
 function aiPlayOrder(c,useXenh,opp){
   // 順序の原則: ランプ→バフの源(翠風/妖精姫/森羅/女王)→供給→除去→
+  // 妖精使いだけは例外で最後(出した後は召喚不可なので他を先に出し切る)。
   // 本体→トークン(フェアリー/人形はバフ源の後、全体バフの前)→
   // 全体バフ(軍曹/旗手/指揮官エンハンス/将軍/号令)→バウンス(攻撃後)。
   const order={manaSpring:0,spiritBlessing:0.2,timeShrineMaiden:0.1,starSage:3,
     greatswordMaiden:-1,enhPPGuard:0,
-    fairyTamer:1,fairyTrio:5.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,fairyKing:0.9,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
+    fairyTamer:12,fairyTrio:5.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,fairyKing:0.9,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
     pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodPing:2,randomPingDraw:2,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollGuide:1,dollWorkshop:1,dollRelay:1,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
     token2BuffAll:10,reinforcement:5,corpse:4,totem:5,paladinBuff:9,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
     gatherWarrior:3,handBuffAll:6,generalAssault:8.5,queenOrder:7.5,doubleStorm:7,dragonQueen:7,fateGoddess:9,
@@ -8251,6 +8270,7 @@ function aiSummonPlan(opp,budget,phase,level){
   }
   const cand=[];
   s.hand.forEach((c,i)=>{
+    if(summonLockBlocks(c,opp))return; // 妖精使いを出した後は召喚不可
     if(c.isSpell){
       if(effCost(c,opp)>budget)return;
       if(c.ability==="premonition"){
@@ -8318,8 +8338,8 @@ function aiSummonPlan(opp,budget,phase,level){
     const has=ab=>abs.includes(ab);
     const n=ab=>abs.filter(x=>x===ab).length;
     let syn=0;
-    if(has("fairyBlade"))syn+=(n("fairy")+n("fairyTamer")+n("fairyCharge")+n("fairyTrio"))*2.6;
-    if(has("spiritWind"))syn+=Math.max(0,chosen.length-1)*1.8; // 召喚のたび2ダメージ
+    if(has("fairyBlade"))syn+=(n("fairy")+n("fairyCharge")+n("fairyTrio"))*2.6; // 妖精使いのフェアリーは同ターンに出せない
+    if(has("spiritWind"))syn+=n("fairy")*1.8; // フェアリーを出すたび2ダメージ(妖精使い自体では飛ばない)
     if(has("fairyKing"))syn+=n("fairy")*1.6;
     if(has("gearTuner"))syn+=n("mechDoll")*1.1;
     if(has("dollQueen"))syn+=(n("mechDoll")+n("dollMaker")+n("dollGuide")+n("dollWorkshop")+n("dollRelay")+n("gearTuner"))*1.3;
@@ -8327,7 +8347,7 @@ function aiSummonPlan(opp,budget,phase,level){
     if(chosen.some(it=>it.card.ability==="commander"&&it.xenh))
       syn+=Math.max(0,chosen.length-1)*0.9;
     if(has("token2BuffAll"))syn+=Math.max(0,chosen.length-1)*0.9;
-    if(has("banner"))syn+=Math.max(0,chosen.length-1)*0.6;
+    if(has("banner"))syn+=Math.max(0,chosen.filter(it=>it.card.ability!=="fairyTamer").length-1)*0.6; // 妖精使いは旗手の後に単独で出るのでバフを受けない
     if(has("totem"))syn+=Math.max(0,chosen.length-1)*0.6;
     if(has("greatswordMaiden")&&abs.some(ab=>["manaSpring","spiritBlessing","timeShrineMaiden"].includes(ab)))syn+=1.8;
     if(has("handBuffAll"))syn+=(n("mechDoll")+n("dollMaker")+n("dollGuide")+n("dollWorkshop"))*0.7;
@@ -8379,6 +8399,7 @@ async function aiPlayCard(opp,card,useXenh){
     render();await sleep(800);
     return true;
   }
+  if(summonLockBlocks(card,opp))return false; // 妖精使いの召喚制限
   let slot=firstEmpty(opp);
   // エンハンスは実行時点の残りPPで自動判定(AIも選べない)
   const useX=(isEnhanceCard(card)||card.ability==="tyrant")
@@ -8393,7 +8414,9 @@ async function aiPlayCard(opp,card,useXenh){
   const paid=useX?altPlayCost(card,opp):effCost(card,opp);
   if(paid===null||paid>s.pp)return false; // PP不足では出さない
   s.hand.splice(idx,1);s.pp-=paid;
-  card.xenhUsed=useX;onCardPlayed(opp,card);
+  card.xenhUsed=useX;
+  if(card.ability==="fairyTamer")s.summonLock=true; // 以後このターンは召喚不可
+  onCardPlayed(opp,card);
   G.message=sideName(opp)+"が"+card.name+"を召喚！"+(useX?"("+paid+"PP)":"");
   SFX.summon();render();
   await summonPresentation(card,opp);
@@ -8436,6 +8459,7 @@ async function aiSummonStep(opp,smart,reservePP,phase,level){
   while(G.phase==="enemy"||G.phase==="auto"){
     let best=null,bestScore=-9999;
     s.hand.forEach((c,i)=>{
+      if(summonLockBlocks(c,opp))return; // 妖精使いを出した後は召喚不可
       if(c.isSpell){
         if(c.ability==="premonition"&&cpuBounceIndex(opp,c.id,lv)===null)return;
       }
@@ -8831,7 +8855,7 @@ function startPlayerTurn(){
   G.p.deathsThisTurn=0;G.e.deathsThisTurn=0;
   onTurnEndAbilities(true);
   const p=G.p;
-  p.skillUsed=false;p.attacksUsed={};p.played=0;
+  p.skillUsed=false;p.attacksUsed={};p.played=0;p.summonLock=false;
   for(const m of p.field)if(m){p.sick.delete(m.id);p.rushOnly.delete(m.id);}
   p.maxPP=Math.min(10,p.maxPP+1);
   p.pp=Math.max(0,p.maxPP-p.overload);p.overload=0;
@@ -9962,7 +9986,7 @@ async function challengeAiTurn(opp,firstTurn){
     drawCard(opp);
     if(G.phase==="finished")return;
   }
-  s.played=0;s.skillUsed=false;s.attacksUsed={};
+  s.played=0;s.skillUsed=false;s.attacksUsed={};s.summonLock=false;
   for(const m of s.field)if(m){s.sick.delete(m.id);s.rushOnly.delete(m.id);}
   onTurnStartAbilities(opp);
   G.message=sideName(opp)+"のターン(PP"+s.pp+")";
@@ -10571,7 +10595,7 @@ async function manualCpuTurn(firstTurn){
     drawCard(true);render();
     if(G.phase==="finished"){G.animating=false;render();return;}
   }else e.pp=e.maxPP;
-  e.played=0;e.skillUsed=false;e.attacksUsed={};
+  e.played=0;e.skillUsed=false;e.attacksUsed={};e.summonLock=false;
   for(const m of e.field)if(m){e.sick.delete(m.id);e.rushOnly.delete(m.id);}
   onTurnStartAbilities(true);
   G.message=enemyName()+"のターン(PP"+e.pp+")。一番賢いAIが操作中…";
@@ -10978,7 +11002,10 @@ function cardHtml(m,opts){
     if(queuedCount(m.id)>0)cls+=" queued";
     if(!opp)cls+=" ownField";
   }else if(inHand&&!opp){
+    const queuedTamer=G.queue.some(q=>q.type==="summon"&&q.cardId!==m.id&&
+      (G.p.hand.find(x=>x.id===q.cardId)||{}).ability==="fairyTamer");
     const playable=G.phase==="player"&&!G.pending&&G.p&&
+      !summonLockBlocks(m,false)&&!(queuedTamer&&!m.isSpell)&&
       (m.ability==="tyrant"
         ?cost<=G.p.pp+queuedCoinPP() // 場に味方がいれば自動破壊、空なら8PP。どちらも出せる
         :cost<=G.p.pp+queuedCoinPP()&&(m.isSpell?(m.ability==="premonition"?G.p.field.some(x=>x):true)
