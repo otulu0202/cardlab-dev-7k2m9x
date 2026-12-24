@@ -3155,9 +3155,9 @@ const POOL=[
 ["妖精の案内人","",2,2,2,"enemyBounce","登場時、相手のモンスター1体を手札に戻す"],
 ["巫女","",3,2,3,"totem","登場時、0コストのフェアリー2枚を手札に加える"],
 ["軍曹","",4,2,4,"token2BuffAll","登場時、見習い兵士(1/1)を2体召喚"],
-["死体集め","",4,3,3,"corpse","登場時、墓地のカードをランダムに1枚召喚し、登場時効果が発動する"],
-["水晶の獅子","",6,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
-["不死の軍団長","",3,2,2,"undeadLord","守護。死亡時、不死の巨兵(3/4)を1体召喚"],
+["死体集め","",4,2,4,"corpseGuard","守護。死亡時、見習い兵士(1/1)を2体召喚"],
+["水晶の獅子","",7,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
+["不死の軍団長","",3,1,2,"undeadLord","守護。死亡時、不死の巨兵(3/4)を1体召喚"],
 ["女王の号令","",6,2,2,"queenOrder","登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+0"],
 ["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない"],
 ["聖盾の騎士","",3,3,2,"shieldKnight","聖なる盾"],
@@ -3236,7 +3236,7 @@ const POOL=[
    通常プール(解放ショップには入れない)。デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["捨て身の伝令","",1,1,1,"rushDrawDeath","突進。死亡時、カードを1枚引く"],
 ["時を待つ占い師","",1,1,1,"delayedDraw","登場時、2ターン後の自分のターン開始時にカードを2枚引く"],
-["血の契約者","",1,1,1,"bloodPing","登場時、自分のリーダーに1ダメージ。相手のモンスター1体に2ダメージ"],
+["血の契約者","",1,1,1,"bloodBuff","登場時、自分のリーダーに1ダメージ。他の味方全体+1/+0"],
 ["人形遣いの少女","",1,1,1,"dollMaker","登場時、機械人形を1枚手札に加える"],
 /* 2026-12-22追加: レジェンド「戦場の指揮官」。通常プール(解放ショップには入れない)。
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
@@ -3541,20 +3541,20 @@ const ITEMS=[
 const BIAS_WEIGHT=2; // 偏重アイテム1個あたりの出現重み
 const DAMAGE_ABILITIES=["pingMonster","pingAny","pingAny1","aoe2","aoe3","destroyMonster",
   "sniperCard","finalDragon","weaken","premonition","sweepKnight",
-  "charge","rushDrawDeath","bloodPing","spiritWind","guardPing","flameSniper","enemyBounce"]; // 突進はダメージ系(2026-12-22 穴埋め)
-const SUMMON_ABILITIES=["wolfRushCopy","flameWitchCopy","lastToken","token2Plain","corpse","undeadLord",
+  "charge","rushDrawDeath","spiritWind","guardPing","flameSniper","enemyBounce"]; // 突進はダメージ系(2026-12-22 穴埋め)
+const SUMMON_ABILITIES=["wolfRushCopy","flameWitchCopy","lastToken","token2Plain","corpseGuard","undeadLord",
   "queenOrder","fairyTamer","fairyTrio","fairyCharge","splitSlime","token2BuffAll","generalAssault","fateGoddess","dollMaker","dollWorkshop","dollQueen","dollRelay","starSage","spiritWind","gearTuner"];
 const BUFF_ABILITIES=["smuggler","tailor",
   "forgeMaster","gemTech","forgeLord","forgeGod","handBuffAll","generalAssault",
   "doubleBuff","shieldPriest","sanctuary","bell","shieldGiant","queenOrder",
   // PPブースト/回復系は専用アイテムが無いのでバフ系(星の加護)に割り当てる
   // (2026-12-22 穴埋め: 大剣の乙女・精霊の加護・時詠みの巫女が無カテゴリだった)
-  "greatswordMaiden","manaSpring","drawHeal3","drawHeal2","timeShrineMaiden","delayedDraw","draw1","commander","fairyBlade","queenOrder","generalAssault","tempPP2","reinforcement"];
+  "greatswordMaiden","manaSpring","drawHeal3","drawHeal2","timeShrineMaiden","delayedDraw","draw1","commander","fairyBlade","queenOrder","generalAssault","tempPP2","reinforcement","bloodBuff","corpseWard"];
 const FAIRY_ABILITIES=["fairyTamer","fairyTrio","fairyCharge","fairyBlade","totem","enemyBounce","spiritWind"];
 const DOLL_ABILITIES=["dollMaker","dollWorkshop","dollQueen","dollRelay","handBuffAll","gearTuner","dollGiant"];
 const SOLDIER_ABILITIES=["gatherWarrior","lastToken","token2BuffAll","token2Plain",
   "undeadLord","generalAssault","commander","queenOrder","reinforcement",
-  "corpse","splitSlime","wolfRushCopy","flameWitchCopy","fateGoddess","starSage"];
+  "corpseGuard","splitSlime","wolfRushCopy","flameWitchCopy","fateGoddess","starSage"];
 function cardBiasCats(t){
   // t: テンプレート or POOL行([名前,絵文字,コスト,攻撃,体力,能力キー,テキスト])
   const name=Array.isArray(t)?t[0]:t.name;
@@ -4369,7 +4369,7 @@ function aiDetectThemeProfile(opp){
     "dollQueen","gearTuner","dollGiant"]);
   const generalCore=n(["generalAssault","queenOrder"]);
   const generalWide=n(["token2BuffAll","commander",
-    "reinforcement","gatherWarrior","undeadLord"]);
+    "reinforcement","gatherWarrior","undeadLord","corpseGuard","bloodBuff"]);
   const guards=cards.filter(c=>c.guard).length;
   const ramp=n(["manaSpring","tempPP2","timeShrineMaiden",
     "greatswordMaiden"]);
@@ -4525,7 +4525,7 @@ function makeCard(t){return{id:nextID++,name:t.name,emoji:t.emoji,cost:t.cost,at
   inDeck:false,baseTmpl:cloneTmpl(t)};}
 function toDiscard(opp,card){if(card&&card.inDeck)side(opp).discard.push(card);}
 function defaultShield(a){return a==="shieldKnight"||a==="shieldGiant"||a==="saint"||a==="holyQueen";}
-function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl"||a==="undeadLord";}
+function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl"||a==="undeadLord"||a==="corpseGuard";}
 /* 新キーワード(2026-12-24 v5b): 必殺=ダメージを与えたモンスターを
    破壊する(花嵐の妖精騎士本体のみ。聖なる盾で無効化された場合・
    0ダメージでは発動しない)。
@@ -4763,6 +4763,9 @@ function onDeath(m,opp){
   if(m.ability==="undeadLord"){summonCustomTokens(opp,[[3,4,"不死の巨兵"]]);
     G.message=sideName(opp)+"の不死の軍団長！不死の巨兵(3/4)を召喚";}
   if(m.ability==="wallGiant"){summonTokens(opp,1,null,{guard:true});} // 2026-12-24: 2体→1体
+  // 死体集め(2026-12-24再設計): 守護。死亡時、見習い兵士2体召喚(並べながら守る受け札)
+  if(m.ability==="corpseGuard"){summonTokens(opp,2);
+    G.message=sideName(opp)+"の死体集め！見習い兵士2体召喚";}
   if(m.ability==="rushDrawDeath"){const r=drawCard(opp);
     if(r!=="burn")G.message=sideName(opp)+"の"+m.name+"！死亡時、1枚ドロー";}
   if(m.ability==="lastToken")summonTokens(opp,1);
@@ -5102,8 +5105,7 @@ function pendingPrompt(kind){
     shieldPriest:"味方を選んで",freezeWitch:"相手を選んで",
     doubleBuff:"攻撃力を2倍にする味方を選んでください",weaken:"体力を1にする相手を選んでください",
     pingMonster:"3ダメージを与える相手のモンスターを選んでください",
-    bloodPing:"ダメージを与える相手のモンスターを選んでください",
-    pingAny:"2ダメージを与える敵のリーダーかモンスターを選んでください",
+      pingAny:"2ダメージを与える敵のリーダーかモンスターを選んでください",
     pingAny1:"1ダメージを与える敵のリーダーかモンスターを選んでください",
     destroyMonster:"破壊する相手のモンスターを選んでください",
     bouncePing:"1ダメージを与える相手のモンスターを選んでください",
@@ -5117,12 +5119,12 @@ function beginPending(kind,monster,paidCost){
   if(kind==="druid")has=true;
   else if(kind==="pingAny"||kind==="pingAny1")has=true; // リーダーは常に対象にできる
   else if(kind==="guardPing")has=G.e.field.some(m=>m&&m.guard);
-  else if(["freezeWitch","weaken","pingMonster","destroyMonster","bloodPing","bouncePing","enemyBounce"].includes(kind))
+  else if(["freezeWitch","weaken","pingMonster","destroyMonster","bouncePing","enemyBounce"].includes(kind))
     has=G.e.field.some(m=>m);
   else has=G.p.field.some(m=>m);
   if(!has){G.message=monster.name+"の効果は対象がいなかった";return;}
   const pend={kind,sourceId:monster.id,card:monster,paidCost:paidCost||0,isSpell:false,
-    noCancelSummon:!!(G._reinforceSummon||G._corpseSummon)};
+    noCancelSummon:!!G._reinforceSummon};
   // 増援の総隊長で2体の登場時効果が両方対象選択になる場合は順番に選ぶ
   if(G.pending){(G.pendingQueue=G.pendingQueue||[]).push(pend);return;}
   G.pending=pend;
@@ -5135,7 +5137,7 @@ function advancePending(){
   while(q.length){
     const pend=q.shift();
     // 対象が消えていたら飛ばす
-    if(["freezeWitch","weaken","pingMonster","destroyMonster","bloodPing","bouncePing","enemyBounce"].includes(pend.kind)
+    if(["freezeWitch","weaken","pingMonster","destroyMonster","bouncePing","enemyBounce"].includes(pend.kind)
        &&!G.e.field.some(m=>m))continue;
     if(pend.kind==="guardPing"&&!G.e.field.some(m=>m&&m.guard))continue;
     G.pending=pend;G.message=pendingPrompt(pend.kind);return;
@@ -5294,35 +5296,23 @@ function onSummon(m,opp){
         beginPending("enemyBounce",m,G.lastPaidCost);
       }else G.message=m.name+"の効果は対象がいなかった";
       break;}
-    case "corpse":{
-      // 死体集め(2026-12-24調整): 墓地(捨て札)のカードをランダムに1枚召喚し、
-      // 登場時効果も発動する。バフ・ダメージは初期状態に戻る。トークンは墓地に入らないので対象外。
-      // 歯止め: 蘇生した死体集め自身の登場時効果は発動しない(連鎖蘇生の防止)。
-      // 墓地から取り除いてから召喚し、場の上限5体でも止まる。
-      const space=s.field.filter(x=>!x).length;
+    case "corpseGuard":
+      // 死体集め(2026-12-24再設計): 守護+死亡時見習い兵士2体。登場時効果なし
+      break;
+    case "corpseReturn":{
+      // 測定候補: 登場時、墓地のカードをランダムに2枚手札に戻す(全体除去後の並べ直し)
       const cand=s.discard.filter(c=>c.inDeck&&!c.isSpell);
-      const count=Math.min(1,space,cand.length);
-      if(count<=0){
-        G.message=sideName(opp)+"の"+m.name+"！"+(cand.length?"場に空きがなかった":"墓地にカードがなかった");
-        break;
-      }
-      const picked=shuffle(cand.slice()).slice(0,count);
-      const names=[];
-      for(const c of picked){
-        if(G.phase==="finished")break;
-        const di=s.discard.findIndex(x=>x.id===c.id);
+      const picked=shuffle(cand.slice()).slice(0,2);let back=0;
+      for(const c of picked){const di=s.discard.findIndex(x=>x.id===c.id);
         if(di>=0)s.discard.splice(di,1);
-        const revived=makeCard(cloneTmpl(c.baseTmpl));revived.inDeck=true;
-        const slot=firstEmpty(opp);if(slot<0)break;
-        names.push(revived.name);
-        // 対象選択が要る登場時効果はpendingキューで順に選ぶ。キャンセルで
-        // 蘇生カードが手札に戻ってPP返還される事故を防ぐ(noCancelSummon)。
-        G._corpseSummon=true;
-        placeMonster(revived,opp,slot,0,false,revived.ability==="corpse");
-        G._corpseSummon=false;
-      }
-      if(!G.pending)G.message=sideName(opp)+"の"+m.name+"！墓地から「"+names.join("」「")+"」を召喚";
+        if(addToHand(opp,makeCard(cloneTmpl(c.baseTmpl)))==="hand")back++;}
+      G.message=sideName(opp)+"の"+m.name+"！墓地から"+back+"枚手札に戻した";
       SFX.skill();break;}
+    case "corpseWard":{
+      // 測定候補: 登場時、味方全体+0/+1(全体除去から盤面を守る)
+      let n=0;for(const a of s.field)if(a){a.hp+=1;a.maxHP+=1;n++;}
+      G.message=sideName(opp)+"の"+m.name+"！味方全体+0/+1";
+      SFX.buff();break;}
     case "undeadLord":
       // 不死の軍団長(2026-12-24変更): 守護+死亡時召喚のみ。登場時効果なし
       break;
@@ -5519,21 +5509,23 @@ function onSummon(m,opp){
       syncDollQueenAura(opp);
       G.message=sideName(opp)+"の"+m.name+"！機械人形を"+added+"枚手札に加えた";
       break;}
-    case "bloodPing":{
-      // 血の契約者(2026-12-24シンプル化): 自傷1+相手モンスター1体に2ダメージ
-      const amt=2;
-      if(opp||isAutoBattle()){
-        const t=aiPingIndex(opp,amt,false);
-        damageLeader(opp,1);
-        if(t!==null&&t>=0)dealPingDamage(opp,t,amt,m.name);
-        else G.message=sideName(opp)+"の"+m.name+"！自分のリーダーに1ダメージ(相手モンスターなし)";
-      }else if(side(!opp).field.some(x=>x)){
-        beginPending("bloodPing",m,G.lastPaidCost);
-      }else{
-        damageLeader(opp,1);
-        G.message=m.name+"！自分のリーダーに1ダメージ(相手モンスターなし)";
-      }
-      break;}
+    case "bloodBuff":{
+      // 血の契約者(2026-12-24再設計): 自傷1、他の味方全体+1/+0(全体バフ2種目)
+      damageLeader(opp,1);
+      let n=0;for(const a of s.field)if(a&&a.id!==m.id){a.attack+=1;n++;}
+      G.message=sideName(opp)+"の血の契約者！自分のリーダーに1ダメージ、他の味方"+n+"体が+1/+0";
+      SFX.buff();break;}
+    case "bloodTemp":{
+      // 測定候補: 自傷1、このターン味方全体の攻撃+1
+      damageLeader(opp,1);
+      for(const a of s.field)if(a)addTempAtk(opp,a,1);
+      G.message=sideName(opp)+"の血の契約者！自分のリーダーに1ダメージ、このターン味方全体の攻撃+1";
+      SFX.buff();break;}
+    case "bloodTokens":{
+      // 測定候補: 自傷2、見習い兵士2体召喚
+      damageLeader(opp,2);summonTokens(opp,2);
+      G.message=sideName(opp)+"の血の契約者！自分のリーダーに2ダメージ、見習い兵士2体召喚";
+      SFX.skill();break;}
     case "fateGoddess":return summonFateGoddess(m,opp);
     case "tyrant":{
       // 戦場の暴君(2026-12-24再設計・特殊カード化): 2コスト8/8。登場時、他のモンスターを
@@ -5676,6 +5668,7 @@ function aiDestroyIndex(opp){
     if(d.ability==="rushDrawDeath")sc-=1.4; // 倒すと相手が1ドロー
     if(d.ability==="fairyTrio")sc-=2.4; // 倒すと相手に0コストフェアリー2枚
     if(d.ability==="undeadLord")sc-=1.6; // 倒しても不死の巨兵3/4が残る
+    if(d.ability==="corpseGuard")sc-=2.0; // 倒しても見習い兵士2体が残る
     if(d.deathToken)sc-=1.2;
     if(sc>bs){bs=sc;best=i;}});
   return best;
@@ -5697,7 +5690,7 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
     if(x.hp<x.maxHP)sc+=3;
     if(s.sick.has(x.id))sc+=2;
     if(["wolfRushCopy","flameWitchCopy","draw1","commander","token2BuffAll","token2Plain","shieldPriest","freezeWitch","fairyTamer","spiritWind","gearTuner","kunoichiAlly","splitSlime",
-      "sniperCard","march","gemTech","sweepKnight","queenOrder","corpse","fairyTrio","fairyCharge",
+      "sniperCard","march","gemTech","sweepKnight","queenOrder","corpseReturn","corpseWard","bloodBuff","fairyTrio","fairyCharge",
       "forgeLord","forgeGod","sanctuary","pingMonster","pingAny",
       "destroyMonster","dollWorkshop","dollRelay","reinforcement","gearTuner",
       "generalAssault","handBuffAll","manaSpring","tempPP2","guardPing","enemyBounce",
@@ -5709,8 +5702,8 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
       const foeCount=foe.field.filter(m=>m).length;
       const ownCount=s.field.filter(m=>m).length;
       if(x.ability==="sweepKnight")sc+=foeCount>=2?3:(foeCount===1?0:-5);
-      if(x.ability==="corpse")sc+=s.discard.some(c=>c.inDeck&&!c.isSpell)?3:-5;
-      if(x.ability==="bloodPing")sc+=(foeCount>=1&&s.leaderHP>2)?2:-6; // 自傷1点込みで得なときだけ
+      if(x.ability==="corpseReturn")sc+=s.discard.filter(c=>c.inDeck&&!c.isSpell).length>=2?3:-5;
+      if(x.ability==="bloodBuff")sc+=(ownCount>=3&&s.leaderHP>2)?2:-6; // 自傷1点込みで得なときだけ
       if(x.ability==="token2BuffAll")sc+=s.field.filter(m=>!m).length>=2?2.5:-3;
       if(x.ability==="commander")sc+=(ownCount>=3&&s.pp>=4)?2.5:-3;
       // PPブーストの出し直しは最大PPが上限未満のときだけ得
@@ -7007,7 +7000,7 @@ function isPendingTarget(index,opp){
   const m=side(opp).field[index];if(!m)return false;
   const k=G.pending.kind;
   if(k==="guardPing")return opp&&m.guard;
-  if(["freezeWitch","weaken","pingMonster","pingAny","pingAny1","destroyMonster","scout","bloodPing","bouncePing","enemyBounce"].includes(k))return opp;
+  if(["freezeWitch","weaken","pingMonster","pingAny","pingAny1","destroyMonster","scout","bouncePing","enemyBounce"].includes(k))return opp;
   if(opp)return false;
   return true;
 }
@@ -7024,11 +7017,6 @@ function applyPending(index,opp){
   else if(k==="weaken"){m.hp=1;G.message=m.name+"の体力が1になった";SFX.skill();}
   else if(k==="pingMonster"||k==="pingAny"||k==="pingAny1"){
     dealPingDamage(false,index,k==="pingMonster"?3:k==="pingAny1"?1:2,pend.card.name);}
-  else if(k==="bloodPing"){
-    const amt=2;
-    damageLeader(false,1);
-    if(G.phase!=="finished")dealPingDamage(false,index,amt,pend.card.name);
-    else G.message=pend.card.name+"！自分のリーダーに1ダメージ";}
   else if(k==="destroyMonster"){destroyMonsterAt(false,index,pend.card.name);}
   else if(k==="scout"){resolveScout(index);}
   else if(k==="premonition"){
@@ -7540,7 +7528,11 @@ function aiSummonScore(c,opp){
   else if(c.ability==="destroyMonster")
     sc+=side(!opp).field.some(m=>m&&m.cost>=4)?24:(side(!opp).field.some(m=>m)?10:-20); // 暗殺者: 登場時破壊。相手がいなければ温存寄り
   else if(c.ability==="pingMonster"||c.ability==="pingAny")sc+=10;
-  else if(c.ability==="bloodPing")sc+=side(!opp).field.some(m=>m)?10:-30;
+  else if(c.ability==="bloodBuff"){const ownN=side(opp).field.filter(m=>m).length;
+    sc+=side(opp).leaderHP<=1?-40:ownN>=2?18:ownN===1?6:-14;} // 他全体+1/+0は盤面があるほど得、自傷死は避ける
+  else if(c.ability==="bloodTemp"){const ownN=side(opp).field.filter(m=>m).length;
+    sc+=side(opp).leaderHP<=1?-40:ownN>=2?16:-10;}
+  else if(c.ability==="bloodTokens")sc+=side(opp).leaderHP<=2?-40:14;
   else if(c.ability==="delayedDraw")sc+=14;
   else if(c.ability==="dollQueen")sc+=side(opp).field.filter(m=>!m).length>=3?22:10; // 女王: 場に機械人形2体・場の人形は疾走
   else if(c.ability==="dollRelay")sc+=side(opp).hand.length>=HAND_LIMIT?8:18; // 機械人形2枚
@@ -7564,8 +7556,11 @@ function aiSummonScore(c,opp){
   else if(c.ability==="reinforcement")sc+=side(opp).hand.length>=HAND_LIMIT?2:14;
   else if(c.ability==="flameSniper")sc+=side(!opp).leaderHP<=6?22:8;
   else if(c.ability==="tyrantTribute")sc+=12; // 早く出して破壊され暴君を手札へ
-  else if(c.ability==="corpse")
-    sc+=side(opp).discard.some(x=>x.inDeck&&!x.isSpell)?18:-30;
+  else if(c.ability==="corpseGuard")sc+=12; // 守護+死亡時兵士2体
+  else if(c.ability==="corpseReturn")
+    sc+=side(opp).discard.filter(x=>x.inDeck&&!x.isSpell).length>=2?18:-20;
+  else if(c.ability==="corpseWard")
+    sc+=side(opp).field.filter(m=>m).length>=2?16:4;
   else if(["manaSpring","timeShrineMaiden","greatswordMaiden","enhPPGuard"].includes(c.ability)){
     sc+=side(opp).maxPP<MAX_PP_CAP?18:-18; // 早く出すほど得(そのターンのPPは増えない)。上限到達後は後回し
   }
@@ -7593,6 +7588,7 @@ function aiMonsterValue(m,opp){
     v+=0.4+Math.min(3,side(opp).hand.length)*0.6; // プレイで伸びる疾走打点
   if(m.ability==="splitSlime")v-=1.8; // 死んでも2/1が残る
   if(m.ability==="undeadLord")v-=1.6; // 死んでも不死の巨兵3/4が残る
+  if(m.ability==="corpseGuard")v-=2.0; // 死んでも見習い兵士2体が残る
   if(m.ability==="wallGiant")v-=1.3; // 死んでも守護1/1が1体残る
   if(m.ability==="gemGirl")v-=0.7; // 死んでも味方1体+1/+1が残る
   if(m.ability==="spiritWind")v+=1.4; // フェアリーを出すたび1ダメージ
@@ -7670,7 +7666,9 @@ function aiThemeHold(c,opp,phase,useXenh){
   const noOther=!otherPlayable;
   const faceOpen=!foeF.some(m=>m.guard);
   // ---- 共通: 対象がいない除去・自傷だけの札は出さない ----
-  if(ab==="bloodPing"&&(!foeF.length||s.leaderHP<=1))return "対象なし/自傷死";
+  if(ab==="bloodBuff"&&(s.leaderHP<=1||(own.length===0&&!x.late&&!noOther)))return "受け皿なし/自傷死";
+  if(ab==="bloodTemp"&&(s.leaderHP<=1||(ready===0&&!x.late)))return "攻撃可能なし/自傷死";
+  if(ab==="bloodTokens"&&s.leaderHP<=2)return "自傷死";
   if(ab==="tyrant"){
     // 戦場の暴君: 自軍盤面も全て消える。自軍が有利な盤面では温存し、
     // 相手盤面が重いとき/自軍が空のときに切る。危険時・終盤は出す。
@@ -7902,8 +7900,6 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
       else if(x.handHas("fairyBlade"))a-=2.4;
     }
         if(ab==="fairyTrio")a+=0.6;
-    if(ab==="bloodPing"&&foeF.length&&
-       !foeF.some(d=>!d.shield&&d.hp<=2))a-=0.6;
   }
   if(prof==="doll"){
     if(ab==="mechDoll"){
@@ -8023,14 +8019,13 @@ function aiCardValue(c,opp,phase,level,useXenh){
     case "totem":{const fit=Math.min(2,Math.max(0,HAND_LIMIT-(s.hand.length-1)));v+=fit*1.9;break;} // フェアリー2枚供給
     case "randomPingDraw":
       v+=1.2+3.6;break; // 突進+2ドロー
-    case "corpse":{
-      // 墓地からランダムに1枚+登場時効果発動(2026-12-24調整。蘇生した
-      // 死体集め自身の登場時効果は発動しない分は割引に含める)
+    case "corpseGuard":v+=1.6+2.4;break; // 守護+死亡時見習い兵士2体(遅効性を割引)
+    case "corpseReturn":{
       const cand=s.discard.filter(x=>x.inDeck&&!x.isSpell);
-      const n=Math.min(1,Math.max(0,space-1),cand.length);
+      const n=Math.min(2,cand.length,Math.max(0,HAND_LIMIT-(s.hand.length-1)));
       if(n<=0){v-=4.5;break;}
-      const avg=cand.reduce((sum,x)=>sum+x.baseTmpl.attack*1.05+x.baseTmpl.hp*0.8,0)/cand.length;
-      v+=n*(Math.max(1.4,avg*0.9)+1.1);break;}
+      v+=n*2.0;break;} // 墓地から2枚回収(並べ直し)
+    case "corpseWard":v+=(ownCount+1)*0.75;break; // 味方全体+0/+1
     case "sweepKnight":
       if(!foeField.length)v-=3.6; // 空盤面に全体1点は温存
       else for(const d of foeField)
@@ -8093,15 +8088,15 @@ function aiCardValue(c,opp,phase,level,useXenh){
       const queenUp=s.field.some(a=>a&&a.ability==="dollQueen");
       v+=fit*(queenUp?2.6:2.0)+(want-fit)*0.2;
       break;} // 機械人形(手札上限で燃える分を割引)
-    case "bloodPing":{
-      const amt=2;
+    case "bloodBuff":{
       if(s.leaderHP<=1){v-=30;break;} // 自傷で死ぬ
-      const t=aiPingIndex(opp,amt,false);
-      if(t===null){v-=4.5;break;} // 対象なしは自傷だけなので温存
-      const d=foe.field[t];
-      v+=(d&&!d.shield&&d.hp<=amt)?aiThreatValue(d,!opp)*0.8:amt*0.8;
-      v-=s.leaderHP<=4?1.1:0.6; // 自傷1点のコスト
-      break;}
+      v+=ownCount*1.05-(s.leaderHP<=4?1.1:0.6);break;} // 他全体+1/+0-自傷1
+    case "bloodTemp":{
+      if(s.leaderHP<=1){v-=30;break;}
+      v+=(ownCount+1)*0.85-(s.leaderHP<=4?1.1:0.6);break;}
+    case "bloodTokens":{
+      if(s.leaderHP<=2){v-=30;break;}
+      v+=Math.min(2,Math.max(0,space-1))*1.85-1.4;break;} // 兵士2体-自傷2
     case "fairyBlade":{
       // 疾走1/1+この後プレイできるカードの数だけ+1/+0
       const others=s.hand.filter(x=>x.id!==c.id&&effCost(x,opp)<=s.pp-2).length;
@@ -8204,8 +8199,8 @@ function aiPlayOrder(c,useXenh,opp){
   const order={manaSpring:0,tempPP2:0.3,drawHeal3:1,drawHeal2:1,timeShrineMaiden:0.1,starSage:3,
     greatswordMaiden:-1,enhPPGuard:0,
     fairyTamer:12,fairyTrio:5.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
-    pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodPing:2,guardPing:2,enemyBounce:2.5,randomPingDraw:2,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollWorkshop:1,dollRelay:1,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
-    token2BuffAll:3,reinforcement:1,corpse:4,totem:1,commander:9,flameSniper:8,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
+    pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodBuff:9,bloodTemp:8.5,bloodTokens:3,guardPing:2,enemyBounce:2.5,randomPingDraw:2,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollWorkshop:1,dollRelay:1,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
+    token2BuffAll:3,reinforcement:1,corpseGuard:6,corpseReturn:4,corpseWard:8,totem:1,commander:9,flameSniper:8,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
     gatherWarrior:3,handBuffAll:6,generalAssault:8.5,queenOrder:7.5,doubleStorm:7,dragonQueen:7,fateGoddess:9,
     undeadLord:6};
   if(c.ability==="tyrant")return -2; // 全破壊が登場時効果なので、同じ計画の他召喚より先に出す(後続は破壊されない)
@@ -8239,7 +8234,7 @@ function aiSummonPlan(opp,budget,phase,level){
     }
     // 攻撃前は死体集め(まだ死んでいない)と案内人(攻撃前の味方を戻す)を温存し、
     // 攻撃後の召喚フェーズで使う
-    if(phase==="pre"&&c.ability==="corpse"&&!s.discard.some(x=>x.inDeck&&!x.isSpell))return;
+    if(phase==="pre"&&c.ability==="corpseReturn"&&!s.discard.some(x=>x.inDeck&&!x.isSpell))return;
     // テーマ特化AI: 貯めるべき札は候補から外す(2026-12-24)。
     // エンハンス可否は残りPPで確定するので、その前提で判定する。
     if(level>=8&&aiProfileFor(opp)){
@@ -8259,7 +8254,7 @@ function aiSummonPlan(opp,budget,phase,level){
         :c.ability==="dollQueen"?Math.min(3,space) // 女王+機械人形2体
         :c.ability==="token2BuffAll"?Math.min(3,space) // 軍曹+兵士2体
         :c.ability==="starSage"?Math.min(2,space)
-        :c.ability==="corpse"?Math.min(space,1+Math.min(1,s.discard.filter(x=>x.inDeck&&!x.isSpell).length))
+        :c.ability==="bloodTokens"?Math.min(3,space) // 本体+兵士2体
         :c.ability==="generalAssault"?Math.min(4,space) // 将軍+突進兵士3体
         :c.ability==="queenOrder"?Math.min(2,space) // 女王+鉄壁の騎士
         :1; // 総隊長はサーチ・軍団長は守護+死亡時召喚で体数は1
@@ -8386,7 +8381,8 @@ async function aiSummonStep(opp,smart,reservePP,phase,level){
       if(c.ability==="aoe2"&&
          !side(!opp).field.some(m=>m))return; // 炎の雨は空盤面を避ける(自傷は削除済み)
       if(c.ability==="aoe3"&&!side(!opp).field.some(m=>m))return; // 大火炎は自傷なし
-      if(c.ability==="bloodPing"&&(!side(!opp).field.some(m=>m)||s.leaderHP<=1))return; // 自傷だけ/自傷死は避ける
+      if((c.ability==="bloodBuff"||c.ability==="bloodTemp")&&s.leaderHP<=1)return; // 自傷死は避ける
+      if(c.ability==="bloodTokens"&&s.leaderHP<=2)return;
       const alt=altPlayCost(c,opp);
       // エンハンスは残りPPで強制されるコストで判定する
       const cost=isEnhanceCard(c)?playCostOf(c,opp,s.pp).cost
@@ -9706,7 +9702,6 @@ function aiProfileMulligan(s,prof){
       else if(c.ability==="spiritWind"&&dup(c,1))returned.push(c);
       else if(c.ability==="fairyCharge"&&dup(c,1))returned.push(c);
       else if(c.ability==="commander"&&dup(c,1))returned.push(c);
-      else if(c.ability==="bloodPing"&&dup(c,1))returned.push(c);
       // 妖精姫は供給札(妖精使い/花園/花嵐)と一緒のときだけ残す価値が高い
       else if(c.ability==="fairyBlade"&&dup(c,1))returned.push(c);
     }
