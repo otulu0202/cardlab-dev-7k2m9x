@@ -59,6 +59,7 @@
   .card .badges{position:absolute;top:-9px;right:-6px;font-size:15px;z-index:3;text-shadow:0 1px 2px #000}
   .card .tempArtBadge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;background:#c62828;color:#fff;font-size:10px;font-weight:bold;padding:0 6px;border-radius:8px;white-space:nowrap}
   .card .dollCountBadge{background:#10243e;color:#fff;font-size:13px;font-weight:bold;padding:0 5px;border-radius:8px;white-space:nowrap}
+  .card .noFaceBadge{background:#5b1a1a;color:#ffd7d7;font-size:11px;font-weight:bold;padding:0 4px;border-radius:8px;white-space:nowrap}
   .card.canAttack{border-color:#66bb6a;box-shadow:0 0 10px rgba(102,187,106,.8);cursor:pointer}
   .card.selected{border-color:#ffee58;box-shadow:0 0 20px #ffee58;transform:translateY(-8px)}
   .card.targetable{border-color:#ffa726;box-shadow:0 0 14px rgba(255,167,38,.85);cursor:pointer}
@@ -2986,7 +2987,7 @@ const POOL=[
 ["妖精の案内人","",1,1,1,"bounce","登場時、味方1体を手札に戻し、相手のモンスター1体に1ダメージ。フェアリーを戻したら1ドロー"],
 ["巫女","",3,1,4,"totem","味方全体+1攻撃。登場時、0コストのフェアリー2枚を手札に加える"],
 ["軍曹","",4,1,3,"token2BuffAll","登場時、見習い兵士(1/1)を2体召喚し、味方全体+1/+1"],
-["死体集め","",4,3,3,"corpse","登場時、墓地のカードをランダムに2枚まで召喚(登場時効果は発動しない)"],
+["死体集め","",4,3,3,"corpse","登場時、墓地のカードをランダムに2枚まで召喚し、登場時効果が発動する"],
 ["水晶の獅子","",6,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
 ["不死の軍団長","",3,2,2,"undeadLord","聖なる盾。登場時、他の味方1体を破壊し、4/4を1体召喚"],
 ["女王の号令","",6,2,2,"queenOrder","疾走。登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+1"],
@@ -3029,7 +3030,7 @@ const POOL=[
 ["覚醒の古龍","",5,4,4,"ancientDragon","疾走"],
 ["終焉の疾走竜","",5,5,4,"finalDragon","疾走。登場時、相手リーダーに2ダメージ"],
 /* 2026-12-20追加15枚(展開号令プール。デッキコード互換のため末尾に追加) */
-["火花の射手","",2,1,1,"pingMonster","登場時、相手のモンスター1体に2ダメージ"],
+["火花の射手","",2,1,1,"pingMonster","登場時、相手のモンスター1体に3ダメージ"],
 ["門番の兵士","",2,1,3,"guard","守護"],
 ["からくり職人","",2,2,2,"dollGuide","登場時、機械人形を1枚手札に加える"],
 ["鉄壁の騎士","",3,2,4,"guard","守護"],
@@ -3037,12 +3038,12 @@ const POOL=[
 ["スライム娘","",2,2,1,"splitSlime","登場時、手札1枚+1/+0。死亡時、能力を失ったスライム娘(2/1)を1体召喚"],
 ["猛進の騎兵","",4,3,2,"randomPingDraw","突進。登場時、相手の場のカード1枚にランダムに3ダメージ。カードを2枚引く"],
 ["鍛冶の見習い","",3,2,2,"handBuffAll","登場時、手札のモンスター全体+1/+1。機械人形1枚を手札に加える"],
-["炎の雨","",4,1,1,"aoe2","登場時、相手のモンスター全体に2ダメージ。自分のリーダーに2ダメージ"],
+["炎の雨","",4,1,1,"aoe2","登場時、相手のモンスター全体に2ダメージ。破壊した数だけ自分のリーダーを回復"],
 ["暗殺者","",5,2,1,"destroyMonster","登場時、相手モンスター1体を破壊。味方が倒されるたび、手札のこのカードのコスト-1"],
 ["大火炎","",6,1,1,"aoe3","登場時、相手モンスター全体に3ダメージ。1枚引き、自分のリーダーを2回復"],
 ["増援の総隊長","",6,3,3,"reinforcement","登場時、出現するカードから4コストと3コストをランダムに1枚ずつ召喚(突進・登場時効果あり)"],
 ["総攻撃の将軍","",7,4,4,"generalAssault","登場時、突進を持つ見習い兵士(1/1)を3体召喚。このターン、自分のモンスター全体の攻撃+2"],
-["双頭のドラゴン","",5,2,5,"doubleStorm","疾走。2回攻撃。エンハンス8：+2/+2"], // 2026-12-23: 8コスト3/3・2回攻撃から5コスト3/4・エンハンス8で2回攻撃へ
+["双頭のドラゴン","",5,2,5,"doubleStorm","疾走。2回攻撃。エンハンス8：+3/+3"], // 2026-12-23: 8コスト3/3・2回攻撃から5コスト3/4・エンハンス8で2回攻撃へ
 /* 2026-12-21追加: 甲賀の忍び。通常プール(解放ショップには入れない。今後の追加カードも通常プール)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ(DECK_CODE_CARDS参照) */
 ["甲賀の忍び","",1,1,1,"storm","疾走"],
@@ -3051,7 +3052,7 @@ const POOL=[
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["大剣の乙女","",5,3,5,"greatswordMaiden","登場時、最大PP+1・リーダー3回復。最大PPを増やすたび1ドロー。ターン開始時、リーダー3回復・1ドロー"],
 ["城壁の巨女","",5,3,5,"wallGiant","守護。死亡時、守護を持つ見習い兵士(1/1)を1体召喚"],
-["戦場の暴君","",8,8,8,"tyrant","守護。味方が2体以上いるとき、全て破壊して破壊した枚数だけ安く出る。そのとき相手モンスター全体に破壊した枚数だけダメージ。3体以上破壊したら突進"],
+["戦場の暴君","",7,7,7,"tyrant","登場時、他のモンスターを全て破壊する。相手の場に2体以上いる間、リーダーを攻撃できない"],
 ["竜血の女王","",7,6,8,"dragonQueen","突進。モンスターにのみ3回攻撃。倒すたび相手リーダーに1ダメージ"],
 /* 2026-12-21追加: PPブースト4枚。通常プール(解放ショップには入れない)。
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
@@ -3068,7 +3069,7 @@ const POOL=[
    通常プール(解放ショップには入れない)。デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["捨て身の伝令","",1,1,1,"rushDrawDeath","突進。死亡時、カードを1枚引く"],
 ["時を待つ占い師","",1,1,1,"delayedDraw","登場時、2ターン後の自分のターン開始時にカードを2枚引く"],
-["血の契約者","",1,1,1,"bloodPing","登場時、自分のリーダーに2ダメージ。相手のモンスター1体に2ダメージ(最大PPが7以上なら4ダメージ)"],
+["血の契約者","",1,1,1,"bloodPing","登場時、自分のリーダーに1ダメージ。相手のモンスター1体に2ダメージ(最大PPが7以上なら4ダメージ)"],
 ["人形遣いの少女","",1,1,1,"dollMaker","登場時、機械人形を1枚手札に加える"],
 /* 2026-12-22追加: レジェンド「戦場の指揮官」。通常プール(解放ショップには入れない)。
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
@@ -4341,7 +4342,7 @@ function makeCard(t){return{id:nextID++,name:t.name,emoji:t.emoji,cost:t.cost,at
   inDeck:false,baseTmpl:cloneTmpl(t)};}
 function toDiscard(opp,card){if(card&&card.inDeck)side(opp).discard.push(card);}
 function defaultShield(a){return a==="undeadLord"||a==="shieldKnight"||a==="shieldGiant"||a==="saint"||a==="holyQueen";}
-function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="tyrant"||a==="gearTuner"||a==="gemGirl";}
+function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl";}
 /* 新キーワード(2026-12-24 v5b): 必殺=ダメージを与えたモンスターを
    破壊する(花嵐の妖精騎士本体のみ。聖なる盾で無効化された場合・
    0ダメージでは発動しない)。
@@ -4387,12 +4388,7 @@ function isEnhanceCard(c){return !!(c&&XENHANCE_COST[c.ability]);}
 // 今このカードを出したら実際に払うコストとエンハンス発動可否。
 // availPP省略時は現在の残りPPで判定する(先行入力キューでは予約分を引いた値)。
 function playCostOf(c,opp,availPP){
-  if(c&&c.ability==="tyrant"){
-    const alt=altPlayCost(c,opp);
-    // 戦場の暴君は選択なし: 味方が2体以上いれば必ず全て破壊して軽減コスト、
-    // 味方0〜1体のときは通常8PPで出す(2026-12-24 v5bで発動条件を2体以上に変更)
-    return alt===null?{cost:effCost(c,opp),xenh:false}:{cost:alt,xenh:true};
-  }
+  // 戦場の暴君(2026-12-24再設計): 7コスト通常召喚。代替コストは廃止
   if(isEnhanceCard(c)){
     const xc=XENHANCE_COST[c.ability];
     const avail=availPP===undefined?(side(opp)?side(opp).pp:0):availPP;
@@ -4400,19 +4396,11 @@ function playCostOf(c,opp,availPP){
   }
   return{cost:effCost(c,opp),xenh:false};
 }
-// 代替コスト(2026-12-23 戦場の暴君を追加、同日選択UI廃止で自動適用)。
-// 指揮官=エンハンス4。暴君(8コスト)=自分の場を全て破壊して、破壊した枚数だけ
-// コストを下げる(1枚=7PP/2枚=6PP/3枚=5PP/4枚=4PP/5枚=3PP)。
-// 旧「破壊した枚数-1」PPは1枚破壊で0PPになり少なく壊すほど安い逆転が
-// あったため、2026-12-23に枚数分だけ下がる形へ修正。
-// (場に1体以上いるときだけ。0PPもあり得るのでnullと区別する)。
+// 代替コスト=エンハンスのコスト。戦場の暴君の代替コストは
+// 2026-12-24再設計(7c7/7・登場時全破壊)で廃止した。
 function altPlayCost(c,opp){
   if(!c)return null;
   if(XENHANCE_COST[c.ability])return XENHANCE_COST[c.ability];
-  if(c.ability==="tyrant"){
-    const n=side(opp).field.filter(m=>m).length;
-    return n>=2?Math.max(0,effCost(c,opp)-n):null; // 2026-12-24: 2体以上で発動
-  }
   return null;
 }
 function xenhanceCost(c,opp){const v=altPlayCost(c,opp);return v===null?0:v;}
@@ -4434,12 +4422,20 @@ function maxAttacks(m,opp){return m.ability==="dragonQueen"?3:m.ability==="doubl
 function summonLocked(opp){const s=side(opp);return !!(s&&s.summonLock);}
 function summonLockBlocks(c,opp){return !!(c&&!c.isSpell&&summonLocked(opp));}
 function queuedCount(id){return G.queue.filter(q=>q.attackerId===id).length;}
+// 戦場の暴君(2026-12-24再設計): 相手の場にモンスターが2体以上いる間、
+// リーダーを攻撃できない。登場時点の判定ではなくリアルタイム条件で、
+// 相手が1体以下になれば攻撃でき、2体以上に増えれば再び攻撃不可になる。
+function tyrantFaceBlocked(m,opp){
+  return !!(m&&m.ability==="tyrant"&&side(!opp)&&
+    side(!opp).field.filter(x=>x).length>=2);
+}
 function canAttackNow(m,opp,targetLeader){
   const s=side(opp);
   if(m.frozen)return false;
   if(effAtk(m,opp)<=0)return false;
   if(s.sick.has(m.id))return false;
   if(targetLeader&&(s.rushOnly.has(m.id)||m.ability==="dragonQueen"))return false; // 竜血の女王はリーダーに攻撃できない
+  if(targetLeader&&tyrantFaceBlocked(m,opp))return false; // 戦場の暴君: 相手の場に2体以上いる間はリーダー攻撃不可(リアルタイム)
   const used=(s.attacksUsed[m.id]||0)+(!opp?queuedCount(m.id):0);
   return used<maxAttacks(m,opp);
 }
@@ -4861,7 +4857,7 @@ function onCardPlayed(opp,playedCard){
   }
 }
 function resetXenhStatBuff(m){
-  // エンハンスで付いたスタッツ(双頭+2/+2・妖精使い+1/+1)は手札に戻ると消える
+  // エンハンスで付いたスタッツ(双頭+3/+3・妖精使い+1/+1)は手札に戻ると消える
   if(m&&m.xenhStatBuff){m.attack-=m.xenhStatBuff[0];m.maxHP-=m.xenhStatBuff[1];
     m.hp=Math.min(m.hp,m.maxHP);delete m.xenhStatBuff;}
 }
@@ -4875,7 +4871,7 @@ function bounce(opp,index){
   resetXenhStatBuff(m);
   m.hp=m.maxHP;m.frozen=false;m.shield=defaultShield(m.ability);m.deathToken=false;m.xenhUsed=false;
   s.sick.delete(m.id);s.rushOnly.delete(m.id);delete s.attacksUsed[m.id];s.buffed.delete(m.id);
-  m.grantedRush=false;m.sacrificeCount=0; // 増援の総隊長で付いた突進・暴君の破壊数は手札に戻ると消える
+  m.grantedRush=false; // 増援の総隊長で付いた突進は手札に戻ると消える
   const r=addToHand(opp,m);
   // 花園の妖精(2026-12-23変更): 手札に戻るのも「場を離れたとき」
   if(m.ability==="fairyTrio")addFairiesToHand(opp,2,0);
@@ -4909,7 +4905,7 @@ function placeMonster(m,opp,slot,playedBefore,fromEdge,suppressOnSummon){
   syncDollQueenAura(opp); // 女王が場に出たら手札と場の機械人形に+1/+0・疾走
   refreshConditionals(opp);
   if(hasStorm(m,opp,playedBefore)){s.sick.delete(m.id);s.rushOnly.delete(m.id);}
-  else if(m.grantedRush||["charge","dragonQueen","rushDrawDeath","mechDoll","commander","starSpirit","randomPingDraw","dollQueen","sweepKnight","wolfRushCopy"].includes(m.ability)||(m.ability==="tyrant"&&(m.sacrificeCount||0)>=3)||(m.ability==="fairy"&&(s.fairyRushTurn||m.fairyRush))){s.sick.delete(m.id);s.rushOnly.add(m.id);} // 突進(掃討の騎士・影の狼・3体以上破壊した暴君は2026-12-24追加。フェアリーは疾風の妖精姫の登場時効果中、または花嵐の妖精騎士で加えた分)
+  else if(m.grantedRush||["charge","dragonQueen","rushDrawDeath","mechDoll","commander","starSpirit","randomPingDraw","dollQueen","sweepKnight","wolfRushCopy"].includes(m.ability)||(m.ability==="fairy"&&(s.fairyRushTurn||m.fairyRush))){s.sick.delete(m.id);s.rushOnly.add(m.id);} // 突進(掃討の騎士・影の狼は2026-12-24追加。フェアリーは疾風の妖精姫の登場時効果中、または花嵐の妖精騎士で加えた分)
   else s.sick.add(m.id);
   G.summonedId=m.id;
   // summonedクラスを残し続けると再描画のたびにsummonPopが再生され点滅するので、
@@ -4952,7 +4948,7 @@ function pendingPrompt(kind){
   return {bounce:"味方を選んで",premonition:"味方を選んで",
     shieldPriest:"味方を選んで",freezeWitch:"相手を選んで",
     doubleBuff:"攻撃力を2倍にする味方を選んでください",weaken:"体力を1にする相手を選んでください",
-    pingMonster:"2ダメージを与える相手のモンスターを選んでください",
+    pingMonster:"3ダメージを与える相手のモンスターを選んでください",
     bloodPing:"ダメージを与える相手のモンスターを選んでください",
     pingAny:"2ダメージを与える敵のリーダーかモンスターを選んでください",
     pingAny1:"1ダメージを与える敵のリーダーかモンスターを選んでください",
@@ -4972,7 +4968,7 @@ function beginPending(kind,monster,paidCost){
   else has=G.p.field.some(m=>m&&!((kind==="bounce"||kind==="paladinBuff"||kind==="undeadLord")&&m.id===monster.id));
   if(!has){G.message=monster.name+"の効果は対象がいなかった";return;}
   const pend={kind,sourceId:monster.id,card:monster,paidCost:paidCost||0,isSpell:false,
-    noCancelSummon:!!G._reinforceSummon};
+    noCancelSummon:!!(G._reinforceSummon||G._corpseSummon)};
   // 増援の総隊長で2体の登場時効果が両方対象選択になる場合は順番に選ぶ
   if(G.pending){(G.pendingQueue=G.pendingQueue||[]).push(pend);return;}
   G.pending=pend;
@@ -5122,9 +5118,9 @@ function onSummon(m,opp){
       }else G.message=sideName(opp)+"の人形の巨神！破壊された機械人形はまだいない";
       break;}
     case "doubleStorm":
-      // 5コスト2/5・疾走・2回攻撃。エンハンス8で+2/+2(機械人形は削除)
-      if(m.xenhUsed&&!m.xenhStatBuff){m.attack+=2;m.hp+=2;m.maxHP+=2;m.xenhStatBuff=[2,2];
-        G.message=sideName(opp)+"の"+m.name+"！エンハンス！+2/+2";SFX.buff();}
+      // 5コスト2/5・疾走・2回攻撃。エンハンス8で+3/+3(2026-12-24バフ)
+      if(m.xenhUsed&&!m.xenhStatBuff){m.attack+=3;m.hp+=3;m.maxHP+=3;m.xenhStatBuff=[3,3];
+        G.message=sideName(opp)+"の"+m.name+"！エンハンス！+3/+3";SFX.buff();}
       break;
     case "commander":
       // エンハンス4(2026-12-24): 他の味方全体+1/+1、自身+1/+0
@@ -5185,8 +5181,10 @@ function onSummon(m,opp){
       }else G.message=m.name+"の効果は対象がいなかった";
       break;}
     case "corpse":{
-      // 死体集め(2026-12-23): 墓地(捨て札)のカードをランダムに2枚まで召喚。
-      // 登場時効果は発動しない。バフ・ダメージは初期状態に戻る。トークンは墓地に入らないので対象外。
+      // 死体集め(2026-12-24バフ): 墓地(捨て札)のカードをランダムに2枚まで召喚し、
+      // 登場時効果も発動する。バフ・ダメージは初期状態に戻る。トークンは墓地に入らないので対象外。
+      // 歯止め: 蘇生した死体集め自身の登場時効果は発動しない(連鎖蘇生の防止)。
+      // 墓地から取り除いてから召喚し、場の上限5体でも止まる。
       const space=s.field.filter(x=>!x).length;
       const cand=s.discard.filter(c=>c.inDeck&&!c.isSpell);
       const count=Math.min(2,space,cand.length);
@@ -5197,14 +5195,19 @@ function onSummon(m,opp){
       const picked=shuffle(cand.slice()).slice(0,count);
       const names=[];
       for(const c of picked){
+        if(G.phase==="finished")break;
         const di=s.discard.findIndex(x=>x.id===c.id);
         if(di>=0)s.discard.splice(di,1);
         const revived=makeCard(cloneTmpl(c.baseTmpl));revived.inDeck=true;
         const slot=firstEmpty(opp);if(slot<0)break;
-        placeMonster(revived,opp,slot,0,false,true);
         names.push(revived.name);
+        // 対象選択が要る登場時効果はpendingキューで順に選ぶ。キャンセルで
+        // 蘇生カードが手札に戻ってPP返還される事故を防ぐ(noCancelSummon)。
+        G._corpseSummon=true;
+        placeMonster(revived,opp,slot,0,false,revived.ability==="corpse");
+        G._corpseSummon=false;
       }
-      G.message=sideName(opp)+"の"+m.name+"！墓地から「"+names.join("」「")+"」を召喚";
+      if(!G.pending)G.message=sideName(opp)+"の"+m.name+"！墓地から「"+names.join("」「")+"」を召喚";
       SFX.skill();break;}
     case "undeadLord":{
       // 不死の軍団長(2026-12-23): 3コスト2/2・聖なる盾。
@@ -5287,8 +5290,9 @@ function onSummon(m,opp){
       else beginPending("weaken",m,G.lastPaidCost);
       break;
     case "pingMonster":
-      if(opp||isAutoBattle()){const t=aiPingIndex(opp,2,false);
-        if(t!==null&&t>=0)dealPingDamage(opp,t,2,m.name);}
+      // 火花の射手(2026-12-24バフ): 2ダメージ→3ダメージ
+      if(opp||isAutoBattle()){const t=aiPingIndex(opp,3,false);
+        if(t!==null&&t>=0)dealPingDamage(opp,t,3,m.name);}
       else beginPending("pingMonster",m,G.lastPaidCost);
       break;
     case "pingAny":
@@ -5433,26 +5437,33 @@ function onSummon(m,opp){
       }
       break;}
     case "bloodPing":{
+      // 血の契約者(2026-12-24バフ): 自傷2→1。相手への2(最大PP7以上で4)は維持
       const amt=s.maxPP>=7?4:2;
       if(opp||isAutoBattle()){
         const t=aiPingIndex(opp,amt,false);
-        damageLeader(opp,2);
+        damageLeader(opp,1);
         if(t!==null&&t>=0)dealPingDamage(opp,t,amt,m.name);
-        else G.message=sideName(opp)+"の"+m.name+"！自分のリーダーに2ダメージ(相手モンスターなし)";
+        else G.message=sideName(opp)+"の"+m.name+"！自分のリーダーに1ダメージ(相手モンスターなし)";
       }else if(side(!opp).field.some(x=>x)){
         beginPending("bloodPing",m,G.lastPaidCost);
       }else{
-        damageLeader(opp,2);
-        G.message=m.name+"！自分のリーダーに2ダメージ(相手モンスターなし)";
+        damageLeader(opp,1);
+        G.message=m.name+"！自分のリーダーに1ダメージ(相手モンスターなし)";
       }
       break;}
     case "fateGoddess":return summonFateGoddess(m,opp);
     case "tyrant":{
-      // 戦場の暴君(2026-12-23): 8コスト8/8。代替コストで出したら
-      // 相手のモンスター全体に破壊枚数ダメージ(リーダーには入らない)
-      const n=m.sacrificeCount||0;
-      if(n>0){side(!opp).field.forEach((x,i)=>{if(x){applyDamage(!opp,i,n);addFloat((!opp?"e":"p")+i,"-"+n);}});SFX.hit();handleDeaths();
-        G.message=sideName(opp)+"の"+m.name+"！相手のモンスター全体に"+n+"ダメージ";}
+      // 戦場の暴君(2026-12-24再設計): 7コスト7/7。登場時、他のモンスターを
+      // 全て破壊する(自分の場・相手の場の両方。死亡時効果は通常通り発動し、
+      // 死亡時に召喚されるトークン等は場に残る)。
+      // 相手の場に2体以上いる間はリーダーを攻撃できない(tyrantFaceBlocked、
+      // 登場時点ではなくリアルタイム判定)。
+      let destroyed=0;
+      for(const o2 of [opp,!opp])for(const x of side(o2).field)
+        if(x&&x.id!==m.id){x.hp=0;destroyed++;}
+      if(destroyed){SFX.hit();handleDeaths();}
+      G.message=sideName(opp)+"の"+m.name+"！他のモンスターを全て破壊"+
+        (destroyed?"("+destroyed+"体)":"する相手がいなかった");
       break;}
     case "totem":{
       addFairiesToHand(opp,2,0);
@@ -5521,7 +5532,7 @@ function destroyMonsterAt(opp,index,srcName){
 // 全体ダメージ(炎の雨/大火炎。2026-12-21に0/1モンスター化、登場時効果)
 function resolveAoeSpell(opp,spell,amount){
   fxKiller={opp:opp,id:null};
-  const foes=side(!opp).field;let hit=0;const kills=foes.filter(x=>x&&!x.shield&&x.hp<=amount).length;
+  const foes=side(!opp).field;let hit=0;const kills=foes.filter(x=>x&&!x.shield&&x.hp<=amount&&!(x.ability==="saint"&&!x.revived)).length; // 聖者は復活するので破壊数に数えない
   foes.forEach((x,i)=>{if(x){hit++;applyDamage(!opp,i,amount);
     addFloat((!opp?"e":"p")+i,"-"+amount);}});
   if(hit)SFX.hit();
@@ -5531,9 +5542,10 @@ function resolveAoeSpell(opp,spell,amount){
     if(G.phase!=="finished"){drawCard(opp);healLeader(opp,2);}
     G.message=sideName(opp)+"の大火炎！相手全体に3ダメージ、1ドロー・リーダー2回復";
   }else{
-    // 炎の雨: 自分のリーダーに2ダメージ
-    damageLeader(opp,2);
-    G.message=sideName(opp)+"の"+spell.name+"！相手全体に"+amount+"ダメージ。自分のリーダーに2ダメージ";
+    // 炎の雨(2026-12-24バフ): 自傷を削除し、破壊した数だけ自リーダー回復
+    if(kills>0&&G.phase!=="finished")healLeader(opp,kills);
+    G.message=sideName(opp)+"の"+spell.name+"！相手全体に"+amount+"ダメージ"+
+      (kills>0?"、"+kills+"体破壊してリーダー"+kills+"回復":"");
   }
   if(spell.isSpell)toDiscard(opp,spell); // 炎の雨/大火炎はモンスター化済み(場に残る)
 }
@@ -5597,7 +5609,7 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
       const ownCount=s.field.filter(m=>m).length;
       if(x.ability==="sweepKnight")sc+=foeCount>=2?3:(foeCount===1?0:-5);
       if(x.ability==="corpse")sc+=s.discard.some(c=>c.inDeck&&!c.isSpell)?3:-5;
-      if(x.ability==="bloodPing")sc+=(foeCount>=1&&s.leaderHP>4)?2:-6; // 自傷2点込みで得なときだけ
+      if(x.ability==="bloodPing")sc+=(foeCount>=1&&s.leaderHP>2)?2:-6; // 自傷1点込みで得なときだけ
       if(x.ability==="banner")sc+=(ownCount-1)>=1&&(ownCount-1)<=2?2.5:(ownCount-1)>=4?1.5:-3; // 出し直しは他1〜2体で+1/+1が最効率
       if(x.ability==="token2BuffAll")sc+=ownCount>=3?2.5:-3;
       // 指揮官の出し直しは、エンハンス(4PP・味方がいる)で全体+1/+1できるときだけ得
@@ -6811,25 +6823,12 @@ function handAvailPP(excludeId){
         (q.xenh?xenhanceCost(c,false):(c?effCost(c,false):0)));},0);
   return G.p.pp+queuedCoinPP()-reserved;
 }
-// 戦場の暴君の代替コスト召喚: 自分の場を全て破壊し、着地スロットを予約してから
-// 死亡時処理を通す(死亡時トークンで着地場所が埋まらないように)。
-// 戻り値: {slot,count} 破壊した枚数と着地スロット
-function sacrificeOwnField(opp){
-  const sd=side(opp);
-  const count=sd.field.filter(m=>m).length;
-  let slot=firstEmpty(opp);if(slot<0)slot=0;
-  sd.reserveSlot=slot;
-  sd.field.forEach(m=>{if(m)m.hp=0;});
-  handleDeaths();
-  sd.reserveSlot=null;
-  if(sd.field[slot])slot=firstEmpty(opp);
-  return {slot:slot,count:count};
-}
+// 戦場の暴君の代替コスト召喚(sacrificeOwnField)は2026-12-24再設計で廃止。
+// 全破壊は登場時効果(onSummonのtyrant)で行う。
 function clickHand(id){
   if(busyBlock()||G.pending)return;
   const card=G.p.hand.find(c=>c.id===id);if(!card)return;
-  // 戦場の暴君も選択UIなし。味方が2体以上いれば自動で全て破壊して軽減コスト、
-  // 0〜1体なら通常8PP(playCostOf/enqueueSummon/playHandNowInnerで自動判定)。
+  // 戦場の暴君は通常召喚(7PP)。全破壊は登場時効果。
   if(G.animating||G.processingQueue||G.queue.length){enqueueSummon(id);return;}
   playHandNow(id);
 }
@@ -6851,14 +6850,6 @@ function enqueueSummon(id,useXenh){
   if(isEnhanceCard(card)){
     const info=playCostOf(card,false,G.p.pp+queuedCoinPP()-reservedPP);
     useXenh=info.xenh;cost=info.cost;
-  }else if(card.ability==="tyrant"){
-    // 先行入力でも選択なし。予約済み召喚が先に場へ出る分も見込んで、
-    // 実行時に味方がいれば自動で全て破壊して軽減コストになる。
-    const queuedBodies=G.queue.filter(q=>q.type==="summon")
-      .filter(q=>{const c=G.p.hand.find(x=>x.id===q.cardId);return c&&!c.isSpell;}).length;
-    const bodies=G.p.field.filter(m=>m).length+queuedBodies;
-    useXenh=bodies>=2; // 2026-12-24: 味方2体以上で全破壊+軽減、0〜1体は通常8PP
-    cost=useXenh?Math.max(0,effCost(card,false)-bodies):effCost(card,false);
   }else{
     cost=useXenh?xenhanceCost(card,false):effCost(card,false);
   }
@@ -6870,8 +6861,7 @@ function enqueueSummon(id,useXenh){
   if(card.isSpell){
     if(card.ability==="premonition"&&!G.p.field.some(m=>m)&&!queuedSummons){
       G.message="戻す自分のモンスターがいないよ";render();return;}
-  }else if(!(useXenh&&card.ability==="tyrant")&&
-      G.p.field.filter(m=>m).length+queuedSummons>=5){
+  }else if(G.p.field.filter(m=>m).length+queuedSummons>=5){
     G.message="場がいっぱいだよ";render();return;}
   G.queue.push({type:"summon",cardId:id,xenh:!!useXenh,cost:cost});
   G.message=card.name+"の"+(card.isSpell?"使用":"召喚")
@@ -6890,7 +6880,7 @@ async function playHandNowInner(id,opts){
     G.message="妖精使いの効果で、このターンは召喚できないよ";render();return;}
   // エンハンスは実行時点の残りPPで自動判定(optsの指定は無視)
   const playInfo=playCostOf(card,false,G.p.pp);
-  const useXenh=(isEnhanceCard(card)||card.ability==="tyrant")?playInfo.xenh
+  const useXenh=isEnhanceCard(card)?playInfo.xenh
     :!!(opts&&opts.xenh&&altPlayCost(card,false)!==null);
   const cost=useXenh?altPlayCost(card,false):effCost(card,false);
   if(cost>G.p.pp){G.message="PPが足りないよ(コスト"+cost+"／PP"+G.p.pp+")";render();return;}
@@ -6906,8 +6896,7 @@ async function playHandNowInner(id,opts){
     G.message=pendingPrompt("premonition");SFX.button();render();return;
   }
   let slot=firstEmpty(false);
-  const sacrifice=useXenh&&card.ability==="tyrant";
-  if(slot<0&&!sacrifice){G.message="場がいっぱいだよ";render();return;}
+  if(slot<0){G.message="場がいっぱいだよ";render();return;}
   const fromEdge=(idx===0||idx===G.p.hand.length-1);
   const playedBefore=G.p.played;
   G.p.pp-=cost;G.lastPaidCost=cost;card.xenhUsed=useXenh;
@@ -6917,17 +6906,6 @@ async function playHandNowInner(id,opts){
   G.message=card.name+"を召喚！"+(useXenh?"("+cost+"PP)":"");SFX.summon();
   G.animating=true;render();
   await summonPresentation(card,false);
-  card.sacrificeCount=0;
-  if(sacrifice){
-    const res=sacrificeOwnField(false);
-    slot=res.slot;card.sacrificeCount=res.count;
-    G.message=card.name+"！自分の場"+res.count+"枚を破壊して召喚";
-    render();await sleep(350);
-    if(slot<0){ // 死亡時召喚で埋まった場合の保険: 手札に戻してPP返還
-      G.p.pp+=cost;card.xenhUsed=false;G.p.hand.push(card);
-      G.animating=false;render();return;
-    }
-  }
   const msgBeforeSummon=G.message;
   await placeMonster(card,false,slot,playedBefore,fromEdge);
   G.animating=false;
@@ -6967,14 +6945,14 @@ function applyPending(index,opp){
   else if(k==="doubleBuff"){m.attack*=2;G.message=m.name+"の攻撃力が2倍になった！";SFX.buff();}
   else if(k==="weaken"){m.hp=1;G.message=m.name+"の体力が1になった";SFX.skill();}
   else if(k==="pingMonster"||k==="pingAny"||k==="pingAny1"){
-    const killed=dealPingDamage(false,index,k==="pingAny1"?1:2,pend.card.name);
+    const killed=dealPingDamage(false,index,k==="pingMonster"?3:k==="pingAny1"?1:2,pend.card.name);
     if(k==="pingAny"&&killed&&G.phase!=="finished"){drawCard(false);
       G.message=pend.card.name+"！倒して1ドロー";}}
   else if(k==="bloodPing"){
     const amt=G.p.maxPP>=7?4:2;
-    damageLeader(false,2);
+    damageLeader(false,1);
     if(G.phase!=="finished")dealPingDamage(false,index,amt,pend.card.name);
-    else G.message=pend.card.name+"！自分のリーダーに2ダメージ";}
+    else G.message=pend.card.name+"！自分のリーダーに1ダメージ";}
   else if(k==="destroyMonster"){destroyMonsterAt(false,index,pend.card.name);}
   else if(k==="scout"){resolveScout(index);}
   else if(k==="premonition"){
@@ -6995,7 +6973,7 @@ function cancelPending(){
   const f=findOnField(pend.sourceId,false);
   if(f){G.p.field[f.index]=null;const m=f.m;
       resetXenhStatBuff(m);
-      m.hp=m.maxHP;m.frozen=false;m.shield=defaultShield(m.ability);m.deathToken=false;m.xenhUsed=false;m.sacrificeCount=0;
+      m.hp=m.maxHP;m.frozen=false;m.shield=defaultShield(m.ability);m.deathToken=false;m.xenhUsed=false;
     G.p.sick.delete(m.id);G.p.rushOnly.delete(m.id);delete G.p.attacksUsed[m.id];
     G.p.hand.push(m);syncDollQueenAura(false);}
   G.p.pp+=pend.paidCost;
@@ -7054,7 +7032,9 @@ function enqueueAttack(attackerId,target){
   const f=findOnField(attackerId,false);
   if(!f){G.selected=null;render();return;}
   if(!canAttackNow(f.m,false,target.type==="leader")){
-    G.message=target.type==="leader"&&f.m.ability==="dragonQueen"?
+    G.message=target.type==="leader"&&tyrantFaceBlocked(f.m,false)?
+      f.m.name+"は相手の場に2体以上いる間、リーダーを攻撃できないよ":
+      target.type==="leader"&&f.m.ability==="dragonQueen"?
       f.m.name+"はモンスターにのみ攻撃できるよ":
       target.type==="leader"&&G.p.rushOnly.has(attackerId)?
       f.m.name+"は突進なのでリーダーにはまだ攻撃できないよ":f.m.name+"は攻撃できないよ";
@@ -7407,7 +7387,7 @@ function aiSkillDecision(opp,stage,level){
   if(!ready.length)return false;
   if((level||aiLevelFor(opp))<6)return ready.length>=2;
   const faceReady=ready.filter(m=>m.ability!=="dragonQueen"&&!s.rushOnly.has(m.id)
-    &&!hasGuard(!opp));
+    &&!tyrantFaceBlocked(m,opp)&&!hasGuard(!opp));
   const readyAtk=faceReady.reduce((sum,m)=>sum+effAtk(m,opp),0);
   const lethal=faceReady.length>0&&readyAtk+faceReady.length>=foe.leaderHP;
   if(lethal)return true;
@@ -7483,7 +7463,11 @@ function aiSummonScore(c,opp){
   else if(c.ability==="aoe3")
     sc+=side(!opp).field.filter(m=>m).length>=2?26:side(!opp).field.some(m=>m)?10:-10; // 大火炎は自傷なし・ドロー回復付き
   else if(c.ability==="aoe2")
-    sc+=(side(!opp).field.filter(m=>m).length>=2&&side(opp).leaderHP>4)?26:-30; // 2体以上+自傷込み
+    sc+=side(!opp).field.filter(m=>m).length>=2?26:side(!opp).field.some(m=>m)?12:-30; // 自傷なし・破壊数回復
+  else if(c.ability==="tyrant"){
+    const ownN=side(opp).field.filter(m=>m).length,foeN=side(!opp).field.filter(m=>m).length;
+    sc+=foeN>=2&&ownN<=1?30:ownN>=2&&foeN<=1?-30:8; // 自軍盤面も消えるので有利な盤面では温存
+  }
   else if(c.ability==="spiritWind")sc+=14+Math.min(2,side(opp).hand.filter(x=>x.ability==="fairy").length)*4; // フェアリー2枚+フェアリーを出すたび2ダメージ。手札フェアリーより先に出す
   else if(c.ability==="gearTuner")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
   else if(c.ability==="dollGiant"){const x=side(opp).dollDeaths||0;
@@ -7620,7 +7604,15 @@ function aiThemeHold(c,opp,phase,useXenh){
   const noOther=!otherPlayable;
   const faceOpen=!foeF.some(m=>m.guard);
   // ---- 共通: 対象がいない除去・自傷だけの札は出さない ----
-  if(ab==="bloodPing"&&!foeF.length)return "対象なし";
+  if(ab==="bloodPing"&&(!foeF.length||s.leaderHP<=1))return "対象なし/自傷死";
+  if(ab==="tyrant"){
+    // 戦場の暴君: 自軍盤面も全て消える。自軍が有利な盤面では温存し、
+    // 相手盤面が重いとき/自軍が空のときに切る。危険時・終盤は出す。
+    const ownVal=own.reduce((t,m)=>t+aiMonsterValue(m,opp),0);
+    const foeVal=foeF.reduce((t,m)=>t+aiThreatValue(m,!opp),0);
+    if(!x.danger&&!x.late&&!noOther&&ownVal>foeVal+2)return "暴君を有利盤面で温存";
+    if(!foeF.length&&own.length>=2&&!x.late&&!noOther)return "暴君の全破壊が自軍だけ";
+  }
   if(ab==="pingMonster"&&!foeF.length)return "対象なし";
   if(ab==="destroyMonster"){
     if(!foeF.length)return "対象なし";
@@ -7651,7 +7643,7 @@ function aiThemeHold(c,opp,phase,useXenh){
   // ---- 共通: フィニッシャーは盤面・空きが整ってから ----
   if(ab==="generalAssault"){
     const faceDmg=faceOpen?x.readyList
-      .filter(m=>!s.rushOnly.has(m.id)&&m.ability!=="dragonQueen")
+      .filter(m=>!s.rushOnly.has(m.id)&&m.ability!=="dragonQueen"&&!tyrantFaceBlocked(m,opp))
       .reduce((t,m)=>t+effAtk(m,opp)+2,0):0;
     if(faceDmg>=foe.leaderHP)return null; // リーサル
     if(phase==="post"&&!foeF.length&&!x.late)return "攻撃後の将軍";
@@ -8015,12 +8007,13 @@ function aiCardValue(c,opp,phase,level,useXenh){
         gain+=(!d.shield&&d.hp<=3)?aiThreatValue(d,!opp)*0.8:1.5;
       v+=(foeN?gain/foeN:0)+3.6;break;}
     case "corpse":{
-      // 墓地からランダムに2枚まで(登場時効果なし・初期スタッツ)
+      // 墓地からランダムに2枚まで+登場時効果発動(2026-12-24バフ。蘇生した
+      // 死体集め自身の登場時効果は発動しない分は割引に含める)
       const cand=s.discard.filter(x=>x.inDeck&&!x.isSpell);
       const n=Math.min(2,Math.max(0,space-1),cand.length);
       if(n<=0){v-=4.5;break;}
       const avg=cand.reduce((sum,x)=>sum+x.baseTmpl.attack*1.05+x.baseTmpl.hp*0.8,0)/cand.length;
-      v+=n*Math.max(1.2,avg*0.85);break;}
+      v+=n*(Math.max(1.4,avg*0.9)+1.1);break;}
     case "sweepKnight":
       if(!foeField.length)v-=3.6; // 空盤面に全体1点は温存
       else for(const d of foeField)
@@ -8063,10 +8056,11 @@ function aiCardValue(c,opp,phase,level,useXenh){
     case "enhPPGuard":v+=1.6+(s.maxPP<MAX_PP_CAP?2.2:0);break;
     case "lion":v+=1.8;break; // 守護の壁。軽減分はeffCost側で評価済み
     case "pingMonster":{
-      const t=aiPingIndex(opp,2,false);
+      // 火花の射手: 3ダメージ(2026-12-24バフ)
+      const t=aiPingIndex(opp,3,false);
       if(t===null)v-=3.4; // 対象なしは温存
       else{const d=foeField.find(x=>foe.field.indexOf(x)===t);
-        v+=d&&!d.shield&&d.hp<=2?aiThreatValue(d,!opp)*0.8:1.6;}
+        v+=d&&!d.shield&&d.hp<=3?aiThreatValue(d,!opp)*0.8:2.2;}
       break;}
     case "pingAny":{
       const t=aiPingIndex(opp,2,true);
@@ -8113,12 +8107,12 @@ function aiCardValue(c,opp,phase,level,useXenh){
       break;} // 機械人形(手札上限で燃える分を割引)
     case "bloodPing":{
       const amt=s.maxPP>=7?4:2;
-      if(s.leaderHP<=2){v-=30;break;} // 自傷で死ぬ
+      if(s.leaderHP<=1){v-=30;break;} // 自傷で死ぬ
       const t=aiPingIndex(opp,amt,false);
       if(t===null){v-=4.5;break;} // 対象なしは自傷だけなので温存
       const d=foe.field[t];
       v+=(d&&!d.shield&&d.hp<=amt)?aiThreatValue(d,!opp)*0.8:amt*0.8;
-      v-=s.leaderHP<=6?2.2:1.2; // 自傷2点のコスト
+      v-=s.leaderHP<=4?1.1:0.6; // 自傷1点のコスト
       break;}
     case "fairyBlade":{
       // 疾走の即時打点+この後出せるフェアリーの数だけ+1/+0(場の空きと残りPPで頭打ち)
@@ -8139,13 +8133,17 @@ function aiCardValue(c,opp,phase,level,useXenh){
       v+=n*1.55-(n===0?3.0:0);break;}
     case "aoe2":case "aoe3":{
       const amt=c.ability==="aoe2"?2:3;
-      if(c.ability==="aoe2"&&s.leaderHP<=2){v-=30;break;} // 炎の雨は自傷で死ぬ
       if(!foeField.length){v-=c.ability==="aoe3"?2.0:6;break;} // 空盤面では温存(大火炎はドロー回復分だけ)
-      let gain=0;
-      for(const d of foeField)
+      let gain=0,kills2=0;
+      for(const d of foeField){
         gain+=(!d.shield&&d.hp<=amt)?aiThreatValue(d,!opp)*0.9:amt*0.55;
+        if(!d.shield&&d.hp<=amt&&!(d.ability==="saint"&&!d.revived))kills2++;
+      }
       if(c.ability==="aoe3")v+=gain-(foeField.length===1?1.6:0)+2.0+1.0; // 1ドロー+2回復、自傷なし
-      else v+=gain-(foeField.length===1?2.4:0)-(s.leaderHP<=6?2.2:1.2); // 自傷2点込み
+      else{ // 炎の雨: 自傷なし、破壊した数だけ回復(上限までの分だけ評価)
+        const missing=Math.max(0,(s.leaderMaxHP||20)-s.leaderHP);
+        v+=gain-(foeField.length===1?1.8:0)+Math.min(kills2,missing)*0.7;
+      }
       break;}
     case "reinforcement":{
       // 全カードの4コスト・3コスト平均スタッツ+登場時効果分。空き不足は割引
@@ -8164,7 +8162,7 @@ function aiCardValue(c,opp,phase,level,useXenh){
       v+=tokens(3)+(ready+Math.min(3,Math.max(0,space-1)))*1.7+Math.min(3,Math.max(0,space-1))*0.9
         -(phase==="post"?1.6:0); // 攻撃前に出すほど+2が効く
       break;}
-    case "doubleStorm":v+=c.attack*1.8+1.2+(useXenh?2*1.05+2*0.8:0);break; // 疾走・2回攻撃の即時打点。エンハンス8は+2/+2分
+    case "doubleStorm":v+=c.attack*1.8+1.2+(useXenh?3*1.05+3*0.8:0);break; // 疾走・2回攻撃の即時打点。エンハンス8は+3/+3分
     case "greatswordMaiden":{
       const missing=Math.max(0,(s.leaderMaxHP||20)-s.leaderHP);
       v+=1.2+Math.min(3,missing)*0.7;
@@ -8187,18 +8185,19 @@ function aiCardValue(c,opp,phase,level,useXenh){
     case "starSage":
       // 星の大英霊4/4突進・守護(相手ターン終了で破壊される分を割引)
       v+=space>=2?5.6:0.8;break;
-    case "tyrant":
-      v+=1.6; // 守護
-      if(useXenh){
-        if(ownCount>=3)v+=1.2; // 突進
-        // 自分の場を全て破壊する痛み(死亡時トークン等は価値の割引で概算)
-        for(const m of s.field)if(m)v-=aiMonsterValue(m,opp)*0.92;
-        // 相手モンスター全体に破壊枚数ダメージ(リーダーには入らない)
-        const n=ownCount;
-        for(const d of foeField)
-          v+=(!d.shield&&d.hp<=n)?aiThreatValue(d,!opp)*0.85:n*0.45;
+    case "tyrant":{
+      // 戦場の暴君(2026-12-24再設計): 登場時、他のモンスターを全て破壊。
+      // 相手盤面の価値−自軍盤面の価値で判断する。自軍が有利な盤面では
+      // 価値が負になり温存され、相手が重い/自軍が空なら切る。
+      // 攻撃前の自軍の打点(まだ攻撃していない分)も失う分として引く。
+      for(const d of foeField)v+=aiThreatValue(d,!opp)*0.85;
+      for(const m of s.field)if(m){
+        v-=aiMonsterValue(m,opp)*0.92;
+        if(phase==="pre"&&canAttackNow(m,opp,false))v-=effAtk(m,opp)*0.8;
       }
-      break;
+      if(foeField.length>=2)v-=0.8; // 相手が2体以上に立て直すと顔を殴れない分
+      if(!foeField.length&&ownCount===0)v-=1.0; // 全破壊が空振りの素出しは少し温存寄り
+      break;}
     case "manaSpring":case "spiritBlessing":case "timeShrineMaiden":{
       // 最大PP+1は序盤ほど価値が高い(以後の全ターンで使える)。上限到達後は0。
       if(s.maxPP<MAX_PP_CAP)v+=level>=7?Math.max(1.1,3.5-s.maxPP*0.28)
@@ -8230,7 +8229,7 @@ function aiPlayOrder(c,useXenh,opp){
     token2BuffAll:10,reinforcement:5,corpse:4,totem:5,paladinBuff:9,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
     gatherWarrior:3,handBuffAll:6,generalAssault:8.5,queenOrder:7.5,doubleStorm:7,dragonQueen:7,fateGoddess:9,
     undeadLord:8,banner:9,bounce:11};
-  if(c.ability==="tyrant")return -2; // 選択なしの自動破壊なので、同じ計画の他召喚より先に出す
+  if(c.ability==="tyrant")return -2; // 全破壊が登場時効果なので、同じ計画の他召喚より先に出す(後続は破壊されない)
   // エンハンスの全体+1/+1は、他の召喚を出し切ってから(全員に乗せる)
   if(c.ability==="commander")return useXenh?10:7;
   if(c.ability==="token2BuffAll")return 10; // 軍曹: 兵士+全体バフを最後に
@@ -8244,18 +8243,7 @@ function aiSummonPlan(opp,budget,phase,level){
   const s=side(opp);
   const space=s.field.filter(m=>!m).length;
   if(budget<0)return[];
-  if(space<=0){
-    // 場が満員でも戦場の暴君は自分の場を全て破壊して出せる(2026-12-23深夜修正)
-    const tyr=s.hand.find(c=>c.ability==="tyrant");
-    if(tyr){
-      const alt=altPlayCost(tyr,opp);
-      if(alt!==null&&alt<=budget){
-        const v=aiCardValue(tyr,opp,phase,level,true);
-        if(v+alt*0.45>0)return[{i:s.hand.indexOf(tyr),card:tyr,cost:alt,xenh:true,bodies:1,value:v}];
-      }
-    }
-    return[];
-  }
+  if(space<=0)return[]; // 戦場の暴君も場に空きが要る(2026-12-24再設計)
   const cand=[];
   s.hand.forEach((c,i)=>{
     if(summonLockBlocks(c,opp))return; // 妖精使いを出した後は召喚不可
@@ -8304,12 +8292,6 @@ function aiSummonPlan(opp,budget,phase,level){
         // エンハンスは選べないので候補は1つだけ(発動可否は残りPPで確定)
         cand.push({i,card:c,cost:enhInfo.cost,xenh:enhInfo.xenh,bodies,
           value:aiCardValue(c,opp,phase,level,enhInfo.xenh)});
-      }else if(c.ability==="tyrant"){
-        // 暴君は選択なし: 場に味方がいれば必ず破壊して軽減、空なら通常8PPだけが候補
-        const info=playCostOf(c,opp,s.pp);
-        if(info.cost<=budget)
-          cand.push({i,card:c,cost:info.cost,xenh:info.xenh,bodies:1,
-            value:aiCardValue(c,opp,phase,level,info.xenh)});
       }else if(cost<=budget){
         cand.push({i,card:c,cost,value:aiCardValue(c,opp,phase,level),bodies});
       }
@@ -8389,13 +8371,10 @@ async function aiPlayCard(opp,card,useXenh){
   if(summonLockBlocks(card,opp))return false; // 妖精使いの召喚制限
   let slot=firstEmpty(opp);
   // エンハンスは実行時点の残りPPで自動判定(AIも選べない)
-  const useX=(isEnhanceCard(card)||card.ability==="tyrant")
+  const useX=isEnhanceCard(card)
     ?playCostOf(card,opp,s.pp).xenh
     :!!(useXenh&&altPlayCost(card,opp)!==null);
-  const sacrifice=useX&&card.ability==="tyrant";
-  if(slot<0&&!sacrifice)return false;
-  // 暴君は実行時点の場で自動判定する。場が空なら通常8PPで、
-  // PP不足なら下のpaidチェックで出さない(PPマイナス防止)。
+  if(slot<0)return false;
   const fromEdge=(idx===0||idx===s.hand.length-1);
   const playedBefore=s.played;
   const paid=useX?altPlayCost(card,opp):effCost(card,opp);
@@ -8407,14 +8386,6 @@ async function aiPlayCard(opp,card,useXenh){
   G.message=sideName(opp)+"が"+card.name+"を召喚！"+(useX?"("+paid+"PP)":"");
   SFX.summon();render();
   await summonPresentation(card,opp);
-  card.sacrificeCount=0;
-  if(sacrifice){
-    const res=sacrificeOwnField(opp);
-    slot=res.slot;card.sacrificeCount=res.count;
-    G.message=sideName(opp)+"の"+card.name+"！自分の場"+res.count+"枚を破壊して召喚";
-    render();await sleep(350);
-    if(slot<0)return true;
-  }
   await placeMonster(card,opp,slot,playedBefore,fromEdge);
   render();await sleep(850);
   return true;
@@ -8431,7 +8402,6 @@ async function aiSummonStep(opp,smart,reservePP,phase,level){
       let playedAny=false;
       for(const it of plan){
         if(!(G.phase==="enemy"||G.phase==="auto"))return;
-        if(it.xenh&&it.card.ability==="tyrant"&&altPlayCost(it.card,opp)===null)continue;
         if((it.xenh?xenhanceCost(it.card,opp):effCost(it.card,opp))>s.pp)continue;
         if(!s.hand.some(c=>c.id===it.card.id))continue;
         await aiPlayCard(opp,it.card,it.xenh);
@@ -8450,14 +8420,14 @@ async function aiSummonStep(opp,smart,reservePP,phase,level){
       if(c.isSpell){
         if(c.ability==="premonition"&&cpuBounceIndex(opp,c.id,lv)===null)return;
       }
-      else if(firstEmpty(opp)<0&&c.ability!=="tyrant")return;
+      else if(firstEmpty(opp)<0)return;
       if(c.ability==="aoe2"&&
-         (!side(!opp).field.some(m=>m)||s.leaderHP<=2))return; // 炎の雨は空盤面/自傷死を避ける
+         !side(!opp).field.some(m=>m))return; // 炎の雨は空盤面を避ける(自傷は削除済み)
       if(c.ability==="aoe3"&&!side(!opp).field.some(m=>m))return; // 大火炎は自傷なし
-      if(c.ability==="bloodPing"&&(!side(!opp).field.some(m=>m)||s.leaderHP<=2))return; // 自傷だけ/自傷死は避ける
+      if(c.ability==="bloodPing"&&(!side(!opp).field.some(m=>m)||s.leaderHP<=1))return; // 自傷だけ/自傷死は避ける
       const alt=altPlayCost(c,opp);
       // エンハンスは残りPPで強制されるコストで判定する
-      const cost=(isEnhanceCard(c)||c.ability==="tyrant")?playCostOf(c,opp,s.pp).cost
+      const cost=isEnhanceCard(c)?playCostOf(c,opp,s.pp).cost
         :Math.min(effCost(c,opp),alt===null?99:alt);
       if(cost>s.pp-reservePP)return;
       const sc=smart?aiSummonScore(c,opp):cost;
@@ -8465,10 +8435,8 @@ async function aiSummonStep(opp,smart,reservePP,phase,level){
     });
     if(best===null)break;
     const chosen=s.hand[best];
-    // エンハンスも暴君も選択なしで自動判定。
-    // 暴君は場に味方がいれば必ず全て破壊して軽減コスト、空なら通常8PP。
-    let useX=(isEnhanceCard(chosen)||chosen.ability==="tyrant")
-      ?playCostOf(chosen,opp,s.pp).xenh:false;
+    // エンハンスは選択なしで自動判定。
+    let useX=isEnhanceCard(chosen)?playCostOf(chosen,opp,s.pp).xenh:false;
     await aiPlayCard(opp,chosen,useX);
     if(G.phase==="finished")return;
     if(G.mode==="challenge"&&!(await challengeGate()))return;
@@ -8535,7 +8503,9 @@ function aiAttackPlan7(opp){
     shield:m.shield,guard:m.guard,ability:m.ability,xenhUsed:!!m.xenhUsed,
     deathToken:m.deathToken,frozen:m.frozen,revived:m.revived,
     deathtouch:hasDeathtouch(m),
-    canFace:!sideObj.rushOnly.has(m.id)&&m.ability!=="dragonQueen",
+    // 戦場の暴君は相手の場に2体以上いる間リーダー攻撃不可(リアルタイム)
+    canFace:!sideObj.rushOnly.has(m.id)&&m.ability!=="dragonQueen"&&
+      !(m.ability==="tyrant"&&(isOwn?foe:s).field.filter(x=>x).length>=2),
   }:null);
   const own0=snap(s,true),foe0=snap(foe,false);
   // 攻撃ステップ列(複数回攻撃は回数分)。小さい攻撃者から割り当てる
@@ -8733,11 +8703,11 @@ function cpuTarget(attacker){return aiTarget(true,attacker,tier());}
 function aiTarget(opp,attacker,level){
   const s=side(opp),foe=side(!opp),atkEff=effAtk(attacker,opp);
   // リーサルが見えたら全員リーダー(残り攻撃分で判定)
-  const canFace=!s.rushOnly.has(attacker.id)&&attacker.ability!=="dragonQueen";
+  const canFace=!s.rushOnly.has(attacker.id)&&attacker.ability!=="dragonQueen"&&!tyrantFaceBlocked(attacker,opp);
   const deathtouch=hasDeathtouch(attacker);
   let total=0;
   for(const m of s.field)if(m&&!s.sick.has(m.id)&&!m.frozen&&effAtk(m,opp)>0&&!s.rushOnly.has(m.id)&&m.ability!=="dragonQueen"
-      &&!hasGuard(!opp))
+      &&!tyrantFaceBlocked(m,opp)&&!hasGuard(!opp))
     total+=effAtk(m,opp)*Math.max(0,maxAttacks(m,opp)-(s.attacksUsed[m.id]||0));
   if(total>=foe.leaderHP&&canFace&&!hasGuard(!opp))return{type:"leader"};
   let alive=foe.field.map((m,i)=>m?i:-1).filter(i=>i>=0);
@@ -10965,9 +10935,8 @@ function cardHtml(m,opts){
   // (発動する状態ではエンハンスのコスト+紫金色のバッジ)
   const enhActive=inHand&&!opp&&isEnhanceCard(m)&&
     playCostOf(m,false,handAvailPP(m.id)).xenh;
-  const tyrantCost=inHand&&!opp&&m.ability==="tyrant"?playCostOf(m,false).cost:null;
   const cost=preview?m.cost:(inHand?(enhActive?XENHANCE_COST[m.ability]:
-    (tyrantCost!==null?tyrantCost:effCost(m,opp))):m.cost);
+    effCost(m,opp)):m.cost);
   let cls="card r-"+rarityOfName(m.name)+(opp?" enemy":"")+(m.isSpell?" spell":"")+(preview?" pickCard":"");
   const s=side(opp);
   if(!inHand&&!preview){
@@ -10989,10 +10958,8 @@ function cardHtml(m,opts){
       (G.p.hand.find(x=>x.id===q.cardId)||{}).ability==="fairyTamer");
     const playable=G.phase==="player"&&!G.pending&&G.p&&
       !summonLockBlocks(m,false)&&!(queuedTamer&&!m.isSpell)&&
-      (m.ability==="tyrant"
-        ?cost<=G.p.pp+queuedCoinPP() // 場に味方がいれば自動破壊、空なら8PP。どちらも出せる
-        :cost<=G.p.pp+queuedCoinPP()&&(m.isSpell?(m.ability==="premonition"?G.p.field.some(x=>x):true)
-        :firstEmpty(false)>=0));
+      cost<=G.p.pp+queuedCoinPP()&&(m.isSpell?(m.ability==="premonition"?G.p.field.some(x=>x):true)
+        :firstEmpty(false)>=0);
     cls+=playable?" playable":" unplayable";
   }
   if(opts.cls)cls+=" "+opts.cls;
@@ -11009,6 +10976,8 @@ function cardHtml(m,opts){
   if(!inHand&&!preview&&s.sick.has(m.id))stateBadge='<div class="stateBadge sickBadge" title="召喚酔い">'+px("zzz")+"</div>";
   else if(!inHand&&!preview&&(s.attacksUsed[m.id]||0)>=maxAttacks(m,opp))stateBadge='<div class="stateBadge doneBadge" title="攻撃済み">'+px("check")+"</div>";
   if(!inHand&&!preview&&s.rushOnly.has(m.id)&&canAttackNow(m,opp,false))badges+=px("run");
+  // 戦場の暴君: 相手の場に2体以上いる間だけ「顔✕」表示(リアルタイム)
+  if(!inHand&&!preview&&tyrantFaceBlocked(m,opp))badges+='<span class="noFaceBadge" title="相手の場に2体以上いる間、リーダーを攻撃できない">顔✕</span>';
   if(m.ability==="bell"&&!inHand&&!preview)badges+=px("hourglass")+m.counter;
   const guardBadge=m.guard?'<div class="guardBadge" title="守護">'+px("guardShield")+"</div>":"";
   const deathBadge=(!inHand&&!preview&&m.deathToken)?'<div class="deathBadge" title="死亡時1/1">'+px("skull")+"</div>":"";
@@ -13204,17 +13173,12 @@ function handDragDroppable(card){
     .filter(q=>{const c=G.p.hand.find(x=>x.id===q.cardId);return c&&!c.isSpell;}).length;
   if(card.isSpell){
     if(card.ability==="premonition"&&!G.p.field.some(m=>m)&&!queuedSummons)return false;
-  }else if(card.ability!=="tyrant"&&G.p.field.filter(m=>m).length+queuedSummons>=5)return false;
+  }else if(G.p.field.filter(m=>m).length+queuedSummons>=5)return false;
   const reservedPP=(G.animating||G.processingQueue||G.queue.length)
     ?queuedReservedPP():0;
   const availPP=G.p.pp+queuedCoinPP()-reservedPP;
   if(isEnhanceCard(card))
     return playCostOf(card,false,availPP).cost<=availPP;
-  if(card.ability==="tyrant"){
-    const bodies=G.p.field.filter(m=>m).length+queuedSummons;
-    const cost=bodies>0?Math.max(0,effCost(card,false)-bodies):effCost(card,false);
-    return cost<=availPP;
-  }
   return effCost(card,false)<=availPP;
 }
 // ドラッグ中の見た目(元カードの半透明・場のハイライト・ゴーストの可否色)を付け直す。
