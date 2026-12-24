@@ -2776,6 +2776,60 @@ body.popupNoReserve .cardDetailPanel{
   .cardDetailPanel.fullArtPanel .cardFullArt img.pxArt{
   width:100%;height:100%;object-fit:cover;object-position:center 38%}
 </style>
+<style id="popup-battle-style-20261224">
+/* 直接タップで選ぶ画面のポップアップをバトル画面と同じ形に(2026-12-24):
+   左上10px・幅292px・小さい絵40px・閉じる24px・効果文14pxの
+   不透明パネル。全身絵と前後矢印は出さない(JS側)。
+   上部268pxの確保エリア内だけに収め、カード初期位置・選択/購入
+   ボタンには重ならない。封印行と選択ボタンはパネル内に残し、
+   長い効果文のときだけパネル内スクロールにする。 */
+#cardPopup .cardDetailPanel.battleStylePopup{
+  top:10px;left:10px;transform:none;
+  width:min(292px,78vw);height:auto;max-height:258px;
+  padding:9px 11px 10px;box-sizing:border-box;overflow:hidden;
+  display:flex;flex-direction:column}
+#cardPopup .battleStylePopup>*{flex:none}
+#cardPopup .battleStylePopup .cardDetailText{
+  flex:1 1 auto;min-height:0;overflow:auto}
+#cardPopup .battleStylePopup .cardDetailHead,
+#cardPopup .battleStylePopup .itemDetailHead{gap:5px}
+#cardPopup .battleStylePopup .cardDetailClose{
+  width:24px;height:24px;font-size:16px}
+#cardPopup .battleStylePopup .cardDetailArt,
+#cardPopup .battleStylePopup .itemDetailArt{width:40px;height:40px}
+#cardPopup .battleStylePopup .cardDetailArt .pxArt{width:34px;height:34px}
+#cardPopup .battleStylePopup .itemDetailArt .pxIcon{width:32px;height:32px}
+#cardPopup .battleStylePopup .cardDetailCost,
+#cardPopup .battleStylePopup .cdStat{width:26px;height:26px;font-size:15px}
+#cardPopup .battleStylePopup .cardDetailName{font-size:14px}
+#cardPopup .battleStylePopup .cardDetailText{
+  margin-top:7px;padding:8px 10px;font-size:14px;line-height:1.55}
+#cardPopup .battleStylePopup .cardDetailNote{
+  margin-top:7px;padding:5px 10px;font-size:13px}
+#cardPopup .battleStylePopup .sealToggleRow{
+  margin-top:7px;gap:5px;flex-wrap:nowrap;align-items:center}
+#cardPopup .battleStylePopup .sealState{
+  font-size:11px;padding:2px 4px;white-space:nowrap}
+#cardPopup .battleStylePopup .sealTicketInfo{
+  font-size:11px;white-space:nowrap}
+#cardPopup .battleStylePopup .sealToggleBtn{
+  flex:1 1 auto;min-width:0;min-height:36px;padding:5px 2px;
+  font-size:11.5px;white-space:nowrap}
+#cardPopup .battleStylePopup .cardDetailButtons{margin-top:8px}
+#cardPopup .battleStylePopup .cardDetailButtons button{
+  font-size:14px;padding:8px 10px;min-height:40px}
+/* 案内枠もバトル形式パネルと同位置・同幅にする(確保高さ268pxは維持) */
+.overlay:has(.mulliganCards)::before,
+:is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),
+    .overlay.compactPickOverlay)::before{
+  top:10px;left:10px;transform:none;
+  width:min(292px,78vw);height:258px}
+/* ポップアップ表示中は案内枠を消す(確保エリア自体はそのまま) */
+body:has(#cardPopup:not([hidden])) .overlay:has(.mulliganCards)::before,
+body:has(#cardPopup:not([hidden]))
+  :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),
+      .overlay.compactPickOverlay)::before{visibility:hidden}
+</style>
 </head>
 <body>
 <svg id="arrowSvg" aria-hidden="true"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L4,0 L4,2 L8,2 L8,6 L4,6 L4,8 L0,8 Z" fill="#ffee58" fill-opacity="0.9"/></marker><marker id="ahHot" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L4,0 L4,2 L8,2 L8,6 L4,6 L4,8 L0,8 Z" fill="#ff1744" fill-opacity="0.95"/></marker></defs><line id="arrowGlow" stroke="#ffee58" stroke-width="11" stroke-linecap="square" opacity="0.18"/><line id="arrowLine" stroke="#ffee58" stroke-width="6" stroke-linecap="square" stroke-dasharray="8 5" marker-end="url(#ah)" opacity="0.75"/></svg>
@@ -10889,18 +10943,15 @@ function syncPopupDock(){
   const el=document.getElementById("cardPopup");
   const panel=el&&!el.hidden?el.querySelector(".cardDetailPanel"):null;
   const body=document.body;
-  // マリガン/報酬は最初からポップアップ分の場所を確保してあるので
-  // 選んでも画面は動かない。画面が低く確保するとスクロールが
-  // 必要になる場合だけ確保をやめ、半透明オーバーレイにする。
+  // 直接タップで選ぶ画面は最初からポップアップ分の場所を確保してあるので
+  // 選んでも画面は動かない。画面が低くても確保をやめない
+  // (2026-12-24: バトル形式の不透明パネルがカードに重ならないように。
+  // 収まらない分は確保エリアの下でスクロールする)。
   const reserveScreen=(G.screen==="mulligan"||G.screen==="reward"
     ||G.screen==="scoutpick"||G.screen==="bringpick"
     ||G.screen==="swappick"||G.screen==="shop"
     ||G.screen==="freeshop"||G.screen==="ticketshop");
-  body.classList.toggle("popupNoReserve",
-    (G.screen==="mulligan"&&window.innerHeight<700)
-    ||((G.screen==="reward"||G.screen==="scoutpick"
-      ||G.screen==="bringpick"||G.screen==="swappick")
-      &&window.innerHeight<780));
+  body.classList.remove("popupNoReserve");
   if(!panel){
     body.classList.remove("popupDockOpen","popupDockBattle","popupDockOverlay");
     document.documentElement.style.removeProperty("--popupDockH");
@@ -10945,7 +10996,13 @@ function showCardDetail(token,silent){
   const el=document.getElementById("cardPopup");
   if(!d||!el)return;
   if(d.kind==="item"){
-    el.innerHTML='<div class="cardDetailPanel itemDetailPanel" role="dialog" aria-label="'+esc(d.name)+'">'
+    const itemDirectPick=["mulligan","reward","scoutpick","bringpick",
+      "swappick","shop","freeshop","ticketshop"].includes(G.screen);
+    const itemDeckViewer=document.getElementById("deckViewer");
+    const itemBattleStyle=itemDirectPick&&(!itemDeckViewer||itemDeckViewer.hidden);
+    el.innerHTML='<div class="cardDetailPanel itemDetailPanel'
+      +(itemBattleStyle?" battleStylePopup":"")
+      +'" role="dialog" aria-label="'+esc(d.name)+'">'
       +'<div class="itemDetailHead">'
       +'<div class="cardDetailTitle"><div class="cardDetailName">'+esc(d.name)+'</div>'
       +'<div class="cardDetailMeta">アイテム'+(d.owned?"・所持中":"")+'</div></div>'
@@ -10978,17 +11035,19 @@ function showCardDetail(token,silent){
   if(d.deathToken)status.push(px("skull")+" 死亡時1/1");
   if(d.deathtouch)status.push(px("sword")+' <span class="kw" onclick="showKeyword(\'必殺\');event.stopPropagation()">必殺</span>');
   if(d.dollCount!==null&&d.dollCount!==undefined)status.push(px("gearDoll")+" 破壊された機械人形 "+d.dollCount+"体");
-  // 直接カードをタップで選ぶ画面では絵の両脇の前後矢印を出さない
-  // (2026-12-24 ユーザー指示。カードをタップすれば切り替えられる)。
-  // カード一覧・デッキ確認など閲覧用では矢印を残す。
+  // 直接カードをタップで選ぶ画面はバトル画面と同じポップアップにする
+  // (2026-12-24 ユーザー指示。全身絵と前後矢印は出さず、左上の
+  // 小さいパネルで効果・封印切替・選択ボタンを出す)。
+  // カード一覧・デッキ確認など閲覧用では全身絵と矢印を残す。
   const directPickScreen=["mulligan","reward","scoutpick","bringpick",
     "swappick","shop","freeshop","ticketshop"].includes(G.screen);
   const deckViewerEl=document.getElementById("deckViewer");
   const browsingDeck=deckViewerEl&&!deckViewerEl.hidden;
-  const fullArtHtml=d.fullArt?cardFullArtHtml(d.name,
-    (directPickScreen&&!browsingDeck)?null:d.fullArtNavList):"";
+  const battleStylePopup=directPickScreen&&!browsingDeck;
+  const fullArtHtml=(d.fullArt&&!battleStylePopup)?cardFullArtHtml(d.name,
+    d.fullArtNavList):"";
   const sealHtml=d.sealToggle?sealToggleHtml(d.name,token):"";
-  el.innerHTML='<div class="cardDetailPanel r-'+rarity+(d.opp?" enemy":"")+(d.isSpell?" spell":"")+(fullArtHtml?" fullArtPanel":"")
+  el.innerHTML='<div class="cardDetailPanel r-'+rarity+(d.opp?" enemy":"")+(d.isSpell?" spell":"")+(fullArtHtml?" fullArtPanel":"")+(battleStylePopup?" battleStylePopup":"")
     +'" role="dialog" aria-label="'+esc(d.name)+'">'
     +'<div class="cardDetailHead"><div class="cardDetailCost">'+d.cost+'</div>'
     +'<div class="cardDetailTitle"><div class="cardDetailName">'+esc(d.name)+'</div>'
