@@ -1204,9 +1204,6 @@ body::after{content:none;display:none}
   border:1px solid rgba(201,164,92,.55);font-size:14px;line-height:1.55;text-align:left}
 .cardDetailText .kw{color:#ffd76a}
 .cardDetailNote{margin-top:7px;padding:5px 10px;background:rgba(255,90,78,.18);border:1px solid rgba(255,90,78,.65);color:#ffd9d4;font-size:13px;text-align:center}
-.cardDetailButtons{display:flex;gap:8px;margin-top:8px}
-.cardDetailButtons button{flex:1 1 0;font-size:14px;padding:8px 10px}
-.cardDetailAction{background:#265c31!important}
 /* アイテム詳細: カード詳細と同じ小さなパネル。タップで開き、
    表示中でも他のアイテム/カードをタップして次々に切り替えられる */
 .itemTap{cursor:pointer}
@@ -1318,8 +1315,6 @@ body.popupDockOpen .cardDetailCost,body.popupDockOpen .cardDetailPanel .cdStat{
 body.popupDockOpen .cardDetailName{font-size:14px}
 body.popupDockOpen .cardDetailText{margin-top:5px;padding:6px 8px;font-size:13px;line-height:1.45}
 body.popupDockOpen .cardDetailNote{margin-top:5px;padding:4px 8px;font-size:12.5px}
-body.popupDockOpen .cardDetailButtons{margin-top:6px}
-body.popupDockOpen .cardDetailButtons button{font-size:13px;padding:6px 8px}
 body.popupDockOpen .panel{padding-top:10px;padding-bottom:12px}
 body.popupDockOpen .panel h1{font-size:20px;padding-bottom:8px;margin-bottom:8px}
 body.popupDockOpen .mulliganCards{gap:8px;margin:10px 0;flex-wrap:nowrap}
@@ -1497,10 +1492,6 @@ body:has(.rewardCards) .cardDetailText{
   margin-top:5px;padding:6px 8px;font-size:13px;line-height:1.45}
 body:has(.mulliganCards) .cardDetailNote,
 body:has(.rewardCards) .cardDetailNote{margin-top:5px;padding:4px 8px;font-size:12.5px}
-body:has(.mulliganCards) .cardDetailButtons,
-body:has(.rewardCards) .cardDetailButtons{margin-top:6px}
-body:has(.mulliganCards) .cardDetailButtons button,
-body:has(.rewardCards) .cardDetailButtons button{font-size:13px;padding:6px 8px}
 </style>
 <style id="sakurai-fx">
 /* 桜井式演出強化(2026-12-20): 倒した報酬感・勝利報酬の開封感・
@@ -2077,6 +2068,7 @@ body:has(#pendingBar) #queueBar{top:122px}
 .deckCardSlot{position:relative;width:calc(25% - 6px);max-width:104px}
 @media(min-width:641px){.deckCardSlot{width:92px}}
 .deckCardSlot .card{width:100%}
+.deckDeleteBtn{width:100%;margin-top:4px;padding:7px 2px;font-size:13px}
 .deckCountBadge{position:absolute;right:-3px;bottom:-3px;z-index:7;background:#d99a1f;
   color:#2a1800;border:2px solid #fff3b0;padding:0 6px;font-size:14px;font-weight:bold;
   line-height:1.4;box-shadow:2px 2px 0 rgba(0,0,0,.55);pointer-events:none}
@@ -2186,8 +2178,6 @@ body:has(.mulliganCards) .cardDetailPanel.fullArtPanel .sealTicketInfo{
   font-size:11px}
 body:has(.mulliganCards) .cardDetailPanel.fullArtPanel .sealToggleBtn{
   min-height:32px;padding:4px 6px;font-size:12.5px}
-body:has(.mulliganCards) .cardDetailPanel.fullArtPanel .cardDetailButtons{
-  grid-area:seal;margin-top:0}
 /* マリガンを下へずらして上の絵を大きく(2026-12-23):
    下に余白があったので確保エリアを178px→268pxに広げ、
    マリガンのパネルごと90px下げ、全身絵パネルを168px→258pxに。
@@ -2276,10 +2266,6 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
 :is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .sealTicketInfo{font-size:11px}
 :is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .sealToggleBtn{
   flex:1 1 100%;min-height:32px;padding:4px 6px;font-size:12.5px}
-:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailButtons{
-  grid-area:action;margin-top:0}
-:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailButtons button{
-  width:100%;min-height:36px;padding:6px 8px;font-size:14px}
 /* 全身絵なしのカード情報・アイテム情報も確保エリア内だけに収める */
 :is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel:not(.fullArtPanel){
   top:8px;left:50%;transform:translateX(-50%);
@@ -2815,9 +2801,6 @@ body.popupNoReserve .cardDetailPanel{
 #cardPopup .battleStylePopup .sealToggleBtn{
   flex:1 1 auto;min-width:0;min-height:36px;padding:5px 2px;
   font-size:11.5px;white-space:nowrap}
-#cardPopup .battleStylePopup .cardDetailButtons{margin-top:8px}
-#cardPopup .battleStylePopup .cardDetailButtons button{
-  font-size:14px;padding:8px 10px;min-height:40px}
 /* 案内枠もバトル形式パネルと同位置・同幅にする(確保高さ268pxは維持) */
 .overlay:has(.mulliganCards)::before,
 :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),
@@ -6556,15 +6539,13 @@ function bringPickHtml(){
     +'<div class="gachaResultGrid">';
   const bringNavList=names.map(name=>{
     const t=gachaTmplByName(name);
-    return t?{t:cloneTmpl(t),sealToggle:true,actionLabel:"持ち込む",
-      action:()=>chooseBringCard(name)}:null;
+    return t?{t:cloneTmpl(t),sealToggle:true}:null;
   }).filter(Boolean);
   names.forEach((name,i)=>{
     const t=gachaTmplByName(name);if(!t)return;
     const m=makeCard(cloneTmpl(t));m.id=-(3200+i);
     h+='<div class="gSlot">'+cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
-        fullArtNav:i,fullArtNavList:bringNavList,
-        actionLabel:"持ち込む",action:()=>chooseBringCard(name)})
+        fullArtNav:i,fullArtNavList:bringNavList})
       +(counts[name]>1?'<span class="gPickTag">×'+counts[name]+"</span>":"")
       +'<div class="gName">'+esc(name)+"</div>"
       +'<button style="width:100%;margin-top:4px;padding:9px 1px;font-size:12px;white-space:nowrap;'
@@ -6600,15 +6581,13 @@ function swapPickHtml(){
   h+='<div class="gachaResultGrid">';
   // 全身絵ポップアップの前後矢印(2026-12-23): 入れ替え候補の表示順
   // (初期デッキの並びそのまま)で前後のカードへ送れる。端では回り込む。
-  // 「このカードと入れ替える」ボタンと封印行も送った先に追随する。
+  // 封印行も送った先に追随する。
   const swapNavList=G.myDeck.map((t,i)=>({t:cloneTmpl(t),
-    sealToggle:true,actionLabel:"このカードと入れ替える",
-    action:()=>chooseSwapCard(i)}));
+    sealToggle:true}));
   G.myDeck.forEach((t,i)=>{
     const m=makeCard(cloneTmpl(t));m.id=-(3310+i);
     h+='<div class="gSlot">'+cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
-        fullArtNav:i,fullArtNavList:swapNavList,
-        actionLabel:"このカードと入れ替える",action:()=>chooseSwapCard(i)})
+        fullArtNav:i,fullArtNavList:swapNavList})
       +'<div class="gName">'+esc(t.name)+"</div>"
       +'<button style="width:100%;margin-top:4px;padding:9px 1px;font-size:12px;white-space:nowrap;'
       +'background:#2e7d32" onclick="chooseSwapCard('+i+')">'
@@ -7461,15 +7440,12 @@ function scoutPickHtml(){
     +'<span class="chip">1枚選んでデッキへ</span></div>'
     +'<div class="scoutPickCards">';
   const scoutNavList=(G.scouted||[]).map((t,i)=>({t:cloneTmpl(t),
-    sealToggle:true,actionLabel:"デッキに加える",
-    action:()=>pickScout(i)}));
+    sealToggle:true}));
   (G.scouted||[]).forEach((t,i)=>{
     const m=makeCard(cloneTmpl(t));m.id=-(900+i);
     h+='<div class="scoutPickSlot">'
       +cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
-        fullArtNav:i,fullArtNavList:scoutNavList,
-        actionLabel:"デッキに加える",
-        action:()=>pickScout(i)})
+        fullArtNav:i,fullArtNavList:scoutNavList})
       +'<button class="priceBtn" onclick="pickScout('+i+')">選ぶ</button></div>';
   });
   h+='</div><div class="choiceRow">'+deckButtonHtml()
@@ -9307,15 +9283,14 @@ function shopDeckListHtml(){
       const nt=applyEnhance(base,kind);
       const m=makeCard(cloneTmpl(nt));m.id=-(600+kind);
       h+='<div class="enhSlot">'
-        +cardHtml(m,{preview:true,actionLabel:enhanceLabel(kind),
-          action:()=>chooseEnhance(kind)})
+        +cardHtml(m,{preview:true})
         +'<button class="priceBtn" onclick="chooseEnhance('+kind+')">'
         +esc(enhanceLabel(kind))+"</button></div>";
     });
     h+='</div><div class="choiceRow"><button class="sub" onclick="cancelEnhance()">戻る</button></div>';
     return h;
   }
-  // コスト順・同名まとめ(×n)。タップで効果、ポップアップのボタンで実行
+  // コスト順・同名まとめ(×n)。タップで効果、カード下のボタンで実行
   const groups=new Map();
   G.myDeck.forEach((t,i)=>{
     if(mode==="enhance"&&!isVanillaTmpl(t))return;
@@ -9331,20 +9306,17 @@ function shopDeckListHtml(){
   h+='<div class="deckCards">';
   // 全身絵ポップアップの前後矢印(2026-12-23): 削除一覧の表示順
   // (コスト順・同名まとめ)で前後のカードへ送れる。端では回り込む。
-  // 「このカードを削除」ボタンと封印行も送った先に追随する。
+  // 封印行も送った先に追随する。
   const deleteNavList=rows.map(row=>({t:cloneTmpl(row.tmpl),
-    sealToggle:true,
-    actionLabel:mode==="enhance"?"このカードを強化":"このカードを削除",
-    action:()=>shopDeckCardClick(row.index)}));
+    sealToggle:true}));
   rows.forEach((row,ri)=>{
     const m=makeCard(cloneTmpl(row.tmpl));m.id=-(300+ri);
     h+='<div class="deckCardSlot">'
       +cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
-        fullArtNav:ri,fullArtNavList:deleteNavList,
-        actionLabel:mode==="enhance"?"このカードを強化":"このカードを削除",
-        action:()=>shopDeckCardClick(row.index)})
+        fullArtNav:ri,fullArtNavList:deleteNavList})
       +(row.tmpl.enh?'<span class="enhBadge">強化</span>':"")
       +(row.count>1?'<span class="deckCountBadge">×'+row.count+"</span>":"")
+      +'<button class="priceBtn deckDeleteBtn" onclick="shopDeckCardClick('+row.index+')">削除</button>'
       +"</div>";
   });
   return h+"</div>";
@@ -10884,7 +10856,7 @@ function closeKeyword(){
 /* カード詳細ポップアップ(シャドバ方式): カード面には効果を書かず、
    タップでコスト・名前・絵・スタッツ・効果を小さなパネルに表示する。
    全画面モーダルにしないので、表示中でも他のカードをタップして次々に切り替えられる。
-   選択画面ではポップアップ内のボタンで購入/選択も実行できる。
+   選択・購入・召喚は画面側のカード/ボタンで直接行い、ポップアップは情報表示と閉じるだけ(2026-12-24)。
    戦闘中はドラッグ召喚・ドラッグ攻撃を維持し、短いタップだけここへ来る。 */
 const CARD_DETAIL_REGISTRY=new Map();
 let cardDetailSeq=0;
@@ -10901,8 +10873,7 @@ function registerCardDetail(m,opts){
     deathtouch:hasDeathtouch(m),
     dollCount:m.ability==="dollGiant"?(G.screen==="battle"?((side(opts.opp)&&side(opts.opp).dollDeaths)||0):0):null,
     deathToken:!!m.deathToken,artVariant:opts.artVariant||"",
-    actionLabel:opts.actionLabel||"",action:opts.action||null,
-    actionDisabled:!!opts.actionDisabled,tap:opts.tap||null,
+    tap:opts.tap||null,
     note:opts.note||"",noteFn:opts.noteFn||null,
     // バトル画面以外は全身絵+効果+封印選択の表示が既定(2026-12-23)。
     // ガチャ結果・報酬・マリガン・デッキ確認・カード一覧・各ショップ等。
@@ -10925,8 +10896,6 @@ function registerItemDetail(it,opts){
     kind:"item",name:it.name,icon:it.icon,desc:it.desc,
     detail:it.detail||it.desc,priceLabel:opts.priceLabel||"",
     owned:!!opts.owned,
-    actionLabel:opts.actionLabel||"",action:opts.action||null,
-    actionDisabled:!!opts.actionDisabled
   });
   while(CARD_DETAIL_REGISTRY.size>600){
     CARD_DETAIL_REGISTRY.delete(CARD_DETAIL_REGISTRY.keys().next().value);
@@ -10950,7 +10919,8 @@ function syncPopupDock(){
   const reserveScreen=(G.screen==="mulligan"||G.screen==="reward"
     ||G.screen==="scoutpick"||G.screen==="bringpick"
     ||G.screen==="swappick"||G.screen==="shop"
-    ||G.screen==="freeshop"||G.screen==="ticketshop");
+    ||G.screen==="freeshop"||G.screen==="ticketshop"
+    ||G.screen==="deckpick");
   body.classList.remove("popupNoReserve");
   if(!panel){
     body.classList.remove("popupDockOpen","popupDockBattle","popupDockOverlay");
@@ -10987,8 +10957,7 @@ function navigateCardFullArt(dir){
   const m=makeCard(cloneTmpl(e.t));
   const token=registerCardDetail(m,{preview:true,fullArt:true,
     note:e.note||undefined,fullArtNav:idx,fullArtNavList:list,
-    actionLabel:e.actionLabel,action:e.action,
-    actionDisabled:e.actionDisabled,sealToggle:e.sealToggle});
+    sealToggle:e.sealToggle});
   showCardDetail(token);
 }
 function showCardDetail(token,silent){
@@ -10997,7 +10966,7 @@ function showCardDetail(token,silent){
   if(!d||!el)return;
   if(d.kind==="item"){
     const itemDirectPick=["mulligan","reward","scoutpick","bringpick",
-      "swappick","shop","freeshop","ticketshop"].includes(G.screen);
+      "swappick","shop","freeshop","ticketshop","deckpick"].includes(G.screen);
     const itemDeckViewer=document.getElementById("deckViewer");
     const itemBattleStyle=itemDirectPick&&(!itemDeckViewer||itemDeckViewer.hidden);
     el.innerHTML='<div class="cardDetailPanel itemDetailPanel'
@@ -11010,10 +10979,6 @@ function showCardDetail(token,silent){
       +'<div class="itemDetailArt">'+px(d.icon)+'</div>'
       +'<button class="cardDetailClose" onclick="closeCardDetail()" aria-label="閉じる">×</button></div>'
       +'<div class="cardDetailText">'+keywordHtml(d.detail)+"</div>"
-      +(d.action?'<div class="cardDetailButtons">'
-        +'<button class="cardDetailAction" onclick="runCardDetailAction(\''+token+'\')"'
-        +(d.actionDisabled?" disabled":"")+">"+esc(d.actionLabel||"買う")
-        +"</button></div>":"")
       +"</div>";
     el.hidden=false;
     syncPopupDock();
@@ -11037,10 +11002,10 @@ function showCardDetail(token,silent){
   if(d.dollCount!==null&&d.dollCount!==undefined)status.push(px("gearDoll")+" 破壊された機械人形 "+d.dollCount+"体");
   // 直接カードをタップで選ぶ画面はバトル画面と同じポップアップにする
   // (2026-12-24 ユーザー指示。全身絵と前後矢印は出さず、左上の
-  // 小さいパネルで効果・封印切替・選択ボタンを出す)。
+  // 小さいパネルで効果・封印切替だけを出す。選択ボタンは置かない)。
   // カード一覧・デッキ確認など閲覧用では全身絵と矢印を残す。
   const directPickScreen=["mulligan","reward","scoutpick","bringpick",
-    "swappick","shop","freeshop","ticketshop"].includes(G.screen);
+    "swappick","shop","freeshop","ticketshop","deckpick"].includes(G.screen);
   const deckViewerEl=document.getElementById("deckViewer");
   const browsingDeck=deckViewerEl&&!deckViewerEl.hidden;
   const battleStylePopup=directPickScreen&&!browsingDeck;
@@ -11064,10 +11029,6 @@ function showCardDetail(token,silent){
     +(d.text?keywordHtml(d.text):"能力なし")+"</div>"
     +((d.noteFn?d.noteFn():d.note)?'<div class="cardDetailNote">'+esc(d.noteFn?d.noteFn():d.note)+"</div>":"")
     +sealHtml
-    +(d.action?'<div class="cardDetailButtons">'
-      +'<button class="cardDetailAction" onclick="runCardDetailAction(\''+token+'\')"'
-      +(d.actionDisabled?" disabled":"")+">"+esc(d.actionLabel||"選ぶ")
-      +"</button></div>":"")
     +"</div>";
   currentCardDetailToken=token;
   el.hidden=false;
@@ -11115,15 +11076,6 @@ document.addEventListener("click",function(ev){
   if(t.closest&&t.closest("#cardPopup,.card,.deckRow,.itemTap,.ownedItemTap,#kwPopup,.fullArtNavBtn"))return;
   closeCardDetail();
 });
-function runCardDetailAction(token){
-  const d=CARD_DETAIL_REGISTRY.get(token);
-  if(!d||!d.action||d.actionDisabled)return;
-  const action=d.action;
-  const el=document.getElementById("cardPopup");
-  if(el){el.hidden=true;el.innerHTML="";}
-  syncPopupDock();
-  action();
-}
 function floatsHtml(key){return G.floats.filter(f=>f.key===key)
   .map(f=>'<div class="floatNum'+(f.heal?" heal":"")+'">'+esc(f.text)+"</div>").join("");}
 function cardHtml(m,opts){
@@ -11186,8 +11138,7 @@ function cardHtml(m,opts){
   if(qn>0)badges+=px("ff")+qn;
   const token=registerCardDetail(m,{opp:opp,cost:cost,attack:atk,
     artVariant:(!inHand&&!preview)?m.artVariant:"",
-    actionLabel:opts.actionLabel,action:opts.action,
-    actionDisabled:opts.actionDisabled,tap:opts.tap,
+    tap:opts.tap,
     note:opts.note,noteFn:opts.noteFn,fullArt:opts.fullArt,
     sealToggle:opts.sealToggle,
     fullArtNav:opts.fullArtNav,fullArtNavList:opts.fullArtNavList});
@@ -11390,9 +11341,7 @@ function battleHtml(){
   // 手札
   h+='<div id="hand">';
   for(const c of G.p.hand){
-    const handAction=(!isAutoBattle()&&G.phase==="player"&&!G.pending)
-      ?{actionLabel:c.isSpell?"使う":"召喚する",action:()=>clickHand(c.id)}:{};
-    h+=cardHtml(c,Object.assign({inHand:true},handAction));
+    h+=cardHtml(c,{inHand:true});
   }
   if(!G.p.hand.length)h+='<div style="color:#889;padding:40px">手札なし</div>';
   h+="</div>";
@@ -12385,8 +12334,7 @@ function rewardHtml(){
     +"</div>"
     +'<div class="rewardCards">';
   const rewardNavList=G.rewardChoices.map((t,i)=>({t:cloneTmpl(t),
-    sealToggle:true,actionLabel:"このカードを選ぶ",
-    action:()=>pickReward(i)}));
+    sealToggle:true}));
   G.rewardChoices.forEach((t,i)=>{
     const m=makeCard(cloneTmpl(t));m.id=-(i+1);
     const r=rarityOfName(t.name);
@@ -12395,7 +12343,6 @@ function rewardHtml(){
       +(fx?fx.id:"none")+"-"+i+'">'
       +cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
         fullArtNav:i,fullArtNavList:rewardNavList,
-        actionLabel:"このカードを選ぶ",action:()=>pickReward(i),
         cls:flipping?"rewardReveal":"",
         style:flipping?"animation-delay:"+(flipDelay+170)+"ms":""});
     if(flipping){
@@ -12456,7 +12403,7 @@ function deckSaveHtml(){
 }
 function deckPickHtml(){
   // 50勝特典: 全プールから好きなカードを1枚選んで初期デッキに追加
-  let h='<div class="overlay"><div class="panel" style="max-width:980px">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">'
     +"<h1>"+px("deck","pxMid")+" 初回50勝報酬</h1>"
     +'<div class="statChips"><span class="chip">'+px("deck")+" "+G.myDeck.length+'枚</span>'
     +'<span class="chip">好きなカード +1枚</span></div>'
@@ -12471,8 +12418,8 @@ function deckPickHtml(){
       const t=tmplFromRow(r);
       const m=makeCard(cloneTmpl(t));m.id=-(500+arch*100+i);
       h+='<div class="shopSlot">'
-        +cardHtml(m,{preview:true,actionLabel:"初期デッキに追加",
-          action:()=>pickStarterCard(t.name)})
+        +cardHtml(m,{preview:true})
+        +'<button class="priceBtn" onclick="pickStarterCard(\''+esc(t.name)+'\')">追加</button>'
         +"</div>";
     });
     h+="</div>";
@@ -12500,19 +12447,14 @@ function freeShopHtml(){
     +"<h2>"+px("deck")+" カード</h2>"
     +'<div class="shopCards">';
   const freeNavList=sh?sh.cards.map((c,i)=>({t:cloneTmpl(c.tmpl),
-    sealToggle:true,
-    actionLabel:c.sold?"売り切れ":shopFreePick(sh)?"無料で選ぶ":shopPrice(c)+"Gで買う",
-    action:()=>buyShopCard(i),
-    actionDisabled:c.sold||(!shopFreePick(sh)&&G.gold<shopPrice(c))})):[];
+    sealToggle:true})):[];
   if(sh)sh.cards.forEach((c,i)=>{
     const m=makeCard(cloneTmpl(c.tmpl));m.id=-(200+i);
     const free=shopFreePick(sh);
     const sealed=isCardAppearanceOff(c.tmpl.name);
     h+='<div class="shopSlot'+(c.sold?" sold":"")+(sealed?" appearOff":"")+'">'
       +cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
-        fullArtNav:i,fullArtNavList:freeNavList,
-        actionLabel:c.sold?"売り切れ":free?"無料で選ぶ":shopPrice(c)+"Gで買う",
-        action:()=>buyShopCard(i),actionDisabled:c.sold||(!free&&G.gold<shopPrice(c))})
+        fullArtNav:i,fullArtNavList:freeNavList,})
       +(sealed?'<span class="shopSealBadge">封印中</span>':"")
       +(c.sold?'<button class="sub" disabled>売り切れ</button>'
         :'<button class="priceBtn" onclick="buyShopCard('+i+')"'
@@ -12527,9 +12469,7 @@ function freeShopHtml(){
     sh.itemIds.forEach(id=>{
       const it=itemById(id);if(!it)return;
       const owned=hasItem(it.id);
-      const itToken=registerItemDetail(it,{priceLabel:"無料",owned:owned,
-        actionLabel:owned?"所持済み":"無料で選ぶ",
-        action:()=>pickFreeItem(it.id),actionDisabled:owned});
+      const itToken=registerItemDetail(it,{priceLabel:"無料",owned:owned});
       h+='<div class="shopSlot itemTap" onclick="showCardDetail(\''+itToken+'\')">'
         +'<div>'+px(it.icon,"pxBig")+"</div>"
         +'<div class="itemName">'+esc(it.name)+"</div>"
@@ -12571,10 +12511,7 @@ function shopHtml(){
     +"<h2>"+px("deck")+" カード</h2>"
     +'<div class="shopCards">';
   const shopNavList=sh.cards.map((c,i)=>({t:cloneTmpl(c.tmpl),
-    sealToggle:true,
-    actionLabel:c.sold?"売り切れ":shopPrice(c)+"Gで買う",
-    action:()=>buyShopCard(i),
-    actionDisabled:c.sold||G.gold<shopPrice(c)}));
+    sealToggle:true}));
   sh.cards.forEach((c,i)=>{
     const m=makeCard(cloneTmpl(c.tmpl));m.id=-(200+i);
     const price=shopPrice(c);
@@ -12585,9 +12522,7 @@ function shopHtml(){
         ?'<span class="saleSpark s1">'+px("sparkle")+'</span>'
          +'<span class="saleSpark s2">'+px("star")+"</span>":"")
       +cardHtml(m,{preview:true,fullArt:true,sealToggle:true,
-        fullArtNav:i,fullArtNavList:shopNavList,
-        actionLabel:c.sold?"売り切れ":price+"Gで買う",
-        action:()=>buyShopCard(i),actionDisabled:c.sold||G.gold<price})
+        fullArtNav:i,fullArtNavList:shopNavList,})
       +(sealed?'<span class="shopSealBadge">封印中</span>':"")
       +(c.sold?'<button class="sub" disabled>売り切れ</button>'
         :'<button class="priceBtn" onclick="buyShopCard('+i+')"'
@@ -12606,10 +12541,7 @@ function shopHtml(){
       const it=itemById(id);if(!it)return;
       const sold=sh.itemSoldIds.includes(id)||hasItem(id);
       const itToken=registerItemDetail(it,{priceLabel:sh.itemPrice+"G",
-        owned:sold,
-        actionLabel:sold?"購入済み":sh.itemPrice+"Gで買う",
-        action:()=>buyShopItem(id),
-        actionDisabled:sold||G.gold<sh.itemPrice});
+        owned:sold});
       h+='<div class="shopSlot itemTap" onclick="showCardDetail(\''+itToken+'\')">'
         +'<div>'+px(it.icon,"pxBig")+"</div>"
         +'<div class="itemName">'+esc(it.name)+"</div>"
