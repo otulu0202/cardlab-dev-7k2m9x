@@ -2211,6 +2211,68 @@ body:has(.mulliganCards) .cardDetailPanel.fullArtPanel .sealToggleBtn{
   min-height:36px;font-size:13px}
 </style>
 
+<style id="reward-scout-fullart-compact-20261224">
+/* 報酬/スカウト/持ち込み/入れ替え選択の全身絵もマリガンと同じ形に(2026-12-24):
+   全身絵パネルが大きく出て選択カードと「選ぶ」ボタンを覆っていたため、
+   上部に268pxを最初から確保し、パネルはその中だけの横長258pxにする。
+   表示中でも下のカード・選択ボタンをそのまま押せ、開閉・切替で
+   レイアウトは一切動かない。封印行と選択ボタンの両方があるので、
+   右列に効果文・封印行・選択ボタンを縦に積む。 */
+:is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay){top:268px}
+:is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay)::before{
+  content:"カードをタップすると効果が出るよ";position:fixed;top:8px;left:50%;
+  transform:translateX(-50%);width:min(372px,calc(100vw - 16px));height:258px;
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:12px;color:rgba(220,228,255,.55);font-size:13px;
+  line-height:1.6;border:2px dashed rgba(201,164,92,.45);background:#10162c;
+  pointer-events:none;z-index:1}
+:is(.overlay:has(.scoutPickCards),.overlay.compactPickOverlay){
+  align-items:flex-start;overflow:auto;overflow-anchor:none}
+:is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay)::after{
+  content:"";position:fixed;top:0;left:0;right:0;height:268px;
+  background:#040612;pointer-events:none;z-index:0}
+:is(.overlay:has(.scoutPickCards),.overlay.compactPickOverlay) .panel{
+  padding-top:10px;padding-bottom:12px}
+:is(.overlay:has(.scoutPickCards),.overlay.compactPickOverlay) .panel h1{
+  font-size:20px;padding-bottom:8px;margin-bottom:8px}
+body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay){top:0}
+body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay)::before{display:none}
+body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards),.overlay.compactPickOverlay)::after{display:none}
+.overlay.compactPickOverlay .gachaResultGrid{margin:8px 0}
+.overlay.compactPickOverlay .choiceRow button{padding:10px 20px!important}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel{
+  top:8px;width:min(372px,calc(100vw - 16px));height:258px;max-height:258px;
+  padding:7px 9px;overflow:hidden;box-sizing:border-box;
+  display:grid;grid-template-columns:140px minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto auto auto;
+  grid-template-areas:"head head" "art text" "art note" "art seal" "art action";
+  column-gap:8px;row-gap:4px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailHead{grid-area:head;min-width:0}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailClose{
+  width:40px;height:40px;font-size:24px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailArt{width:32px;height:32px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailArt .pxArt{width:28px;height:28px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardFullArt{
+  grid-area:art;margin-top:0;min-height:0}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardFullArt img.pxArt{
+  width:100%;height:100%;object-fit:contain}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailText{
+  grid-area:text;margin-top:0;min-height:0;overflow:auto;
+  padding:5px 7px;font-size:12.5px;line-height:1.4}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailNote{
+  grid-area:note;margin-top:0;padding:3px 7px;font-size:12.5px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .sealToggleRow{
+  grid-area:seal;margin-top:0;flex-wrap:wrap;gap:4px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .sealState{font-size:11px;padding:2px 5px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .sealTicketInfo{font-size:11px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .sealToggleBtn{
+  flex:1 1 100%;min-height:32px;padding:4px 6px;font-size:12.5px}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailButtons{
+  grid-area:action;margin-top:0}
+:is(body:has(.rewardCards),body:has(.scoutPickCards),body:has(.compactPickOverlay)) .cardDetailPanel.fullArtPanel .cardDetailButtons button{
+  width:100%;min-height:36px;padding:6px 8px;font-size:14px}
+</style>
+
 <style id="decktabs-20261223">
 /* デッキ一覧(2026-12-23): 作ったデッキだけを普通に表示(タブなし)。
    一覧は名前+一番コストの高いカードだけ。タップで詳細を開く。 */
@@ -6395,7 +6457,7 @@ function bringPickHtml(){
   const names=Object.keys(counts).sort((a,b)=>{
     const ta=gachaTmplByName(a),tb=gachaTmplByName(b);
     return ((ta?ta.cost:99)-(tb?tb.cost:99))||a.localeCompare(b,"ja");});
-  let h='<div class="overlay"><div class="panel gachaPanel">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel gachaPanel">'
     +"<h1>"+px("gem","pxMid")+" 持ち込むカード</h1>"
     +'<div class="gachaResultGrid">';
   const bringNavList=names.map(name=>{
@@ -6434,7 +6496,7 @@ function skipBringPick(){
 }
 function swapPickHtml(){
   const bring=G.bringCard?gachaTmplByName(G.bringCard):null;
-  let h='<div class="overlay"><div class="panel gachaPanel">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel gachaPanel">'
     +"<h1>"+px("repeat","pxMid")+" 入れ替えるカード</h1>";
   if(bring){
     const bm=makeCard(cloneTmpl(bring));bm.id=-3300;
@@ -10790,10 +10852,14 @@ function syncPopupDock(){
   // マリガン/報酬は最初からポップアップ分の場所を確保してあるので
   // 選んでも画面は動かない。画面が低く確保するとスクロールが
   // 必要になる場合だけ確保をやめ、半透明オーバーレイにする。
-  const reserveScreen=(G.screen==="mulligan"||G.screen==="reward");
+  const reserveScreen=(G.screen==="mulligan"||G.screen==="reward"
+    ||G.screen==="scoutpick"||G.screen==="bringpick"
+    ||G.screen==="swappick");
   body.classList.toggle("popupNoReserve",
     (G.screen==="mulligan"&&window.innerHeight<700)
-    ||(G.screen==="reward"&&window.innerHeight<650));
+    ||((G.screen==="reward"||G.screen==="scoutpick"
+      ||G.screen==="bringpick"||G.screen==="swappick")
+      &&window.innerHeight<780));
   if(!panel){
     body.classList.remove("popupDockOpen","popupDockBattle","popupDockOverlay");
     document.documentElement.style.removeProperty("--popupDockH");
