@@ -3153,12 +3153,12 @@ function cardArt(name,variant){
 const POOL=[
 ["集う戦士","",2,2,2,"gatherWarrior","死亡時、見習い兵士(1/1)を1体召喚"],
 ["旗手","",3,2,3,"guardPing","登場時、相手の守護モンスター1体に3ダメージ"],
-["妖精の案内人","",2,2,2,"enemyBounce","登場時、相手のモンスター1体を手札に戻す"],
+["妖精の案内人","",2,1,2,"enemyBounce","登場時、相手のモンスター1体を手札に戻す"],
 ["巫女","",3,2,3,"totem","登場時、0コストのフェアリー2枚を手札に加える"],
-["軍曹","",3,2,2,"storm","疾走"],
+["軍曹","",3,2,2,"sergeantStorm","疾走。登場時、他の味方全体+1/+0(このターン)"],
 ["死体集め","",3,2,2,"corpseGrant","登場時、味方全員に「倒されたら見習い兵士(1/1)を1体召喚」を付与"],
 ["水晶の獅子","",7,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
-["不死の軍団長","",3,1,2,"undeadLord","死亡時、不死の巨兵(3/3)を1体召喚"],
+["不死の軍団長","",3,1,2,"undeadLord","登場時、他の味方全員に「倒されたら見習い兵士(1/1)を1体召喚」を付与。死亡時、不死の巨兵(3/3)を1体召喚"],
 ["女王の号令","",6,2,2,"queenOrder","疾走。登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+0"],
 ["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない"],
 ["聖盾の騎士","",3,3,2,"shieldKnight","聖なる盾"],
@@ -3200,17 +3200,17 @@ const POOL=[
 ["終焉の疾走竜","",5,5,4,"finalDragon","疾走。登場時、相手リーダーに2ダメージ"],
 /* 2026-12-20追加15枚(展開号令プール。デッキコード互換のため末尾に追加) */
 ["火花の射手","",2,1,1,"pingMonster","登場時、相手のモンスター1体に3ダメージ"],
-["門番の兵士","",2,1,3,"guard","守護"],
+["門番の兵士","",2,1,3,"guardDraw","守護。死亡時、カードを1枚引く"],
 /* からくり職人は2026-12-25削除(強すぎるため)。POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで魔力の泉へ置換移行。絵とtempPP2コードは残置。 */
 ["鉄壁の騎士","",3,2,4,"guard","守護"],
 ["炎弾の魔術師","",3,2,2,"pingAny","登場時、敵のリーダーかモンスター1体に2ダメージ。モンスターを倒したら1ドロー"],
-["スライム娘","",2,2,1,"splitSlime","死亡時、能力を失ったスライム娘(2/1)を1体召喚"],
-["猛進の騎兵","",4,3,2,"randomPingDraw","突進。登場時、手札のカード1枚に+2/+0(疾走を優先)"],
+["スライム娘","",2,2,1,"splitSlime","死亡時、突進を持つスライム娘(2/1)を1体召喚"],
+["猛進の騎兵","",4,3,2,"randomPingDraw","突進。登場時、手札のカード1枚に+2/+0(疾走を優先)。疾走に付けたらカードを1枚引く"],
 ["鍛冶の見習い","",3,2,2,"handBuffAll","登場時、手札のカード1枚を+1/+1し、機械人形1枚を手札に加える"],
 ["炎の雨","",5,1,1,"aoe2","登場時、相手のモンスター全体に2ダメージ"],
 ["暗殺者","",5,3,3,"destroyMonster","登場時、相手モンスター1体を破壊"],
 ["大火炎","",6,1,1,"aoe3","登場時、相手のモンスター全体に3ダメージ"],
-["増援の総隊長","",4,3,3,"reinforcement","登場時、デッキからレジェンドカード1枚をランダムに手札に加える"],
+["増援の総隊長","",4,3,3,"reinforcement","登場時、デッキのレジェンドカード3枚を見て1枚選んで手札に加える"],
 ["総攻撃の将軍","",5,3,3,"generalAssault","突進。登場時、他の味方全体+2/+0(このターン)"], // 2026-12-25: 7c 4/4・兵士3体召喚+全体+2から5c 3/3突進・他の味方+2/+0へ
 ["双頭のドラゴン","",5,2,5,"doubleStorm","疾走。2回攻撃"], // 2026-12-23: 8コスト3/3・2回攻撃から5コスト3/4・エンハンス8で2回攻撃へ
 /* 2026-12-21追加: 甲賀の忍び。通常プール(解放ショップには入れない。今後の追加カードも通常プール)。
@@ -3228,7 +3228,7 @@ const POOL=[
 ["魔力の泉","",2,1,1,"manaSpring","登場時、最大PPを1増やす"],
 ["精霊の加護","",3,2,2,"drawHeal3","登場時、カードを1枚引き、リーダーを3回復する"],
 ["時詠みの巫女","",4,3,3,"timeShrineMaiden","登場時、最大PPを1増やし、カードを1枚引く"],
-["星詠みの賢者","",5,3,4,"starSage","登場時、星の大英霊(4/4・突進・守護)を1体召喚"],
+["星詠みの賢者","",5,3,4,"starSage","登場時、星の大英霊(3/4・突進・守護)を1体召喚"],
 /* 2026-12-21追加: 切り札「運命の女神」。通常プール(解放ショップには入れない)。
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
@@ -3242,7 +3242,7 @@ const POOL=[
 /* 2026-12-22追加: レジェンド「戦場の指揮官」。通常プール(解放ショップには入れない)。
    絵は仮(既存ドット絵を流用。TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["戦場の指揮官","",4,3,3,"commander","突進。登場時、味方全員(自身を含む)+1/+1"],
+["戦場の指揮官","",4,3,3,"commander","突進。登場時、他の味方全員+1/+1"],
 /* 2026-12-22: 石像女神を削除し、宝石少女を初期デッキ+通常プールへ(敵専用ではなくなる。
    解放ショップには入れない)。デッキコードのカタログではLATE_CARDS扱いにして
    既存の番号(敵初期デッキ枠)を守る(DECK_CODE_CARDS参照) */
@@ -3269,7 +3269,7 @@ const POOL=[
    絵は仮(既存流用、TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["花園の妖精","",2,1,2,"hanazonoDraw","守護。死亡時、カードを1枚引く"],
-["花嵐の妖精騎士","",4,3,4,"fairyCharge","登場時、0コストのフェアリー2枚を手札に加える"],
+["花嵐の妖精騎士","",4,3,4,"fairyCharge","突進。登場時、0コストのフェアリー2枚を手札に加える"],
 /* 2026-12-23追加: 人形の中継ぎ「人形劇場の継ぎ手」。通常プール
    (封印ショップには入れない)。絵は本絵(裏工房の調律士、2026-12-23差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
@@ -3281,12 +3281,12 @@ const POOL=[
    POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで
    疾風の妖精姫へ置換移行。絵とfairyKingコードは残置。 */
 ["翠風の精霊","",5,3,4,"spiritWind","登場時、0コストのフェアリー2枚を手札に加える。フェアリーを出すたび、相手モンスター1体に1ダメージ"],
-["歯車の調律師","",4,2,3,"gearTuner","守護。登場時、手札の機械人形全体+1/+0"],
-["人形の巨神","",6,4,4,"dollGiant","登場時、破壊された自分の機械人形の数だけ+1/+1し、すべてのモンスターにその数だけダメージ"],
+["歯車の調律師","",4,2,3,"gearTuner","守護。登場時、手札の機械人形全体+1/+1"],
+["人形の巨神","",6,4,4,"dollGiant","登場時、破壊された自分の機械人形の数だけ+1/+1し、相手のモンスター全体にその数だけダメージ"],
 /* 2026-12-24追加: 暴君への貢物。通常プール。破壊されたら特殊カード
    「戦場の暴君」を手札に加える。絵は本絵(2026-12-24実装)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["暴君への貢物","",3,2,2,"tyrantTribute","このカードが破壊されたら、戦場の暴君を手札に加える"],
+["暴君への貢物","",3,2,2,"tyrantTribute","このカードが破壊されたら、戦場の暴君をコスト-2で手札に加える"],
 /* 2026-12-24追加: 先陣の槍兵・炎の狙撃手。通常プール。絵は仮絵
    (TEMP_ART_ALIASESで既存絵を流用、本絵が来たら差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
@@ -4538,7 +4538,7 @@ function makeCard(t){return{id:nextID++,name:t.name,emoji:t.emoji,cost:t.cost,at
   inDeck:false,baseTmpl:cloneTmpl(t)};}
 function toDiscard(opp,card){if(card&&card.inDeck)side(opp).discard.push(card);}
 function defaultShield(a){return a==="shieldKnight"||a==="shieldGiant"||a==="saint"||a==="holyQueen";}
-function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl"||a==="hanazonoDraw";}
+function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="guardDraw"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl"||a==="hanazonoDraw";}
 /* 新キーワード(2026-12-24 v5b): 必殺=ダメージを与えたモンスターを
    破壊する(花嵐の妖精騎士本体のみ。聖なる盾で無効化された場合・
    0ダメージでは発動しない)。
@@ -4655,7 +4655,7 @@ function syncDollQueenAura(opp){
 function hasStorm(m,opp,playedBefore){
   if(m.ability==="mechDoll"&&m.dollQueenBuff)return true; // 女王の加護で疾走
   const a=m.ability;
-  if(["storm","ancientDragon","finalDragon","revengeStorm","stormCommander","doubleStorm","fairyBlade","queenOrder"].includes(a))return true; // 女王の号令は2026-12-24に疾走を復活
+  if(["storm","sergeantStorm","ancientDragon","finalDragon","revengeStorm","stormCommander","doubleStorm","fairyBlade","queenOrder"].includes(a))return true; // 女王の号令は2026-12-24に疾走を復活
   if(a==="bloodPaladin"&&side(opp).leaderHP<=10)return true;
   if(a==="awakenWhelp"&&side(opp).maxPP>=7)return true;
   return false;
@@ -4772,6 +4772,9 @@ function onDeath(m,opp){
   if(m.ability==="hanazonoDraw"){const r=drawCard(opp);
     if(r!=="burn")G.message=sideName(opp)+"の"+m.name+"！死亡時、1枚ドロー";}
   if(m.ability==="gatherWarrior"){summonTokens(opp,1);}
+  // 門番の兵士(2026-12-25): 守護+死亡時1ドロー
+  if(m.ability==="guardDraw"){const r=drawCard(opp);
+    if(r!=="burn")G.message=sideName(opp)+"の"+m.name+"！死亡時、1枚ドロー";}
   // 不死の軍団長(2026-12-24変更): 守護。死亡時、不死の巨兵(3/3)を1体召喚
   if(m.ability==="undeadLord"){summonCustomTokens(opp,[[3,3,"不死の巨兵"]]);
     G.message=sideName(opp)+"の不死の軍団長！不死の巨兵(3/3)を召喚";}
@@ -4780,7 +4783,7 @@ function onDeath(m,opp){
     if(r!=="burn")G.message=sideName(opp)+"の"+m.name+"！死亡時、1枚ドロー";}
   if(m.ability==="lastToken")summonTokens(opp,1);
   // スライム娘: 能力を失った2/1バニラ(同じ絵・名前)を1体。そちらは死亡時効果なし(無限増殖しない)
-  if(m.ability==="splitSlime")summonCustomTokens(opp,[[2,1,"スライム娘"]]);
+  if(m.ability==="splitSlime")summonCustomTokens(opp,[[2,1,"スライム娘","","charge"]]); // 2026-12-25: 死亡時トークンに突進
   if(m.ability==="inherit")buffRandomHand(opp,2,2);
   if(m.ability==="saint"&&!m.revived){
     const slot=firstEmpty(opp);
@@ -4799,8 +4802,9 @@ function onDeath(m,opp){
   }
   // 暴君への貢物(2026-12-24): 破壊されたら戦場の暴君を手札に加える
   if(m.ability==="tyrantTribute"&&G.phase!=="finished"){
-    const r=addToHand(opp,makeCard(tyrantTmpl()));
-    if(r==="hand")G.message=sideName(opp)+"の暴君への貢物！戦場の暴君を手札に加えた";
+    const tyrant=makeCard(tyrantTmpl());tyrant.cost=Math.max(0,tyrant.cost-2); // 2026-12-25: コスト-2(4c)で手札へ
+    const r=addToHand(opp,tyrant);
+    if(r==="hand")G.message=sideName(opp)+"の暴君への貢物！戦場の暴君をコスト-2で手札に加えた";
   }
 }
 function checkFinished(){
@@ -5060,7 +5064,7 @@ function summonCustomTokens(opp,specs){
   for(const sp of specs){const slot=firstEmpty(opp);if(slot<0)break;
     const t=makeCard({name:sp[2]||"見習い兵士",emoji:"",cost:0,
       attack:sp[0],
-      hp:sp[1],ability:"",text:"",artVariant:sp[3]||""});
+      hp:sp[1],ability:sp[4]||"",text:sp[4]==="charge"?"突進":"",artVariant:sp[3]||""});
     placeMonster(t,opp,slot,0,false);summoned.push(t);}
   return summoned;
 }
@@ -5072,7 +5076,7 @@ function placeMonster(m,opp,slot,playedBefore,fromEdge,suppressOnSummon){
   syncDollQueenAura(opp); // 女王が場に出たら手札と場の機械人形に+1/+0・疾走
   refreshConditionals(opp);
   if(hasStorm(m,opp,playedBefore)){s.sick.delete(m.id);s.rushOnly.delete(m.id);}
-  else if(m.grantedRush||["charge","dragonQueen","rushDrawDeath","mechDoll","commander","starSpirit","randomPingDraw","dollQueen","sweepKnight","wolfRushCopy","generalAssault"].includes(m.ability)||(m.ability==="fairy"&&(s.fairyRushTurn||m.fairyRush))){s.sick.delete(m.id);s.rushOnly.add(m.id);} // 突進(掃討の騎士・影の狼は2026-12-24追加。フェアリーは疾風の妖精姫の登場時効果中、または花嵐の妖精騎士で加えた分)
+  else if(m.grantedRush||["charge","dragonQueen","rushDrawDeath","mechDoll","commander","starSpirit","randomPingDraw","dollQueen","sweepKnight","wolfRushCopy","generalAssault","fairyCharge"].includes(m.ability)||(m.ability==="fairy"&&(s.fairyRushTurn||m.fairyRush))){s.sick.delete(m.id);s.rushOnly.add(m.id);} // 突進(掃討の騎士・影の狼は2026-12-24追加。フェアリーは疾風の妖精姫の登場時効果中、または花嵐の妖精騎士で加えた分)
   else s.sick.add(m.id);
   G.summonedId=m.id;
   // summonedクラスを残し続けると再描画のたびにsummonPopが再生され点滅するので、
@@ -5123,7 +5127,7 @@ function pendingPrompt(kind){
     guardPing:"3ダメージを与える相手の守護モンスターを選んでください",
     enemyBounce:"手札に戻す相手のモンスターを選んでください",
     scout:"相手を選んで",
-    druid:"効果を選んでください"}[kind]||"対象を選んでください";
+    druid:"効果を選んでください",reinforcementPick:"手札に加えるレジェンドを選んでください"}[kind]||"対象を選んでください";
 }
 function beginPending(kind,monster,paidCost){
   let has=false;
@@ -5270,8 +5274,8 @@ function onSummon(m,opp){
       // 歯車の調律師(2026-12-24変更): 4c 2/3守護。手札の機械人形全体+1/+0
       // (供給ではなく、貯めた人形を守護の壁に当てる打点に変える)
       let n=0;
-      for(const c of s.hand)if(c.ability==="mechDoll"){c.attack+=1;n++;}
-      G.message=sideName(opp)+"の歯車の調律師！手札の機械人形"+n+"枚が+1/+0";
+      for(const c of s.hand)if(c.ability==="mechDoll"){c.attack+=1;c.hp+=1;c.maxHP+=1;n++;}
+      G.message=sideName(opp)+"の歯車の調律師！手札の機械人形"+n+"枚が+1/+1";
       if(n)SFX.buff();
       break;}
     case "dollGiant":{
@@ -5282,14 +5286,12 @@ function onSummon(m,opp){
       if(x>0){
         m.attack+=x;m.hp+=x;m.maxHP+=x;SFX.buff();
         let hit=0;
-        for(const o of [false,true]){
-          side(o).field.forEach((t,i)=>{if(t){hit++;applyDamage(o,i,x);
-            addFloat((o?"e":"p")+i,"-"+x);}});
-        }
+        side(!opp).field.forEach((t,i)=>{if(t){hit++;applyDamage(!opp,i,x);
+          addFloat((!opp?"e":"p")+i,"-"+x);}}); // 2026-12-25: 相手モンスター全体のみ
         if(hit)SFX.hit();
         handleDeaths();
         G.message=sideName(opp)+"の人形の巨神！自身+"+x+"/+"+x+
-          "、すべてのモンスターに"+x+"ダメージ";
+          "、相手のモンスター全体に"+x+"ダメージ";
       }
       else G.message=sideName(opp)+"の人形の巨神！破壊された機械人形はまだいない";
       break;}
@@ -5299,20 +5301,31 @@ function onSummon(m,opp){
       // 戦場の指揮官(2026-12-24変更): 4c 3/3 突進(本人が突進)。
       // 登場時、味方全員(自身を含む)+1/+1。味方への突進付与ではない。
       let buffed=0;
-      for(const a of s.field)if(a){
+      for(const a of s.field)if(a&&a.id!==m.id){ // 2026-12-25: 他の味方全員(自身は3/3のまま)
         a.attack+=1;a.hp+=1;a.maxHP+=1;buffed++;}
       SFX.buff();
       G.message=sideName(opp)+"の"+m.name+"！味方"+buffed+"体が+1/+1";
       break;}
-    // 軍曹(2026-12-24変更): 3c 2/2疾走。登場時効果なし(旧・兵士2体召喚は廃止)
+    case "sergeantStorm":{
+      // 軍曹(2026-12-25変更): 3c 2/2疾走。登場時、他の味方全体+1/+0(このターン)
+      let buffed=0;
+      for(const x of s.field)if(x&&x.id!==m.id){addTempAtk(opp,x,1);buffed++;}
+      G.message=sideName(opp)+"の軍曹！他の味方"+buffed+"体が+1/+0(このターン)";
+      if(buffed)SFX.buff();
+      break;}
     case "randomPingDraw":{
       // 猛進の騎兵(2026-12-24変更): 突進。登場時、手札のカード1枚に
       // +2/+0。対象は疾走を持つカードを最優先し、同順位では
       // 攻撃力(2回攻撃は2倍換算)が最大のもの。スペルは対象外。
       // プレイヤー・AIとも同じ決定的な優先順位で付く。
       const t=moushinBuffTarget(opp);
-      if(t){t.attack+=2;SFX.buff();
-        G.message=sideName(opp)+"の"+m.name+"！手札の「"+t.name+"」に+2/+0";}
+      if(t){const queenUp=s.field.some(x=>x&&x.ability==="dollQueen");
+        const onStorm=hasStorm(t,opp)||(t.ability==="mechDoll"&&queenUp);
+        t.attack+=2;SFX.buff();
+        let drew=false;
+        if(onStorm){drew=drawCard(opp)!=="burn";} // 2026-12-25: 疾走に付けたら1ドロー
+        G.message=sideName(opp)+"の"+m.name+"！手札の「"+t.name+"」に+2/+0"
+          +(onStorm?(drew?"、1枚ドロー":""):"");}
       else G.message=sideName(opp)+"の"+m.name+"！バフする手札がなかった";
       break;}
     case "drawHeal3":case "drawHeal2":{
@@ -5367,9 +5380,14 @@ function onSummon(m,opp){
       let n=0;for(const a of s.field)if(a){a.hp+=1;a.maxHP+=1;n++;}
       G.message=sideName(opp)+"の"+m.name+"！味方全体+0/+1";
       SFX.buff();break;}
-    case "undeadLord":
-      // 不死の軍団長(2026-12-24変更): 死亡時召喚のみ。守護なし・登場時効果なし
-      break;
+    case "undeadLord":{
+      // 不死の軍団長(2026-12-25変更): 登場時、他の味方全員に
+      // 「倒されたら1/1召喚」を永続付与(重ならない)。死亡時3/3召喚は維持
+      let granted=0;
+      for(const a of s.field)if(a&&a.id!==m.id&&!a.deathToken){a.deathToken=true;granted++;}
+      G.message=sideName(opp)+"の不死の軍団長！他の味方"+granted+"体に「倒されたら1/1召喚」を付与";
+      if(granted)SFX.buff();
+      break;}
     case "queenOrder":{
       // 女王の号令(2026-12-24変更): 本体に疾走を復活。鉄壁の騎士召喚+味方全体+1/+0(自身・騎士含む)
       const slot=firstEmpty(opp);
@@ -5464,17 +5482,24 @@ function onSummon(m,opp){
       else G.message=sideName(opp)+"の"+m.name+"！機械人形を手札に加えた";
       break;}
     case "reinforcement":{
-      // 増援の総隊長(2026-12-24変更): 4c 3/3。デッキからレジェンド
-      // カード1枚をランダムに手札に加える(フィニッシャーを直接持ってくる)。
-      // デッキにレジェンドが残っていなければ不発。
-      const cand=s.deck.filter(c=>rarityOfName(c.name)==="legend");
-      if(cand.length){
-        const picked=cand[Math.floor(Math.random()*cand.length)];
+      // 増援の総隊長(2026-12-25変更): 4c 3/3。デッキのレジェンド3枚を
+      // 見て1枚選んで手札に加える(選択サーチ)。AIはコスト最大
+      // (同点は攻撃力最大)を選ぶ。プレイヤーはpendingで選ぶ。
+      const cand=shuffle(s.deck.filter(c=>rarityOfName(c.name)==="legend").slice()).slice(0,3);
+      if(!cand.length){
+        G.message=sideName(opp)+"の"+m.name+"！デッキにレジェンドがなかった";
+      }else if(opp||isAutoBattle()){
+        const picked=cand.slice().sort((a,b)=>b.cost-a.cost||b.attack-a.attack)[0];
         s.deck.splice(s.deck.indexOf(picked),1);
         const r=addToHand(opp,picked);
-        G.message=sideName(opp)+"の"+m.name+"！「"+picked.name+"」を手札に加えた"
+        G.message=sideName(opp)+"の"+m.name+"！「"+picked.name+"」を選んで手札に加えた"
           +(r==="burn"?"(手札がいっぱいで燃えた)":"");
-      }else G.message=sideName(opp)+"の"+m.name+"！デッキにレジェンドがなかった";
+      }else{
+        const pend={kind:"reinforcementPick",sourceId:m.id,card:m,
+          paidCost:G.lastPaidCost||0,isSpell:false,candIds:cand.map(c=>c.id)};
+        if(G.pending){(G.pendingQueue=G.pendingQueue||[]).push(pend);}
+        else{G.pending=pend;G.message=pendingPrompt("reinforcementPick");}
+      }
       SFX.skill();break;}
     case "aoe2":resolveAoeSpell(opp,m,2);break;
     case "aoe3":resolveAoeSpell(opp,m,3);break;
@@ -5497,7 +5522,7 @@ function onSummon(m,opp){
       // 相手ターン終了時に破壊)を1体召喚。旧PP/回復/ドロー効果は置き換え。
       const slot=firstEmpty(opp);
       if(slot>=0){
-        const spirit=makeCard({name:"星の大英霊",emoji:"",cost:5,attack:4,hp:4,
+        const spirit=makeCard({name:"星の大英霊",emoji:"",cost:5,attack:3,hp:4, // 2026-12-25: 4/4→3/4
           ability:"starSpirit",text:"突進。守護。相手のターン終了時に破壊される"});
         placeMonster(spirit,opp,slot,0,false,true);
         G.message=sideName(opp)+"の"+m.name+"！星の大英霊を召喚";
@@ -7146,7 +7171,7 @@ async function playHandNowInner(id,opts){
   render();
 }
 function isPendingTarget(index,opp){
-  if(!G.pending||G.pending.kind==="druid")return false;
+  if(!G.pending||G.pending.kind==="druid"||G.pending.kind==="reinforcementPick")return false;
   const m=side(opp).field[index];if(!m)return false;
   const k=G.pending.kind;
   if(k==="guardPing")return opp&&m.guard;
@@ -7193,6 +7218,17 @@ function cancelPending(){
   G.p.pp+=pend.paidCost;
   if(G.p.played>0)G.p.played--;
   G.message=pend.card.name+"の召喚を取り消した";render();processQueue();
+}
+function reinforcementPick(cardId){
+  if(!G.pending||G.pending.kind!=="reinforcementPick")return;
+  const pend=G.pending;G.pending=null;SFX.button();
+  const s=side(false);
+  const picked=s.deck.find(c=>c.id===cardId);
+  if(picked){s.deck.splice(s.deck.indexOf(picked),1);
+    const r=addToHand(false,picked);
+    G.message=pend.card.name+"！「"+picked.name+"」を選んで手札に加えた"
+      +(r==="burn"?"(手札がいっぱいで燃えた)":"");}
+  advancePending();render();processQueue();
 }
 function druidPick(drawIt){
   if(!G.pending)return;const pend=G.pending;G.pending=null;SFX.button();
@@ -7713,7 +7749,7 @@ function aiSummonScore(c,opp){
   else if(c.ability==="reinforcement")sc+=side(opp).hand.length>=HAND_LIMIT?2:14;
   else if(c.ability==="flameSniper")sc+=side(!opp).leaderHP<=6?22:8;
   else if(c.ability==="tyrantTribute")sc+=12; // 早く出して破壊され暴君を手札へ
-  else if(c.ability==="storm")sc+=8; // 軍曹など疾走は早めに
+  else if(c.ability==="storm"||c.ability==="sergeantStorm")sc+=8; // 軍曹など疾走は早めに
   else if(c.ability==="corpseReturn")
     sc+=side(opp).discard.filter(x=>x.inDeck&&!x.isSpell).length>=2?18:-20;
   else if(c.ability==="corpseWard")
@@ -8243,7 +8279,8 @@ function aiCardValue(c,opp,phase,level,useXenh){
       const n=Math.min(SUMMON_2COST_COUNT,Math.max(0,space-1));
       v+=n*(avg+0.9)-(SUMMON_2COST_COUNT-n)*1.2+(ownCount+1+n)*1.85;
       break;}
-    case "storm":v+=1.4;break; // 疾走(軍曹など即時打点)
+    case "sergeantStorm":v+=1.4+ownCount*0.7;break; // 疾走+他の味方全体+1/+0(このターン)
+    case "storm":v+=1.4;break; // 疾走(即時打点)
     case "corpseReturn":{
       const cand=s.discard.filter(x=>x.inDeck&&!x.isSpell);
       const n=Math.min(2,cand.length,Math.max(0,HAND_LIMIT-(s.hand.length-1)));
@@ -8267,6 +8304,7 @@ function aiCardValue(c,opp,phase,level,useXenh){
         +(foeField.some(m=>m.guard)?0.8:1.6); // 疾走の即時打点(守護があれば割引)
       break;
     case "guard":v+=1.6;break;
+    case "guardDraw":v+=1.6+1.2;break; // 守護+死亡時1ドロー(遅効性を割引)
     case "wallGiant":v+=1.6+1.3;break; // 守護+死亡時の守護1/1×1(遅効性を割引)
     case "enhCopy":v+=tokens(1)*1.4;break;
     case "enhPPGuard":v+=1.6+(s.maxPP<MAX_PP_CAP?2.2:0);break;
@@ -11544,6 +11582,13 @@ function pendingHtml(){
   if(p.kind==="druid"){
     h+='<button onclick="druidPick(false)">＋2/＋2 する</button>'
       +'<button onclick="druidPick(true)">1枚ドローする</button>';
+  }
+  if(p.kind==="reinforcementPick"){
+    for(const id of (p.candIds||[])){
+      const c=side(false).deck.find(x=>x.id===id);
+      if(c)h+='<button onclick="reinforcementPick('+c.id+')">'+esc(c.name)
+        +" "+c.cost+"c "+c.attack+"/"+c.hp+"</button>";
+    }
   }
   h+='<button class="sub" onclick="cancelPending()">キャンセル'
     +(p.isSkill?"":p.isSpell?"":p.noCancelSummon||p.afterBounce?"(効果を見送る)":"(召喚を取り消してPP返却)")+"</button></div>";
