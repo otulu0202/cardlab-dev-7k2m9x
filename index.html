@@ -3272,7 +3272,7 @@ const POOL=[
 /* 2026-12-23追加: 人形の中継ぎ「人形劇場の継ぎ手」。通常プール
    (封印ショップには入れない)。絵は本絵(裏工房の調律士、2026-12-23差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["裏工房の調律士","",5,4,4,"dollRelay","登場時、機械人形を2枚手札に加える"],
+["裏工房の調律士","",5,3,3,"dollRelay","登場時、機械人形3体を召喚する"],
 /* 2026-12-24追加: 他AIバランス案v5bの新カード4種。通常プール入り。
    絵は仮絵(赤い「仮」バッジ入りプレースホルダー、本絵はComfyUI復旧後に差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ。
@@ -3280,8 +3280,8 @@ const POOL=[
    POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで
    疾風の妖精姫へ置換移行。絵とfairyKingコードは残置。 */
 ["翠風の精霊","",5,3,4,"spiritWind","登場時、0コストのフェアリー2枚を手札に加える。フェアリーを出すたび、相手モンスター1体に1ダメージ"],
-["歯車の調律師","",4,3,3,"gearTuner","守護。登場時、機械人形1枚を手札に加える"],
-["人形の巨神","",6,4,4,"dollGiant","登場時、破壊された自分の機械人形の数だけ+1/+1"],
+["歯車の調律師","",4,2,3,"gearTuner","守護。登場時、手札の機械人形全体+1/+0"],
+["人形の巨神","",6,4,4,"dollGiant","登場時、破壊された自分の機械人形の数だけ+1/+1し、すべてのモンスターにその数だけダメージ"],
 /* 2026-12-24追加: 暴君への貢物。通常プール。破壊されたら特殊カード
    「戦場の暴君」を手札に加える。絵は本絵(2026-12-24実装)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
@@ -5237,17 +5237,30 @@ function onSummon(m,opp){
       G.message=sideName(opp)+"の翠風の精霊！0コストのフェアリー"+added+"枚を手札に加えた";
       break;}
     case "gearTuner":{
-      const r=addToHand(opp,makeCard({name:"機械人形",emoji:"",cost:0,attack:1,hp:1,
-        ability:"mechDoll",text:"突進。相手のターン終了時に消滅する"}));
-      syncDollQueenAura(opp);
-      G.message=sideName(opp)+"の歯車の調律師！機械人形を手札に加えた";
+      // 歯車の調律師(2026-12-24変更): 4c 2/3守護。手札の機械人形全体+1/+0
+      // (供給ではなく、貯めた人形を守護の壁に当てる打点に変える)
+      let n=0;
+      for(const c of s.hand)if(c.ability==="mechDoll"){c.attack+=1;n++;}
+      G.message=sideName(opp)+"の歯車の調律師！手札の機械人形"+n+"枚が+1/+0";
+      if(n)SFX.buff();
       break;}
     case "dollGiant":{
-      // 人形の巨神(2026-12-24シンプル化): 除去なし。破壊された自分の
-      // 機械人形の数だけ自身+1/+1(消滅は含まない)
+      // 人形の巨神(2026-12-24変更): 破壊された自分の機械人形の数だけ
+      // 自身+1/+1し、すべてのモンスター(味方・自身含む、リーダーは含まない)
+      // にその数だけダメージ。消滅した人形はカウントに含まない。
       const x=s.dollDeaths||0;
-      if(x>0){m.attack+=x;m.hp+=x;m.maxHP+=x;SFX.buff();
-        G.message=sideName(opp)+"の人形の巨神！自身+"+x+"/+"+x;}
+      if(x>0){
+        m.attack+=x;m.hp+=x;m.maxHP+=x;SFX.buff();
+        let hit=0;
+        for(const o of [false,true]){
+          side(o).field.forEach((t,i)=>{if(t){hit++;applyDamage(o,i,x);
+            addFloat((o?"e":"p")+i,"-"+x);}});
+        }
+        if(hit)SFX.hit();
+        handleDeaths();
+        G.message=sideName(opp)+"の人形の巨神！自身+"+x+"/+"+x+
+          "、すべてのモンスターに"+x+"ダメージ";
+      }
       else G.message=sideName(opp)+"の人形の巨神！破壊された機械人形はまだいない";
       break;}
     case "doubleStorm":
@@ -5498,8 +5511,22 @@ function onSummon(m,opp){
       damageLeader(!opp,3);
       G.message=sideName(opp)+"の炎の狙撃手！リーダーに3ダメージ";
       break;
-    case "dollMaker":case "dollWorkshop":case "dollRelay":{
-      const n=(m.ability==="dollRelay"||m.ability==="dollWorkshop")?2:1; // 供給は最大2枚
+    case "dollRelay":{
+      // 裏工房の調律士(2026-12-24変更): 5c 3/3、機械人形3体を即時召喚
+      // (突進でそのターンからトレードできる。空きがなければその分だけ)
+      let summoned=0;
+      for(let i=0;i<3;i++){
+        const slot=firstEmpty(opp);if(slot<0)break;
+        const doll=makeCard({name:"機械人形",emoji:"",cost:0,attack:1,hp:1,
+          ability:"mechDoll",text:"突進。相手のターン終了時に消滅する"});
+        placeMonster(doll,opp,slot,0,false,true);summoned++;
+      }
+      syncDollQueenAura(opp);
+      G.message=sideName(opp)+"の裏工房の調律士！機械人形を"+summoned+"体召喚";
+      SFX.buff();
+      break;}
+    case "dollMaker":case "dollWorkshop":{
+      const n=m.ability==="dollWorkshop"?2:1; // 供給は最大2枚
       let added=0;
       for(let i=0;i<n;i++){
         const r=addToHand(opp,makeCard({name:"機械人形",emoji:"",cost:0,attack:1,hp:1,
@@ -7522,7 +7549,7 @@ function aiSummonScore(c,opp){
     sc+=foeN>=2&&ownN<=1?30:ownN>=2&&foeN<=1?-30:8; // 自軍盤面も消えるので有利な盤面では温存
   }
   else if(c.ability==="spiritWind")sc+=12+Math.min(2,side(opp).hand.filter(x=>x.ability==="fairy").length)*3; // フェアリー2枚+出すたび1ダメージ。手札フェアリーより先に出す
-  else if(c.ability==="gearTuner")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
+  else if(c.ability==="gearTuner")sc+=side(opp).hand.some(x=>x.ability==="mechDoll")?16:6; // 手札人形全体+1/+0
   else if(c.ability==="dollGiant"){const x=side(opp).dollDeaths||0;
     sc+=x>=3?26:x===2?16:x===1?6:-16;} // 溜まってから出す
   else if(c.ability==="destroyMonster")
@@ -7535,8 +7562,8 @@ function aiSummonScore(c,opp){
   else if(c.ability==="bloodTokens")sc+=side(opp).leaderHP<=2?-40:14;
   else if(c.ability==="delayedDraw")sc+=14;
   else if(c.ability==="dollQueen")sc+=side(opp).field.filter(m=>!m).length>=3?22:10; // 女王: 場に機械人形2体・場の人形は疾走
-  else if(c.ability==="dollRelay")sc+=side(opp).hand.length>=HAND_LIMIT?8:18; // 機械人形2枚
-  else if(c.ability==="dollMaker"||c.ability==="dollWorkshop"||c.ability==="gearTuner")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
+  else if(c.ability==="dollRelay")sc+=side(!opp).field.some(m=>m)?20:8; // 機械人形3体即時召喚
+  else if(c.ability==="dollMaker"||c.ability==="dollWorkshop")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
   else if(c.ability==="draw1")sc+=14; // 2/2+1ドロー
   else if(c.ability==="commander"){
     // 4c 3/3突進+他の味方全体+1/+0。他の召喚の後に回す
@@ -7658,7 +7685,13 @@ function aiThemeContext(opp){
    手札が溢れる/他に出すものがなくPPが余る、のいずれかを必ず持つ。
    候補から外すだけなので、他のカードの召喚は止まらない。 */
 function aiThemeHold(c,opp,phase,useXenh){
-  const prof=aiProfileFor(opp);if(!prof)return null;
+  const prof=aiProfileFor(opp);
+  // 2026-12-24: 人形の温存判定は汎用AIでも効かせる。機械人形は相手ターン
+  // 終了で消滅するので、当たる相手がいないのに出すと丸ごと無駄になる。
+  // テーマ専用AI(level8)だけに閉じていたため、ランダムデッキの汎用AIが
+  // 空盤面に人形を出して消滅させる使い方をしていた。
+  if(!prof&&!["mechDoll","dollQueen","dollGiant","dollRelay","gearTuner",
+    "handBuffAll"].includes(c.ability))return null;
   const x=aiThemeContext(opp),{s,foe,own,foeF,ready,space}=x;
   const ab=c.ability;
   const otherPlayable=s.hand.some(o=>o.id!==c.id&&!o.isSpell&&
@@ -7791,6 +7824,14 @@ function aiThemeHold(c,opp,phase,useXenh){
       // 女王が手札にいて次のターン出せるなら、不利トレードで
       // 捨てるより女王の疾走まで貯める。ただし今倒せる相手がいれば出す。
       const killable=targets.some(d=>!d.shield&&c.attack>=d.hp);
+      // 当たっても生き残り、相手に無視されて消滅するだけのトレード
+      // (攻撃力0の守護に1点入れて終わり等)は、巨神カウントも進まない
+      // ので温存する。倒せる相手・相打ちでカウントが進む相手がいれば出す。
+      const productive=targets.some(d=>!d.shield&&
+        (c.attack>=d.hp||effAtk(d,!opp)>=c.hp));
+      if(!productive&&!x.danger&&!x.late&&s.hand.length<8&&
+         !x.handHas("dollGiant"))
+        return "人形が生き残って消滅するだけ";
       if(x.handHas("dollQueen")&&s.pp<6&&!killable&&
          foe.leaderHP>4&&s.hand.length<7)
         return "人形を女王の加護まで温存";
@@ -7814,10 +7855,16 @@ function aiThemeHold(c,opp,phase,useXenh){
       if(xd===1&&!spareGiant&&!x.danger&&!x.late&&!noOther)
         return "巨神のカウント不足";
     }
-    if(ab==="dollRelay"&&s.hand.length>=7&&!x.handHas("dollQueen")&&
-       !x.danger&&!x.late)return "継ぎ手の人形が燃える";
-    if(ab==="gearTuner"&&s.hand.length>=8&&!x.danger&&!x.late)
-      return "調律師の人形が燃える";
+    if(ab==="dollRelay"){
+      // 即時召喚3体: 空きが本体+1体分しかなければ温存。
+      // 当たる相手がおらず女王の疾走もなければ、3体とも消滅するだけ。
+      if(space<=2&&!x.danger&&!x.late&&!noOther)return "裏工房の空き不足";
+      if(!foeF.length&&!x.handHas("dollQueen")&&!x.fieldHas("dollQueen")&&
+         !x.danger&&!x.late)return "裏工房の人形が消滅するだけ";
+    }
+    if(ab==="gearTuner"&&x.handCount("mechDoll")===0&&
+       !x.danger&&!x.late)
+      return "調律師のバフ先なし";
     if(ab==="handBuffAll"){
       // 加えた機械人形自体もバフ対象になるので、単体でも出せる
       if(s.hand.length>=8&&!x.danger&&!x.late)return "鍛冶の人形が燃える";
@@ -7913,9 +7960,10 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
       if(foe.leaderHP<=8)a+=1.2;
     }
     if(ab==="dollRelay"){
-      if(s.hand.length>=7)a-=1.6;
+      a+=space>=4?1.6:space===3?0.4:-2.0; // 本体+3体の空き
+      if(!foeF.length)a-=1.6; // 当たる相手なしでは消滅するだけ
     }
-    if(ab==="gearTuner")a+=0.8;
+    if(ab==="gearTuner")a+=Math.min(3,x.handCount("mechDoll"))*0.7;
     if(ab==="dollWorkshop")a+=0.6;
     if(ab==="dollGiant"){
       const xd=s.dollDeaths||0;
@@ -7963,14 +8011,21 @@ function aiCardValue(c,opp,phase,level,useXenh){
       v+=fit*2.0+Math.min(3,fit+fairies)*(foeField.length?0.8:0.2);
       break;}
     case "gearTuner":{
-      const fit=Math.max(0,Math.min(1,HAND_LIMIT-(s.hand.length-1)));
-      v+=1.6+fit*2.0; // 守護+機械人形1枚
+      // 守護+手札の機械人形全体+1/+0(人形が多いほど得)
+      const dolls=s.hand.filter(x=>x.ability==="mechDoll").length;
+      v+=1.6+Math.min(4,dolls)*1.05;
       break;}
     case "dollGiant":{
-      // 除去なし。破壊された機械人形の数だけ+X/+X
+      // 破壊された機械人形の数だけ+X/+X+すべてのモンスターにXダメージ。
+      // 相手盤面への全体ダメージ分を足し、味方盤面への分を引く
+      // (自身は+X/+X後にXを受けるので体力は実質4のまま)。
       const x=s.dollDeaths||0;
       if(x<=0){v-=3.0;break;}
       v+=x*1.85-(x===1?1.2:0);
+      for(const d of foeField)
+        v+=(!d.shield&&d.hp<=x)?aiThreatValue(d,!opp)*0.85:x*0.5;
+      for(const a of s.field)if(a&&a.id!==c.id)
+        v-=(!a.shield&&a.hp<=x)?aiMonsterValue(a,opp)*0.85:x*0.4;
       break;}
     case "draw1":v+=2.0;break;
     case "gatherWarrior":v+=1.7;break; // 死亡時見習い兵士1体
@@ -8073,7 +8128,16 @@ function aiCardValue(c,opp,phase,level,useXenh){
     case "tyrantTribute":v+=5.2;break; // 破壊で暴君が手札へ(遅効性・相手依存を割引)
     case "splitSlime":v+=2.3;break; // 死亡時2/1
     case "rushDrawDeath":v+=1.2+1.5;break; // 突進+死亡時1ドロー
-    case "mechDoll":v+=0.9;break; // 0コスト突進。相手ターン終了で消滅する分を割引
+    case "mechDoll":{
+      // 0コスト突進。相手ターン終了で消滅するので、当たる相手か
+      // 女王の疾走がなければ価値はほぼ0(出さずに貯める方が得)。
+      const queenUp=!!c.dollQueenBuff||
+        s.field.some(a=>a&&a.ability==="dollQueen")||
+        s.hand.some(x=>x.ability==="dollQueen"&&effCost(x,opp)<=s.pp);
+      if(queenUp)v+=1.4; // 疾走で顔/処理
+      else if(foeField.length)v+=0.9; // 消える前に当てる
+      else v-=4.0; // 当たる相手なし: 消滅するだけ
+      break;}
     case "delayedDraw":v+=2.7;break; // 2ターン後の2ドロー(遅効性を割引)
     case "dollQueen":{
       // 突進4/4+場に機械人形2体(疾走、相手ターン終了で消滅する分を割引)
@@ -8082,8 +8146,15 @@ function aiCardValue(c,opp,phase,level,useXenh){
       const fieldDolls=s.field.filter(x=>x&&x.ability==="mechDoll").length;
       v+=fieldDolls*0.7+0.8; // 場の人形は疾走
       break;}
-    case "dollMaker":case "dollWorkshop":case "dollRelay":{
-      const want=(c.ability==="dollRelay"||c.ability==="dollWorkshop")?2:1;
+    case "dollRelay":{
+      // 機械人形3体を即時召喚(突進)。空きと当たる相手で価値が変わる
+      const summoned=Math.min(3,Math.max(0,space-1));
+      const queenUp=s.field.some(a=>a&&a.ability==="dollQueen")||
+        s.hand.some(x=>x.ability==="dollQueen"&&effCost(x,opp)<=s.pp-5);
+      v+=summoned*(queenUp?2.3:foeField.length?1.9:0.7);
+      break;}
+    case "dollMaker":case "dollWorkshop":{
+      const want=c.ability==="dollWorkshop"?2:1;
       const fit=Math.max(0,Math.min(want,HAND_LIMIT-(s.hand.length-1)));
       const queenUp=s.field.some(a=>a&&a.ability==="dollQueen");
       v+=fit*(queenUp?2.6:2.0)+(want-fit)*0.2;
@@ -8199,7 +8270,7 @@ function aiPlayOrder(c,useXenh,opp){
   const order={manaSpring:0,tempPP2:0.3,drawHeal3:1,drawHeal2:1,timeShrineMaiden:0.1,starSage:3,
     greatswordMaiden:-1,enhPPGuard:0,
     fairyTamer:12,fairyTrio:5.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
-    pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodBuff:9,bloodTemp:8.5,bloodTokens:3,guardPing:2,enemyBounce:2.5,randomPingDraw:2,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollWorkshop:1,dollRelay:1,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
+    pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodBuff:9,bloodTemp:8.5,bloodTokens:3,guardPing:2,enemyBounce:2.5,randomPingDraw:2,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollWorkshop:1,dollRelay:5,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
     token2BuffAll:3,reinforcement:1,corpseGuard:6,corpseReturn:4,corpseWard:8,totem:1,commander:9,flameSniper:8,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
     gatherWarrior:3,handBuffAll:6,generalAssault:8.5,queenOrder:7.5,doubleStorm:7,dragonQueen:7,fateGoddess:9,
     undeadLord:6};
@@ -8237,7 +8308,9 @@ function aiSummonPlan(opp,budget,phase,level){
     if(phase==="pre"&&c.ability==="corpseReturn"&&!s.discard.some(x=>x.inDeck&&!x.isSpell))return;
     // テーマ特化AI: 貯めるべき札は候補から外す(2026-12-24)。
     // エンハンス可否は残りPPで確定するので、その前提で判定する。
-    if(level>=8&&aiProfileFor(opp)){
+    if(level>=7&&(aiProfileFor(opp)||
+      ["mechDoll","dollQueen","dollGiant","dollRelay","gearTuner",
+       "handBuffAll"].includes(c.ability))){
       const enhNow=isEnhanceCard(c)?playCostOf(c,opp,s.pp).xenh:false;
       if(aiThemeHold(c,opp,phase,enhNow))return;
     }
@@ -8252,6 +8325,7 @@ function aiSummonPlan(opp,budget,phase,level){
         ?Math.min(3,space) // 女神+2体
         :(c.ability==="wolfToken"||c.ability==="wolfRushCopy"||c.ability==="flameWitchCopy")?2
         :c.ability==="dollQueen"?Math.min(3,space) // 女王+機械人形2体
+        :c.ability==="dollRelay"?Math.min(4,space) // 裏工房+機械人形3体
         :c.ability==="token2BuffAll"?Math.min(3,space) // 軍曹+兵士2体
         :c.ability==="starSage"?Math.min(2,space)
         :c.ability==="bloodTokens"?Math.min(3,space) // 本体+兵士2体
@@ -8280,7 +8354,8 @@ function aiSummonPlan(opp,budget,phase,level){
     let syn=0;
     if(has("fairyBlade"))syn+=(n("fairy")+n("fairyCharge")+n("fairyTrio")+n("totem")+n("spiritWind"))*2.2; // プレイするたび+1/+0
     if(has("spiritWind"))syn+=n("fairy")*1.0; // フェアリーを出すたび1ダメージ
-        if(has("dollQueen"))syn+=(n("mechDoll")+n("dollMaker")+n("dollWorkshop")+n("dollRelay")+n("gearTuner"))*1.3;
+        if(has("dollQueen"))syn+=(n("mechDoll")+n("dollMaker")+n("dollWorkshop"))*1.3+n("dollRelay")*2.0; // 裏工房の3体も疾走
+    if(has("gearTuner"))syn+=n("mechDoll")*1.1; // 手札人形全体+1/+0してから出す
         if(has("commander"))syn+=Math.max(0,chosen.length-1)*0.9;
             if(has("handBuffAll"))syn+=(n("mechDoll")+n("dollMaker")+n("dollWorkshop"))*0.7;
     if(has("generalAssault"))syn+=chosen.filter(it=>["token2BuffAll","commander"].includes(it.card.ability)).length*1.2;
@@ -8431,7 +8506,7 @@ function aiValue7(m,own,prof){
     // 自分の人形は相手ターン終了で消滅するので残存価値はほぼ0
     // (工房の主のピング分だけ)。相手の人形は倒すと相手の
     // 工房ピング/巨神カウントを進めるのでマイナス価値。
-    v=own?0.3:-0.5;
+    v=own?0:-0.5;
   if(m.ability==="dollQueen")v+=own?1.8:2.0; // 場の機械人形は疾走
   if(m.frozen)v-=own?1.2:m.atk*0.7;
   // 傷ついたモンスターは次の除去・トレードで落ちやすい
@@ -8487,6 +8562,7 @@ function aiAttackPlan7(opp){
   const prof=aiLevelFor(opp)>=8?aiProfileFor(opp):null; // 2026-12-24: fairy/doll/championにも効かせる(旧実装はgeneral/wallだけだった)
   if(prof==="fairy")faceW+=foe.leaderHP<=12?0.18:-0.08; // 序盤は核を守り、終盤は疾走で押し切る
   if(prof==="doll")faceW+=0.16;        // 人形は消える前に顔へ
+  else if(own0.some(m=>m&&m.ability==="mechDoll"))faceW+=0.12; // 汎用AIでも消える前に顔へ
   if(prof==="general")faceW+=0.08;     // 展開は押し切る
   if(prof==="wall")faceW-=0.08;        // 城壁は処理と守り優先
   if(prof==="champion")faceW-=0.05;    // チャンピオンは盤面制圧優先
@@ -8542,6 +8618,12 @@ function aiAttackPlan7(opp){
     if(s.hand.some(c=>["fateGoddess","reinforcement","dollQueen",
         "generalAssault","spiritWind"].includes(c.ability)))
       score+=own.filter(m=>!m).length*0.15;
+    // 巨神が手札にあれば、攻撃で破壊された機械人形はカウントが進む分だけ得
+    if(s.hand.some(c=>c.ability==="dollGiant")){
+      const died=own0.filter(m=>m&&m.ability==="mechDoll").length-
+        own.filter(m=>m&&m.ability==="mechDoll").length;
+      if(died>0)score+=Math.min(3,died)*0.7;
+    }
     return score;
   }
   const memo=new Map();
