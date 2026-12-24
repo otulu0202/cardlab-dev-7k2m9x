@@ -3157,7 +3157,7 @@ const POOL=[
 ["軍曹","",4,2,4,"token2BuffAll","登場時、見習い兵士(1/1)を2体召喚"],
 ["死体集め","",4,2,4,"corpseGuard","守護。死亡時、見習い兵士(1/1)を2体召喚"],
 ["水晶の獅子","",7,2,5,"lion","守護。相手モンスターの数だけコスト-1"],
-["不死の軍団長","",3,1,2,"undeadLord","守護。死亡時、不死の巨兵(3/4)を1体召喚"],
+["不死の軍団長","",3,1,2,"undeadLord","死亡時、不死の巨兵(3/3)を1体召喚"],
 ["女王の号令","",6,2,2,"queenOrder","登場時、鉄壁の騎士(2/4・守護)を1体召喚し、味方全体+1/+0"],
 ["妖精使い","",1,1,1,"fairyTamer","登場時、0コストのフェアリー2枚を手札に加える。このターン、他のカードを召喚できない"],
 ["聖盾の騎士","",3,3,2,"shieldKnight","聖なる盾"],
@@ -4525,7 +4525,7 @@ function makeCard(t){return{id:nextID++,name:t.name,emoji:t.emoji,cost:t.cost,at
   inDeck:false,baseTmpl:cloneTmpl(t)};}
 function toDiscard(opp,card){if(card&&card.inDeck)side(opp).discard.push(card);}
 function defaultShield(a){return a==="shieldKnight"||a==="shieldGiant"||a==="saint"||a==="holyQueen";}
-function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl"||a==="undeadLord"||a==="corpseGuard";}
+function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="gearTuner"||a==="gemGirl"||a==="corpseGuard";}
 /* 新キーワード(2026-12-24 v5b): 必殺=ダメージを与えたモンスターを
    破壊する(花嵐の妖精騎士本体のみ。聖なる盾で無効化された場合・
    0ダメージでは発動しない)。
@@ -4759,9 +4759,9 @@ function onDeath(m,opp){
   if(m.ability==="fairyTrio"){const added=addFairiesToHand(opp,1,0);
     G.message=sideName(opp)+"の"+m.name+"！0コストのフェアリー"+added+"枚を手札に加えた";}
   if(m.ability==="gatherWarrior"){summonTokens(opp,1);}
-  // 不死の軍団長(2026-12-24変更): 守護。死亡時、不死の巨兵(3/4)を1体召喚
-  if(m.ability==="undeadLord"){summonCustomTokens(opp,[[3,4,"不死の巨兵"]]);
-    G.message=sideName(opp)+"の不死の軍団長！不死の巨兵(3/4)を召喚";}
+  // 不死の軍団長(2026-12-24変更): 守護。死亡時、不死の巨兵(3/3)を1体召喚
+  if(m.ability==="undeadLord"){summonCustomTokens(opp,[[3,3,"不死の巨兵"]]);
+    G.message=sideName(opp)+"の不死の軍団長！不死の巨兵(3/3)を召喚";}
   if(m.ability==="wallGiant"){summonTokens(opp,1,null,{guard:true});} // 2026-12-24: 2体→1体
   // 死体集め(2026-12-24再設計): 守護。死亡時、見習い兵士2体召喚(並べながら守る受け札)
   if(m.ability==="corpseGuard"){summonTokens(opp,2);
@@ -5171,11 +5171,11 @@ function resolveUndeadLord(opp,index){
   s.deaths++;s.deathsThisTurn++;
   if(!(t.ability==="saint"&&!t.revived))discountHandAssassins(opp,1); // 破壊された味方の分
   if(t.ability==="mechDoll")s.dollDeaths=(s.dollDeaths||0)+1; // 人形の巨神カウント(2026-12-24)
-  summonCustomTokens(opp,[[3,4,"不死の巨兵"]]);
+  summonCustomTokens(opp,[[3,3,"不死の巨兵"]]);
   onDeath(t,opp);
   if(t.ability==="mechDoll")dollWorkshopPings(opp,1);
   syncDollQueenAura(opp);
-  G.message=sideName(opp)+"の不死の軍団長！"+t.name+"を破壊して不死の巨兵(3/4)を召喚";
+  G.message=sideName(opp)+"の不死の軍団長！"+t.name+"を破壊して不死の巨兵(3/3)を召喚";
   SFX.skill();
 }
 function onSummon(m,opp){
@@ -5314,7 +5314,7 @@ function onSummon(m,opp){
       G.message=sideName(opp)+"の"+m.name+"！味方全体+0/+1";
       SFX.buff();break;}
     case "undeadLord":
-      // 不死の軍団長(2026-12-24変更): 守護+死亡時召喚のみ。登場時効果なし
+      // 不死の軍団長(2026-12-24変更): 死亡時召喚のみ。守護なし・登場時効果なし
       break;
     case "queenOrder":{
       // 女王の号令(2026-12-24シンプル化): 鉄壁の騎士召喚+味方全体+1/+0
@@ -5667,7 +5667,7 @@ function aiDestroyIndex(opp){
     if(d.ability==="lastToken")sc-=1.6; // 死んでも残る
     if(d.ability==="rushDrawDeath")sc-=1.4; // 倒すと相手が1ドロー
     if(d.ability==="fairyTrio")sc-=2.4; // 倒すと相手に0コストフェアリー2枚
-    if(d.ability==="undeadLord")sc-=1.6; // 倒しても不死の巨兵3/4が残る
+    if(d.ability==="undeadLord")sc-=1.4; // 倒しても不死の巨兵3/3が残る
     if(d.ability==="corpseGuard")sc-=2.0; // 倒しても見習い兵士2体が残る
     if(d.deathToken)sc-=1.2;
     if(sc>bs){bs=sc;best=i;}});
@@ -7512,7 +7512,7 @@ function aiSummonScore(c,opp){
   else if(c.ability==="enemyBounce")sc+=side(!opp).field.some(m=>m)?18:-10;
   else if(c.ability==="guardPing")sc+=side(!opp).field.some(m=>m&&m.guard)?20:-8;
   else if(c.ability==="queenOrder")sc-=10;
-  else if(c.ability==="undeadLord")sc+=10; // 守護+死亡時3/4
+  else if(c.ability==="undeadLord")sc+=4; // 死亡時3/3(守護なし)
   else if(c.ability==="aoe3")
     sc+=side(!opp).field.filter(m=>m).length>=2?26:side(!opp).field.some(m=>m)?8:-20; // 大火炎は全体3ダメージのみ
   else if(c.ability==="aoe2")
@@ -7587,7 +7587,7 @@ function aiMonsterValue(m,opp){
   if(m.ability==="fairyBlade")
     v+=0.4+Math.min(3,side(opp).hand.length)*0.6; // プレイで伸びる疾走打点
   if(m.ability==="splitSlime")v-=1.8; // 死んでも2/1が残る
-  if(m.ability==="undeadLord")v-=1.6; // 死んでも不死の巨兵3/4が残る
+  if(m.ability==="undeadLord")v-=1.4; // 死んでも不死の巨兵3/3が残る
   if(m.ability==="corpseGuard")v-=2.0; // 死んでも見習い兵士2体が残る
   if(m.ability==="wallGiant")v-=1.3; // 死んでも守護1/1が1体残る
   if(m.ability==="gemGirl")v-=0.7; // 死んでも味方1体+1/+1が残る
@@ -8037,7 +8037,7 @@ function aiCardValue(c,opp,phase,level,useXenh){
       else{const d=foe.field[t];
         v+=aiThreatValue(d,!opp)*0.55+(d.guard?1.6:0);}
       break;}
-    case "undeadLord":v+=1.6+3.4;break; // 守護+死亡時不死の巨兵3/4(遅効性を割引)
+    case "undeadLord":v+=3.0;break; // 死亡時不死の巨兵3/3(守護なし・遅効性を割引)
     case "queenOrder": // 鉄壁の騎士(2/4守護)召喚+味方全体+1/+0
       v+=(space>=2?2*1.05+4*0.8+1.6:0)+(ownCount+1+(space>=2?1:0))*1.05;
       break;
@@ -11204,7 +11204,7 @@ function cardListTokenTemplates(){
       text:"効果なし",isSpell:false},
     {name:"星の大英霊",emoji:"",cost:5,attack:4,hp:4,ability:"starSpirit",
       text:"突進。守護。死亡時、カードを1枚引く。相手のターン終了時に破壊される",isSpell:false},
-    {name:"不死の巨兵",emoji:"",cost:0,attack:4,hp:4,ability:"",
+    {name:"不死の巨兵",emoji:"",cost:0,attack:3,hp:3,ability:"",
       text:"効果なし",isSpell:false}
   ];
 }
