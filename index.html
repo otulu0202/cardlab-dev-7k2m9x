@@ -4808,12 +4808,14 @@ function checkFinished(){
   if(G.e.leaderHP<=0||G.p.leaderHP<=0){
     G.phase="finished";G.won=G.e.leaderHP<=0;
     G.message=G.won?"相手リーダーを倒した！":"自分のリーダーが倒れた…";
+    devLogFinish();
     G.queue=[];G.selected=null;G.pending=null;
     cleanupDragGhosts();
     if(G.mode==="manual"&&G.ch){
       G.lastGoldGain=0;G.lastStoneGain=0;
       if(G.won)G.ch.wins++;else G.ch.losses++;
       if(G.ch.kind==="king")recordKingBattle(G.won); // 四天王(手動のみ)の通算記録
+      else if(G.ch.kind==="cpu"){const c=cpuState();if(G.won)c.wins++;else c.losses++;}
       else recordVsManualBattle(G.won); // 手動対戦の累計は自動バトルと分けて記録
     }else if(G.mode==="challenge"&&G.ch&&G.ch.kind==="versus"){
       G.lastGoldGain=0;G.lastStoneGain=0;
@@ -5004,7 +5006,7 @@ function drawCard(opp){
     addFloat(opp?"el":"pl","-"+s.fatigue);
     G.message=(opp?"相手は":"")+"山札切れで"+s.fatigue+"ダメージ！";
     refreshConditionals(opp);checkFinished();return "fatigue";}
-  SFX.draw();return addToHand(opp,s.deck.shift());
+  SFX.draw();const _dc=s.deck.shift();const _dr=addToHand(opp,_dc);devLogDraw(opp,_dc,_dr);return _dr;
 }
 function onCardPlayed(opp,playedCard){
   const s=side(opp);s.played++;
@@ -5987,7 +5989,8 @@ function startBattle(){
   G.playerSkill=0;G.enemySkill=0;
   const mkDeck=tmpls=>tmpls.map(t=>{const c=makeCard(cloneTmpl(t));c.inDeck=true;return c;});
   G.p.deck=shuffle(mkDeck(G.myDeck));
-  G.e.deck=shuffle(mkDeck(buildOpponentTemplates()));
+  const _oppTmpls=buildOpponentTemplates();
+  G.e.deck=shuffle(mkDeck(_oppTmpls));
   if(BOSS_HP[G.battle]||isZakoBattle()||isEliteBattle())G.e.deck=guaranteeOpeningHand(G.e.deck); // ボス/雑魚/エリートは初期手札に1・2コスト保証
   G.p.leaderHP=RUN_PLAYER_HP[G.battle-1];G.p.leaderMaxHP=G.p.leaderHP;
   G.e.leaderHP=ENEMY_HP[G.battle-1];G.e.leaderMaxHP=G.e.leaderHP;
@@ -5998,6 +6001,7 @@ function startBattle(){
   G.message="第"+G.battle+"戦："+enemyName()
     +(opp0?"「"+opp0.title+"」"+"♥"+opp0.hp+"・"+opp0.deck:"")
     +"";
+  devLogBegin("本編 第"+G.battle+"戦",enemyName()===""?"自分":"自分",G.myDeck,enemyName(),_oppTmpls,true);
   saveGame();
   SFX.turn();render();
 }
@@ -6035,6 +6039,8 @@ function confirmMulligan(redraw){
     SFX.button();
     G.message="PP"+G.p.pp;
   }
+  devLogLine("[マリガン] 自分は"+sel.length+"枚引き直し。手札: "+devHandLabel(G.p)
+    +" / 相手手札: "+devHandLabel(G.e));
   cleanupTransientFx();closeCardDetail();
   G.mulliganSel=[];G.screen="battle";
   if(G.mode==="manual"&&G.ch&&!G.ch.firstIsMe){
@@ -9649,6 +9655,7 @@ function startKingBattle(){
   G.e.maxPP=1;G.e.pp=1;G.p.maxPP=0;G.p.pp=0;
   G.message=ch.oppName+" 第"+ch.battles+"戦(現在"+ch.wins+"勝"+ch.losses
     +"敗)。先行は四天王。マリガン：引き直したいカードを選んでね";
+  devLogBegin(ch.oppName+"戦",ch.deckName,ch.deck,ch.oppName,ch.oppDeck,false);
   SFX.turn();render();
 }
 /* 四天王のデッキ選択はポップアップから(2026-12-23)。
@@ -10040,6 +10047,7 @@ function startChallengeBattle(){
     G.message="チャレンジ第"+ch.battles+"戦(「"+ch.deckName+"」"+ch.deck.length+"枚"
       +")。相手の体力は"+G.e.leaderHP+"(1戦ごとに+1)。"
       +"先行はあなた。マリガン：引き直したいカードを選んでね";
+    devLogBegin("チャレンジ第"+ch.battles+"戦",ch.deckName,ch.deck,"チャレンジ相手",oppTemplates,true);
     SFX.turn();render();
     return;
   }
@@ -10050,6 +10058,7 @@ function startChallengeBattle(){
     +(ch.firstAttempt?"・初回挑戦＝特典対象":"・2回目以降＝特典対象外")+")。"
     +"相手の体力は"+G.e.leaderHP+"(1戦ごとに+1)。"
     +"あなたのAIが先行で戦うよ"+(returned.length?"(自動マリガン"+returned.length+"枚)":"");
+  devLogBegin("チャレンジ第"+ch.battles+"戦(オート)",ch.deckName,ch.deck,"チャレンジ相手",oppTemplates,true);
   SFX.turn();render();
   challengeBattleLoop(ch.runId);
 }
@@ -10541,7 +10550,8 @@ function quitVersus(){
   stopChallenge();
   G.mode="run";G.ch=null;
   // 入ってきた画面へ戻る(四天王/チャレンジ/コード対戦)
-  G.screen=G.vsReturn==="fourkings"?"fourkings"
+  G.screen=G.vsReturn==="cpu"&&devLogEnabled()?"cpu"
+    :G.vsReturn==="fourkings"?"fourkings"
     :(G.vsReturn==="challenge"&&G.challengeData.unlocked)?"challenge":"versus";
   G.phase=G.screen;
   cleanupTransientFx();SFX.button();render();
@@ -10617,6 +10627,7 @@ function startVersusBattle(){
     +"敗・10勝先取)。先行は"+(ch.firstIsMe?"あなた":"相手")
     +"。両者とも一番賢いAIが操作するよ"
     +((retP.length||retE.length)?"(自動マリガン 自分"+retP.length+"枚/相手"+retE.length+"枚)":"");
+  devLogBegin("デッキコード対戦(自動)「"+ch.deckName+"」vs「"+ch.oppName+"」",ch.deckName,ch.deck,ch.oppName,ch.oppDeck,ch.firstIsMe);
   SFX.turn();render();
   versusBattleLoop(ch.runId);
 }
@@ -10686,6 +10697,7 @@ function startManualBattle(){
   G.message="手動対戦 第"+ch.battles+"戦「"+ch.deckName+"」vs「"+ch.oppName
     +"」。先行は"+(ch.firstIsMe?"あなた":"相手")
     +"。敵は一番賢いAIが操作するよ。マリガン：引き直したいカードを選んでね";
+  devLogBegin("手動対戦「"+ch.deckName+"」vs「"+ch.oppName+"」",ch.deckName,ch.deck,ch.oppName,ch.oppDeck,ch.firstIsMe);
   SFX.turn();render();
 }
 function manualRematch(){
@@ -10712,7 +10724,7 @@ async function manualCpuTurn(firstTurn){
   G.message=enemyName()+"のターン(PP"+e.pp+")。一番賢いAIが操作中…";
   render();await sleep(800);
   if(G.phase==="finished"||G.mode!=="manual")return;
-  await aiSmartActions(true,G.ch.kind==="king"||aiProfileFor(true)?8:6); // 四天王・チャンピオン・テーマデッキは専用AI(level8)
+  await aiSmartActions(true,(G.ch.kind==="king"||aiProfileFor(true))?8:(G.ch.kind==="cpu"?7:6)); // 四天王・チャンピオン・テーマデッキは専用AI(level8)
   if(G.phase==="finished"||G.mode!=="manual"){G.animating=false;render();return;}
   startPlayerTurn();
 }
@@ -10794,6 +10806,235 @@ function resetVsRecords(){
 }
 
 /* ================= 描画 ================= */
+
+/* ===== DEV ONLY: CPU戦+戦闘ログコピー (2026-12-24) =====
+   公開環境へ反映する時は、このブロックと関連フック
+   (startHtmlのCPU戦ボタン/renderのcpu分岐・ログボタン/
+   checkFinished・drawCard・confirmMulligan・各start*の
+   devLogBegin呼び出し/quitVersusのcpu分岐)をまるごと削除すること。
+   表示はIS_DEV_ENV(開発用URL)でのみ有効で、公開URLでは出ない。 */
+let devBattleLog=[],devLogActive=false,devLogLastMsg="",devLogLastSnap="",devLogDone=false;
+function devLogEnabled(){return typeof IS_DEV_ENV!=="undefined"&&IS_DEV_ENV;}
+function devDeckListLabel(deck){
+  const m=new Map();for(const t of deck||[])m.set(t.name,(m.get(t.name)||0)+1);
+  return [...m.entries()].map(([n,c])=>n+"×"+c).join("、");
+}
+function devHandLabel(s){return s.hand.map(c=>c.cost+"c"+c.name+"("+effAtk(c,s===G.e)+"/"+c.hp+")").join("、")||"なし";}
+function devFieldLabel(s,opp){
+  return s.field.map(m=>m?m.name+"("+effAtk(m,opp)+"/"+m.hp+(m.guard?"・守護":"")+(m.frozen?"・凍結":"")+")":"-").join(" | ");
+}
+function devSnapshot(){
+  if(!G.p||!G.e)return "";
+  return "  自分 HP"+G.p.leaderHP+" PP"+G.p.pp+"/"+G.p.maxPP+(G.p.coin?" コイン有":"")
+    +" 山"+G.p.deck.length+" 手札["+devHandLabel(G.p)+"] 場["+devFieldLabel(G.p,false)+"]\n"
+    +"  相手 HP"+G.e.leaderHP+" PP"+G.e.pp+"/"+G.e.maxPP+(G.e.coin?" コイン有":"")
+    +" 山"+G.e.deck.length+" 手札["+devHandLabel(G.e)+"] 場["+devFieldLabel(G.e,true)+"]";
+}
+function devLogLine(text){
+  if(!devLogEnabled()||!devLogActive)return;
+  devBattleLog.push(text);
+}
+function devLogBegin(title,myName,myDeck,oppName,oppDeck,firstIsMe){
+  if(!devLogEnabled())return;
+  devBattleLog=[];devLogActive=true;devLogDone=false;devLogLastMsg="";devLogLastSnap="";
+  devBattleLog.push("【戦闘ログ】"+title);
+  devBattleLog.push("自分デッキ「"+myName+"」"+(myDeck?myDeck.length:0)+"枚: "+devDeckListLabel(myDeck));
+  devBattleLog.push("相手デッキ「"+oppName+"」"+(oppDeck?oppDeck.length:0)+"枚: "+devDeckListLabel(oppDeck));
+  devBattleLog.push("先行: "+(firstIsMe?"自分":"相手")+" / 後攻に強化コイン+2PP(該当モードのみ)");
+  if(G.p&&G.e){
+    devBattleLog.push("自分 初期手札: "+devHandLabel(G.p));
+    devBattleLog.push("相手 初期手札: "+devHandLabel(G.e));
+    const snap=devSnapshot();devBattleLog.push(snap);devLogLastSnap=snap;
+  }
+}
+function devLogCapture(){
+  if(!devLogEnabled()||!devLogActive||!G.p||!G.e)return;
+  const msg=G.message||"";
+  if(msg&&msg!==devLogLastMsg){
+    devLogLastMsg=msg;
+    devBattleLog.push("[T"+G.turnCount+" "+G.phase+"] "+msg);
+    const snap=devSnapshot();
+    if(snap&&snap!==devLogLastSnap){devBattleLog.push(snap);devLogLastSnap=snap;}
+  }
+}
+function devLogDraw(opp,card,result){
+  if(!devLogEnabled()||!devLogActive||!card)return;
+  devBattleLog.push("[T"+G.turnCount+"] "+(opp?"相手":"自分")+"ドロー: "
+    +card.cost+"c"+card.name+(result==="burn"?"(手札上限で燃焼)":""));
+}
+function devLogFinish(){
+  if(!devLogEnabled()||!devLogActive||devLogDone)return;
+  devLogDone=true;
+  devBattleLog.push("【結果】"+(G.won?"勝利":"敗北")
+    +" 自分HP"+(G.p?G.p.leaderHP:"?")+" 相手HP"+(G.e?G.e.leaderHP:"?")
+    +" ターン"+G.turnCount);
+  const snap=devSnapshot();if(snap)devBattleLog.push(snap);
+}
+async function copyBattleLog(btn){
+  if(!devLogEnabled())return;
+  const text=devBattleLog.join("\n");
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true;}catch(e){}
+  if(!ok){
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=text;ta.style.cssText="position:fixed;left:-9999px;top:0";
+      document.body.appendChild(ta);ta.focus();ta.select();
+      ok=document.execCommand("copy");ta.remove();
+    }catch(e){}
+  }
+  if(btn)btn.textContent=ok?"ログをコピーしたよ":"コピーできなかった";
+  if(ok)SFX.button();
+}
+function devLogCopyButtonHtml(){
+  if(!devLogEnabled()||!devBattleLog.length)return "";
+  return '<button id="devLogCopyBtn" onclick="copyBattleLog(this)" '
+    +'style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;'
+    +'z-index:10000;background:#1565c0;color:#fff;font-size:15px;'
+    +'padding:10px 22px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.45)">'
+    +'戦闘ログをコピー</button>';
+}
+/* --- CPU戦(開発用のみ): 8タイプ9デッキを両側で選んで戦う。
+   デッキ編集はこのモード内だけ(G.cpu)で、他のモード/セーブに影響しない。 --- */
+const CPU_PRESET_DECKS=[
+  {id:"beatdown",name:"ビートダウン",list:[["先陣の槍兵",2],["甲賀の忍び",2],["捨て身の伝令",2],["集う戦士",2],["影の狼",2],["旗手",2],["妖精の案内人",2],["掃討の騎士",2],["炎の狙撃手",2],["双頭のドラゴン",2]]},
+  {id:"wide",name:"展開",list:[["甲賀の忍び",2],["集う戦士",2],["影の狼",2],["軍曹",2],["死体集め",2],["戦場の指揮官",2],["猛進の騎兵",2],["招集の伝令",2],["女王の号令",2],["総攻撃の将軍",2]]},
+  {id:"tempo",name:"テンポ",list:[["先陣の槍兵",2],["見習いクノイチ",2],["影の狼",2],["火花の射手",2],["妖精の案内人",2],["炎弾の魔術師",2],["氷の騎士",2],["掃討の騎士",2],["炎の狙撃手",2],["疾風の妖精姫",2]]},
+  {id:"midrange",name:"ミッドレンジ",list:[["火花の射手",2],["氷の騎士",2],["宝石少女",2],["鉄壁の騎士",2],["聖騎士",2],["掃討の騎士",2],["暗殺者",2],["大剣の乙女",2],["水晶の獅子",2],["精霊の加護",2]]},
+  {id:"comboFairy",name:"コンボ(フェアリー)",list:[["妖精使い",2],["疾風の妖精姫",2],["花園の妖精",2],["巫女",2],["花嵐の妖精騎士",2],["翠風の精霊",2],["妖精の案内人",2],["旗手",2],["女王の号令",2],["魔力の泉",2]]},
+  {id:"comboDoll",name:"コンボ(人形)",list:[["人形遣いの少女",2],["人形工房の主",2],["鍛冶の見習い",2],["歯車の調律師",2],["裏工房の調律士",2],["人形劇場の女王",2],["人形の巨神",2],["集う戦士",2],["水晶の獅子",2],["からくり職人",2]]},
+  {id:"ramp",name:"ランプ",list:[["魔力の泉",2],["からくり職人",2],["時詠みの巫女",2],["大剣の乙女",2],["精霊の加護",2],["星詠みの賢者",2],["城壁の巨女",2],["水晶の獅子",2],["竜血の女王",2],["運命の女神",2]]},
+  {id:"control",name:"コントロール",list:[["門番の兵士",2],["鉄壁の騎士",2],["宝石少女",2],["氷の騎士",2],["精霊の加護",2],["聖騎士",2],["炎の雨",2],["大火炎",2],["城壁の巨女",2],["水晶の獅子",2]]},
+  {id:"goodstuff",name:"グッドスタッフ",list:[["甲賀の忍び",2],["火花の射手",2],["氷の騎士",2],["宝石少女",2],["掃討の騎士",2],["聖騎士",2],["暗殺者",2],["大剣の乙女",2],["双頭のドラゴン",2],["水晶の獅子",2]]}
+];
+function cpuPresetNames(id){
+  const d=CPU_PRESET_DECKS.find(x=>x.id===id)||CPU_PRESET_DECKS[0];
+  const out=[];for(const [n,c] of d.list)for(let i=0;i<c;i++)out.push(n);
+  return out;
+}
+function cpuState(){
+  if(!G.cpu)G.cpu={myId:"wide",oppId:"beatdown",
+    myDeck:cpuPresetNames("wide"),oppDeck:cpuPresetNames("beatdown"),
+    editSide:null,editName:null,firstMode:"alternate",battles:0,wins:0,losses:0};
+  return G.cpu;
+}
+function openCpuBattle(){
+  if(!devLogEnabled())return;
+  SFX.button();stopChallenge();cpuState();
+  G.mode="run";G.ch=null;G.vsReturn="cpu";
+  G.screen="cpu";G.phase="cpu";G.challengeViewDeck=null;
+  cleanupTransientFx();render();
+}
+function cpuSelectDeck(side,id){
+  const c=cpuState();
+  if(side==="my"){c.myId=id;c.myDeck=cpuPresetNames(id);}
+  else{c.oppId=id;c.oppDeck=cpuPresetNames(id);}
+  c.editSide=null;c.editName=null;SFX.select();render();
+}
+function cpuSetFirstMode(m){cpuState().firstMode=m;SFX.select();render();}
+function cpuEditCard(side,name){
+  const c=cpuState();c.editSide=side;c.editName=name;SFX.select();render();
+}
+function cpuCancelEdit(){const c=cpuState();c.editSide=null;c.editName=null;SFX.button();render();}
+function cpuReplaceCard(newName){
+  const c=cpuState();if(!c.editSide||!c.editName)return;
+  const deck=c.editSide==="my"?c.myDeck:c.oppDeck;
+  const i=deck.indexOf(c.editName);
+  if(i>=0)deck[i]=newName;
+  c.editSide=null;c.editName=null;SFX.button();render();
+}
+function cpuDeckTemplates(names){
+  return names.map(n=>deckCodeTmplByName(n)).filter(t=>t);
+}
+function cpuDeckSectionHtml(side,title,selId,deckNames){
+  const c=cpuState();
+  let h='<h2 style="margin:10px 0 4px;font-size:17px">'+title+'</h2><div class="choiceRow" style="gap:5px;margin:4px 0">';
+  for(const d of CPU_PRESET_DECKS)
+    h+='<button class="sub'+(d.id===selId?" sel":"")+'" style="padding:6px 9px;font-size:13px" '
+      +'onclick="cpuSelectDeck(\''+side+'\',\''+d.id+'\')">'+esc(d.name)+'</button>';
+  h+='</div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">';
+  const m=new Map();for(const n of deckNames)m.set(n,(m.get(n)||0)+1);
+  const rows=[...m.entries()].map(([n,cnt])=>{
+    const t=deckCodeTmplByName(n);return {n,cnt,cost:t?t.cost:99};})
+    .sort((a,b)=>a.cost-b.cost||a.n.localeCompare(b.n,"ja"));
+  for(const r of rows){
+    const editing=c.editSide===side&&c.editName===r.n;
+    h+='<button class="sub'+(editing?" sel":"")+'" style="padding:5px 8px;font-size:13px" '
+      +'onclick="cpuEditCard(\''+side+'\',\''+esc(r.n)+'\')">'
+      +r.cost+"c "+esc(r.n)+(r.cnt>1?" ×"+r.cnt:"")+'</button>';
+  }
+  return h+'</div>';
+}
+function cpuScreenHtml(){
+  const c=cpuState();
+  let h='<div class="overlay"><div class="panel" style="max-height:96vh;overflow-y:auto;padding:14px 12px">'
+    +'<h1 style="margin:2px 0 4px">CPU戦</h1>'
+    +cpuDeckSectionHtml("my","自分のデッキ",c.myId,c.myDeck)
+    +cpuDeckSectionHtml("opp","相手のデッキ",c.oppId,c.oppDeck);
+  if(c.editSide&&c.editName){
+    h+='<h2 style="margin:16px 0 6px">「'+esc(c.editName)+'」1枚と入れ替え</h2>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">';
+    for(const t of cardListMainTemplates())
+      h+='<button class="sub" style="padding:7px 10px" '
+        +'onclick="cpuReplaceCard(\''+esc(t.name)+'\')">'
+        +t.cost+"c "+esc(t.name)+'</button>';
+    h+='</div><div class="choiceRow" style="margin-top:10px">'
+      +'<button class="sub" onclick="cpuCancelEdit()">やめる</button></div>';
+  }
+  h+='<div class="choiceRow" style="margin-top:16px">';
+  for(const [m,label] of [["first","先行"],["second","後攻"],["alternate","交互"]])
+    h+='<button class="sub'+(c.firstMode===m?" sel":"")+'" '
+      +'onclick="cpuSetFirstMode(\''+m+'\')">'+label+'</button>';
+  h+='</div><div class="choiceRow" style="margin-top:8px">'
+    +'<button style="font-size:18px;padding:14px 36px;background:#2e7d32" '
+    +'onclick="startCpuBattle()">戦う</button>'
+    +'<button class="sub" onclick="backToStart()">'+px("home")+' タイトル</button>'
+    +'</div></div></div>';
+  return h;
+}
+function startCpuBattle(){
+  if(!devLogEnabled())return;
+  const c=cpuState();SFX.button();
+  const myPreset=CPU_PRESET_DECKS.find(d=>d.id===c.myId);
+  const oppPreset=CPU_PRESET_DECKS.find(d=>d.id===c.oppId);
+  c.battles++;
+  const firstIsMe=c.firstMode==="first"?true
+    :c.firstMode==="second"?false:(c.battles%2===1);
+  G.mode="manual";G.vsReturn="cpu";
+  G.ch={kind:"cpu",wins:c.wins,losses:c.losses,battles:c.battles,
+    deckName:myPreset?myPreset.name:"自分",deck:cpuDeckTemplates(c.myDeck),
+    oppName:oppPreset?oppPreset.name:"相手",oppDeck:cpuDeckTemplates(c.oppDeck),
+    firstMode:c.firstMode,firstIsMe:firstIsMe,
+    speed:"normal",skip:false,paused:false,autoNext:false,
+    runId:(G.ch?G.ch.runId+1:1),autoNextTimer:null};
+  G.myDeck=G.ch.deck.map(cloneTmpl);
+  G.items=[];G.gold=0;G.shop=null;
+  const ch=G.ch;
+  cleanupTransientFx();
+  G.screen="mulligan";G.phase="mulligan";G.animating=false;G.pending=null;
+  G.mulliganSel=[];G.mulliganAt=Date.now();closeCardDetail();G.selected=null;G.queue=[];
+  G.processingQueue=false;G.anim=null;G.floats=[];G.turnCount=1;G.lastPaidCost=0;
+  G.shop=null;G.itemFirstSummonUsed=false;G.scouted=[];
+  G.p=newSide();G.e=newSide();
+  G.playerSkill=0;G.enemySkill=0;
+  const mkDeck=tmpls=>tmpls.map(t=>{const cc=makeCard(cloneTmpl(t));cc.inDeck=true;return cc;});
+  G.p.deck=shuffle(mkDeck(ch.deck));
+  G.e.deck=shuffle(mkDeck(ch.oppDeck));
+  G.oppDeckLabel="「"+ch.oppName+"」"+ch.oppDeck.length+"枚";
+  for(let i=0;i<4;i++){G.p.hand.push(G.p.deck.shift());G.e.hand.push(G.e.deck.shift());}
+  aiMulligan(true,aiProfileFor(true)?8:7);
+  const first=ch.firstIsMe?G.p:G.e,second=ch.firstIsMe?G.e:G.p;
+  first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
+  second.coin=true;
+  G.message="CPU戦「"+ch.deckName+"」vs「"+ch.oppName+"」。先行は"
+    +(ch.firstIsMe?"あなた":"相手")+"。マリガン：引き直したいカードを選んでね";
+  devLogBegin("CPU戦「"+ch.deckName+"」vs「"+ch.oppName+"」",
+    ch.deckName,ch.deck,ch.oppName,ch.oppDeck,ch.firstIsMe);
+  SFX.turn();render();
+}
+function cpuRematch(){if(G.ch&&G.ch.kind==="cpu")startCpuBattle();}
+/* ===== DEV ONLY ここまで ===== */
+
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 /* キーワード(固有名詞)の能力詳細: カードテキスト中の該当語だけ色付きで
    タップ可能にし、タップで説明ポップアップを開く(シャドバ式)。
@@ -11373,6 +11614,7 @@ function startHtml(){
     +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#5e1f3a" onclick="openFourKings()">'+px("oni")+' 四天王</button></div>'
     // デッキコード対戦だけは最初から開いている(友達がURLを開いてすぐ対戦できる入口)
     +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#c62828" onclick="openVersus()">'+px("swords")+' デッキコード対戦</button></div>'
+    +(devLogEnabled()?'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#1565c0" onclick="openCpuBattle()">CPU戦</button></div>':"")
     +'<div style="margin-top:14px"><button'
     +((unlockTickets()>=UNLOCK_TICKET_COST&&appearanceOffNames().length<APPEARANCE_OFF_MAX)
       ?' class="unlockReadyBtn"':"")
@@ -12588,6 +12830,18 @@ function retryHtml(){
     +"</div></div></div>";
 }
 function overHtml(){
+  if(G.mode==="manual"&&G.ch&&G.ch.kind==="cpu"){
+    const ch=G.ch,c=cpuState();
+    return '<div class="overlay"><div class="panel"><h1>'
+      +(G.won?px("party","pxMid")+" 勝利！":px("skull","pxMid")+" 敗北…")+"</h1>"
+      +'<div class="vsScore">CPU戦：'+c.wins+"勝 - "+c.losses+"敗</div>"
+      +'<div class="statChips"><span class="chip">「'+esc(ch.deckName)+'」 vs 「'+esc(ch.oppName)+'」</span></div>'
+      +'<div class="choiceRow" style="margin-top:18px">'
+      +'<button style="font-size:18px;padding:14px 36px;background:#2e7d32" onclick="cpuRematch()">'+px("gamepad")+' 再戦</button>'
+      +'<button style="font-size:18px;padding:14px 36px;background:#1565c0" onclick="openCpuBattle()">CPU戦へ</button>'
+      +'<button class="sub" onclick="backToStart()">'+px("home")+' タイトル</button>'
+      +"</div></div></div>";
+  }
   if(G.mode==="manual"&&G.ch&&G.ch.kind!=="king"){
     const ch=G.ch,rec=currentVsManualRecord();
     return '<div class="overlay"><div class="panel"><h1>'
@@ -13052,6 +13306,7 @@ function morphApp(html){
   if(typeof syncPopupDock==="function")syncPopupDock();
 }
 function render(){
+  devLogCapture();
   // 戦闘画面以外では演出用一時要素を残さない(残留ゴースト対策の最終防衛)
   if(G.screen!=="battle"){cleanupTransientFx();}
   const before={};
@@ -13061,6 +13316,7 @@ function render(){
   if(G.screen==="challenge"){morphApp(challengeHtml());refreshAttackArrow();return;}
   if(G.screen==="fourkings"){morphApp(fourKingsScreenHtml());refreshAttackArrow();return;}
   if(G.screen==="versus"){morphApp(versusScreenHtml());refreshAttackArrow();return;}
+  if(G.screen==="cpu"&&devLogEnabled()){morphApp(cpuScreenHtml());refreshAttackArrow();return;}
   if(G.screen==="ticketshop"){morphApp(ticketShopHtml());refreshAttackArrow();return;}
   if(G.screen==="cardlist"){morphApp(cardListHtml());refreshAttackArrow();return;}
   if(G.screen==="gacha"){morphApp(gachaHtml());refreshAttackArrow();return;}
@@ -13077,6 +13333,8 @@ function render(){
   else if(G.screen==="reward")h+=rewardHtml();
   else if(G.screen==="shop")h+=shopHtml();
   else if(G.screen==="over")h+=overHtml();
+  if(G.screen==="over"||G.screen==="reward"||G.screen==="retry"||G.screen==="scoutpick")
+    h+=devLogCopyButtonHtml();
   morphApp(h);
   // 中央寄せ再配置をスライドで見せる(FLIP)
   document.querySelectorAll(".field .card").forEach(el=>{
