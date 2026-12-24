@@ -2815,7 +2815,8 @@ const CARD_NAME_ALIASES={"若き騎士":"氷の騎士","ちびモンスター":"
 "火薬のお荷物":"食べすぎたクノイチ（火薬）","疾風のお荷物":"食べすぎたクノイチ（疾風）",
 "宝探しの案内人":"からくり職人","世界樹の守り手":"人形劇場の女王",
 "三人組の義勇兵":"猛進の騎兵","親子の義勇兵":"猛進の騎兵",
-"炎の竜":"女王の号令","総進軍":"軍曹","御者の娘":"集う戦士","人形劇場の継ぎ手":"裏工房の調律士"}; // 2026-12-23 炎の竜・総進軍削除→女王の号令・軍曹へ置換移行 // 2026-12-22 三人組・親子の義勇兵削除→猛進の騎兵へ置換移行 // 2026-12-22 世界樹の守り手削除→人形劇場の女王へ置換移行 // 2026-12-21改名。旧セーブ・旧記録の読み替え用
+"炎の竜":"女王の号令","総進軍":"軍曹","御者の娘":"集う戦士","人形劇場の継ぎ手":"裏工房の調律士",
+"森羅の妖精王":"疾風の妖精姫"}; // 2026-12-24 森羅の妖精王削除→疾風の妖精姫へ置換移行 // 2026-12-23 炎の竜・総進軍削除→女王の号令・軍曹へ置換移行 // 2026-12-22 三人組・親子の義勇兵削除→猛進の騎兵へ置換移行 // 2026-12-22 世界樹の守り手削除→人形劇場の女王へ置換移行 // 2026-12-21改名。旧セーブ・旧記録の読み替え用
 function canonicalCardName(name){return CARD_NAME_ALIASES[name]||name;}
 const cardArtCache={};
 /* 白画面対策(2026-12-22): カード絵は描画HTML文字列に data URI を直接
@@ -3085,7 +3086,7 @@ const POOL=[
    絵は仮で既存ドット絵流用(TEMP_ART_ALIASES参照、本絵が来たら差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ。
    世界樹の守り手は同日削除(旧セーブ・旧コードはCARD_NAME_ALIASESで本カードへ置換移行) */
-["人形劇場の女王","",6,4,4,"dollQueen","突進。登場時、機械人形2体を召喚。手札・場の機械人形と、場にいる間に手札に加えた機械人形は+1/+0・疾走・守護無視"],
+["人形劇場の女王","",6,4,4,"dollQueen","突進。登場時、機械人形2体を召喚。手札・場の機械人形と、場にいる間に手札に加えた機械人形は+1/+0・疾走"],
 /* 2026-12-23: 掃討の騎士を初期デッキ+通常プールへ、聖騎士は初期デッキを外れて
    通常プールへ(登場時 味方1人に+2/+2)。デッキコードのカタログでは
    LATE_CARDS扱いにして既存の番号(敵初期デッキ枠/STARTER枠)を守る */
@@ -3098,16 +3099,18 @@ const POOL=[
 /* 2026-12-23追加: フェアリー補給2枚。通常プール(解放ショップには入れない)。
    絵は仮(既存流用、TEMP_ART_ALIASES参照)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["花園の妖精","",2,2,3,"fairyTrio","場を離れたとき、0コストのフェアリー2枚を手札に加える"],
-["花嵐の妖精騎士","",4,3,4,"fairyCharge","守護無視・必殺。登場時、0コスト・+1/+0・突進のフェアリー2枚を手札に加える"],
+["花園の妖精","",2,2,2,"fairyTrio","場を離れたとき、0コストのフェアリー2枚を手札に加える"],
+["花嵐の妖精騎士","",4,3,4,"fairyCharge","必殺。登場時、0コスト・+1/+0・突進のフェアリー2枚を手札に加える"],
 /* 2026-12-23追加: 人形の中継ぎ「人形劇場の継ぎ手」。通常プール
    (封印ショップには入れない)。絵は本絵(裏工房の調律士、2026-12-23差し替え)。
    デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
 ["裏工房の調律士","",5,4,4,"dollRelay","登場時、機械人形3枚を手札に加え、手札の機械人形+1/+0"],
 /* 2026-12-24追加: 他AIバランス案v5bの新カード4種。通常プール入り。
    絵は仮絵(赤い「仮」バッジ入りプレースホルダー、本絵はComfyUI復旧後に差し替え)。
-   デッキコードのカタログでは末尾に追加して旧コード互換を保つ */
-["森羅の妖精王","",6,4,5,"fairyKing","疾走。登場時、0コストのフェアリー3枚を手札に加える。このターン、フェアリーを出すたび+1/+0"],
+   デッキコードのカタログでは末尾に追加して旧コード互換を保つ。
+   森羅の妖精王は2026-12-24削除(疾風の妖精姫の立場を奪うため)。
+   POOLから外し、旧デッキコード/セーブはCARD_NAME_ALIASESで
+   疾風の妖精姫へ置換移行。絵とfairyKingコードは残置。 */
 ["翠風の精霊","",5,3,4,"spiritWind","登場時、0コストのフェアリー2枚を手札に加える。場にいる間、フェアリーを出すたび相手モンスター1体に2ダメージ"],
 ["歯車の調律師","",4,3,3,"gearTuner","守護。登場時、機械人形1枚を手札に加え、手札の機械人形全体+1/+0"],
 ["人形の巨神","",7,1,1,"dollGiant","登場時、このバトル中に破壊された自分の機械人形の数だけ相手モンスター全体にダメージを与え、自身+1/+1"]
@@ -3256,8 +3259,8 @@ const NEW_CARDS_RARITY={
   "水晶の獅子":"legend","大火炎":"epic","増援の総隊長":"normal",
   "人形劇場の女王":"epic","総攻撃の将軍":"epic","竜血の女王":"legend",
   "運命の女神":"legend","戦場の暴君":"epic",
-  // 2026-12-24追加4種
-  "森羅の妖精王":"legend","翠風の精霊":"rare",
+  // 2026-12-24追加(森羅の妖精王は同日削除)
+  "翠風の精霊":"rare",
   "歯車の調律師":"rare","人形の巨神":"legend"};
 function archetypeOfName(n){
   if(n==="見習いクノイチ"||n==="氷の騎士"||n==="影の狼"||n==="炎の魔女")
@@ -3356,14 +3359,14 @@ const DAMAGE_ABILITIES=["pingMonster","pingAny","pingAny1","aoe2","aoe3","destro
   "sniperCard","finalDragon","weaken","premonition","sweepKnight",
   "charge","rushDrawDeath","bloodPing","randomPingDraw","spiritWind","dollGiant"]; // 突進はダメージ系(2026-12-22 穴埋め)
 const SUMMON_ABILITIES=["wolfRushCopy","flameWitchCopy","lastToken","token2Plain","corpse","undeadLord",
-  "queenOrder","fairyTamer","fairyTrio","fairyCharge","splitSlime","token2BuffAll","reinforcement","generalAssault","fateGoddess","dollMaker","dollGuide","dollWorkshop","dollQueen","dollRelay","starSage","fairyKing","spiritWind","gearTuner"];
+  "queenOrder","fairyTamer","fairyTrio","fairyCharge","splitSlime","token2BuffAll","reinforcement","generalAssault","fateGoddess","dollMaker","dollGuide","dollWorkshop","dollQueen","dollRelay","starSage","spiritWind","gearTuner"];
 const BUFF_ABILITIES=["banner","totem","token2BuffAll","paladinBuff","smuggler","tailor",
   "forgeMaster","gemTech","forgeLord","forgeGod","handBuffAll","generalAssault",
   "doubleBuff","shieldPriest","sanctuary","bell","shieldGiant","queenOrder",
   // PPブースト/回復系は専用アイテムが無いのでバフ系(星の加護)に割り当てる
   // (2026-12-22 穴埋め: 大剣の乙女・精霊の加護・時詠みの巫女が無カテゴリだった)
   "greatswordMaiden","manaSpring","spiritBlessing","timeShrineMaiden","delayedDraw","draw1","commander","randomPingDraw","fairyBlade"];
-const FAIRY_ABILITIES=["fairyTamer","fairyTrio","fairyCharge","fairyBlade","totem","bounce","fairyKing","spiritWind"];
+const FAIRY_ABILITIES=["fairyTamer","fairyTrio","fairyCharge","fairyBlade","totem","bounce","spiritWind"];
 const DOLL_ABILITIES=["dollMaker","dollGuide","dollWorkshop","dollQueen","dollRelay","handBuffAll","gearTuner","dollGiant"];
 const SOLDIER_ABILITIES=["gatherWarrior","lastToken","token2BuffAll","token2Plain",
   "undeadLord","generalAssault","commander","banner","queenOrder","reinforcement",
@@ -4177,7 +4180,7 @@ function aiDetectThemeProfile(opp){
   if(cards.length<7)return null; // まだデッキが揃っていない
   const n=abs=>cards.filter(c=>abs.includes(c.ability)).length;
   const fairy=n(["fairyTamer","fairyBlade","fairyTrio","fairyCharge",
-    "spiritWind","fairyKing"]);
+    "spiritWind"]);
   const doll=n(["dollMaker","dollGuide","dollWorkshop","dollRelay",
     "dollQueen","gearTuner","dollGiant"]);
   const generalCore=n(["generalAssault","queenOrder"]);
@@ -4294,7 +4297,7 @@ function aiCoinBeneficial(opp){
   }
   // テーマ特化AI: コインで「強い動きの閾値」に届くなら使う。
   // 妖精姫+フェアリー、女王、将軍(味方が並んでいる)、女神(空きあり)、
-  // 大火炎(2体以上倒せる)、巨神(カウント2以上)、翠風/森羅の先出し。
+  // 大火炎(2体以上倒せる)、巨神(カウント2以上)、翠風の先出し。
   const prof=aiLevelFor(opp)>=8?aiProfileFor(opp):null;
   if(prof){
     const foe=side(!opp),foeF=foe.field.filter(m=>m);
@@ -4309,13 +4312,13 @@ function aiCoinBeneficial(opp){
       if(ab==="fateGoddess"&&space>=3)return true;
       if(ab==="aoe3"&&foeF.filter(d=>!d.shield&&d.hp<=3).length>=2)return true;
       if(ab==="dollGiant"&&(s.dollDeaths||0)>=2&&foeF.length>=2)return true;
-      if((ab==="spiritWind"||ab==="fairyKing")&&space>=3)return true;
+      if(ab==="spiritWind"&&space>=3)return true;
       if(ab==="queenOrder"&&fieldN>=2)return true;
       if(ab==="token2BuffAll"&&fieldN>=2)return true;
     }
     // コインでキーカード+供給札の2枚出しが可能になる形
     const keyAbs=["fairyBlade","dollQueen","generalAssault","spiritWind",
-      "fairyKing","fateGoddess"];
+      "fateGoddess"];
     for(let i=0;i<withCoin.length;i++)
       for(let j=0;j<withCoin.length;j++){
         if(i===j)continue;
@@ -4339,18 +4342,15 @@ function makeCard(t){return{id:nextID++,name:t.name,emoji:t.emoji,cost:t.cost,at
 function toDiscard(opp,card){if(card&&card.inDeck)side(opp).discard.push(card);}
 function defaultShield(a){return a==="undeadLord"||a==="shieldKnight"||a==="shieldGiant"||a==="saint"||a==="holyQueen";}
 function defaultGuard(a){return a==="wallGiant"||a==="guard"||a==="lion"||a==="enhPPGuard"||a==="starSpirit"||a==="tyrant"||a==="gearTuner"||a==="gemGirl";}
-/* 新キーワード(2026-12-24 v5b): 守護無視=守護を無視してモンスター/リーダー
-   どちらにも攻撃できる(花嵐の妖精騎士本体、女王の加護を受けた機械人形)。
-   必殺=ダメージを与えたモンスターを破壊する(花嵐の妖精騎士本体のみ。
-   聖なる盾で無効化された場合・0ダメージでは発動しない)。
-   聖なる盾は既存実装(最初に受けるダメージを1回無効、0ダメージでは消費しない)。 */
-function hasGuardIgnore(m){return !!m&&(m.ability==="fairyCharge"||(m.ability==="mechDoll"&&m.dollQueenBuff));}
+/* 新キーワード(2026-12-24 v5b): 必殺=ダメージを与えたモンスターを
+   破壊する(花嵐の妖精騎士本体のみ。聖なる盾で無効化された場合・
+   0ダメージでは発動しない)。
+   聖なる盾は既存実装(最初に受けるダメージを1回無効、0ダメージでは消費しない)。
+   守護無視は2026-12-24に削除した。 */
 function hasDeathtouch(m){return !!m&&m.ability==="fairyCharge";}
 function hasGuard(opp){return side(opp).field.some(m=>m&&m.guard);}
 function isLegalAttackTarget(opp,target,attacker){
   // 守護がいる間は守護モンスターしか攻撃できない(リーダーも不可)。
-  // 守護無視の攻撃者は例外(2026-12-24)
-  if(attacker&&hasGuardIgnore(attacker))return true;
   if(!hasGuard(!opp))return true;
   if(target.type!=="monster")return false;
   const d=findOnField(target.id,!opp);
@@ -4443,8 +4443,9 @@ function canAttackNow(m,opp,targetLeader){
   const used=(s.attacksUsed[m.id]||0)+(!opp?queuedCount(m.id):0);
   return used<maxAttacks(m,opp);
 }
-/* 人形劇場の女王(2026-12-22、2026-12-23変更、2026-12-24守護無視追加): 突進。登場時に機械人形2体を
-   場に召喚し、手札と場の機械人形は+1/+0・疾走・守護無視。女王が場にいる間に
+/* 人形劇場の女王(2026-12-22、2026-12-23変更): 突進。登場時に機械人形2体を
+   場に召喚し、手札と場の機械人形は+1/+0・疾走。女王が場にいる間に
+   (2026-12-24に一時付いた守護無視は同日削除)
    手札に加えた機械人形にも付く。女王が場を離れても付いたバフは消えない
    (離れた後に生成された機械人形には付かない)。
    attackを直接増やしdollQueenBuffフラグで二重適用を防ぐ。場の人形は
@@ -4918,7 +4919,7 @@ function placeMonster(m,opp,slot,playedBefore,fromEdge,suppressOnSummon){
   landFx(m.id);
   /* 翠風の精霊(2026-12-24調整): 場にいる間、フェアリーを出すたび
      相手モンスター1体にランダムに2ダメージ。「フェアリー」は
-     疾風の妖精姫・森羅の妖精王と同じくフェアリートークン
+     疾風の妖精姫と同じくフェアリートークン
      (ability==="fairy")だけを指し、妖精系カードの召喚では発動しない。
      精霊自身の登場時にも発動しない。登場時効果より先に発動する */
   if(m.ability==="fairy"&&!(m.ability==="saint"&&m.revived)){
@@ -5410,7 +5411,7 @@ function onSummon(m,opp){
         placeMonster(doll,opp,slot,0,false,true);summoned++;
       }
       syncDollQueenAura(opp);
-      G.message=sideName(opp)+"の"+m.name+"！機械人形を"+summoned+"体召喚、手札と場の機械人形に+1/+0・疾走・守護無視";
+      G.message=sideName(opp)+"の"+m.name+"！機械人形を"+summoned+"体召喚、手札と場の機械人形に+1/+0・疾走";
       SFX.buff();
       break;}
     case "dollMaker":case "dollGuide":case "dollWorkshop":case "dollRelay":{
@@ -5582,7 +5583,7 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
     if(forGuide&&x.ability==="fairy")sc+=7.5; // 妖精の案内人: フェアリーを戻すと1ドロー
     if(x.hp<x.maxHP)sc+=3;
     if(s.sick.has(x.id))sc+=2;
-    if(["wolfRushCopy","flameWitchCopy","draw1","commander","token2BuffAll","token2Plain","banner","shieldPriest","freezeWitch","fairyTamer","fairyKing","spiritWind","gearTuner","kunoichiAlly","splitSlime",
+    if(["wolfRushCopy","flameWitchCopy","draw1","commander","token2BuffAll","token2Plain","banner","shieldPriest","freezeWitch","fairyTamer","spiritWind","gearTuner","kunoichiAlly","splitSlime",
       "sniperCard","march","gemTech","sweepKnight","queenOrder","corpse","fairyTrio","fairyCharge",
       "undeadLord","forgeLord","forgeGod","sanctuary","pingMonster","pingAny",
       "destroyMonster","dollGuide","dollWorkshop","dollRelay","reinforcement","gearTuner",
@@ -5628,7 +5629,7 @@ function cpuBounceIndex(opp,excludeId,level,forGuide){
     if(prof==="general"&&["generalAssault","token2BuffAll","banner","undeadLord"].includes(x.ability))sc+=2;
     if((prof==="wall"||prof==="champion")&&
       ["manaSpring","spiritBlessing","timeShrineMaiden","greatswordMaiden","starSage","queenOrder"].includes(x.ability))sc+=2.5;
-    if(prof==="fairy"&&["fairyKing","spiritWind","fairyCharge"].includes(x.ability))sc+=2.5;
+    if(prof==="fairy"&&["spiritWind","fairyCharge"].includes(x.ability))sc+=2.5;
     // 2026-12-24: 出し直しが強い形のときだけ核を戻す
     if(x.ability==="aoe3")sc+=foe.field.filter(m=>m&&!m.shield&&m.hp<=3).length>=2?3:-5;
     if(x.ability==="fateGoddess")sc+=s.field.filter(m=>!m).length>=3?2.5:-4;
@@ -6606,6 +6607,7 @@ function loadChallengeData(){
       unlockTicketsV6:!!d.unlockTicketsV6,
       unlockTicketsV7:!!d.unlockTicketsV7,
       unlockTicketsV8:!!d.unlockTicketsV8,
+      unlockTicketsV9:!!d.unlockTicketsV9,
       // 旧仕様の解放済みカード(V8移行の返還計算用に保持)
       unlockedCards:Array.isArray(d.unlockedCards)
         ?[...new Set(d.unlockedCards.map(canonicalCardName))]:[],
@@ -6693,7 +6695,22 @@ function loadChallengeData(){
         *UNLOCK_TICKET_COST;
       if(G.challengeData.unlockTickets<0)G.challengeData.unlockTickets=0;
       saveChallengeData();
-    }else if(G.challengeData.appearanceOffCards.length>APPEARANCE_OFF_MAX){
+    }
+    // V9(2026-12-24): 森羅の妖精王削除。封印していた場合は妖精姫へ
+    // 移さず、預けた封印チケット5枚を返還する(損しない移行)。
+    if(!G.challengeData.unlockTicketsV9){
+      G.challengeData.unlockTicketsV9=true;
+      const rawOff=Array.isArray(d.appearanceOffCards)?d.appearanceOffCards:[];
+      if(rawOff.includes("森羅の妖精王")){
+        G.challengeData.unlockTickets=(G.challengeData.unlockTickets||0)
+          +UNLOCK_TICKET_COST;
+        if(!rawOff.includes("疾風の妖精姫"))
+          G.challengeData.appearanceOffCards=
+            G.challengeData.appearanceOffCards.filter(n=>n!=="疾風の妖精姫");
+      }
+      saveChallengeData();
+    }
+    if(G.challengeData.appearanceOffCards.length>APPEARANCE_OFF_MAX){
       G.challengeData.appearanceOffCards=
         G.challengeData.appearanceOffCards.slice(0,APPEARANCE_OFF_MAX);
     }
@@ -7390,7 +7407,7 @@ function aiSkillDecision(opp,stage,level){
   if(!ready.length)return false;
   if((level||aiLevelFor(opp))<6)return ready.length>=2;
   const faceReady=ready.filter(m=>m.ability!=="dragonQueen"&&!s.rushOnly.has(m.id)
-    &&(!hasGuard(!opp)||hasGuardIgnore(m)));
+    &&!hasGuard(!opp));
   const readyAtk=faceReady.reduce((sum,m)=>sum+effAtk(m,opp),0);
   const lethal=faceReady.length>0&&readyAtk+faceReady.length>=foe.leaderHP;
   if(lethal)return true;
@@ -7407,11 +7424,11 @@ function aiSkillDecision(opp,stage,level){
   const prof=(level||aiLevelFor(opp))>=8?aiProfileFor(opp):null;
   if(prof==="general"||prof==="fairy"||prof==="doll"){
     if(stage==="pre"){
-      // 将軍/女王/妖精姫/森羅をこのターン出してから号令を重ねる形なら
+      // 将軍/女王/妖精姫をこのターン出してから号令を重ねる形なら
       // 2PP温存する。人形は消滅前に打点化するので、女王で疾走人形が
       // 増える形でも温存する。
       const finisherInHand=s.hand.some(c=>effCost(c,opp)<=s.pp-2&&
-        ["generalAssault","dollQueen","fairyBlade","fairyKing",
+        ["generalAssault","dollQueen","fairyBlade",
          "queenOrder"].includes(c.ability));
       return ready.length>=3&&finisherInHand;
     }
@@ -7467,7 +7484,6 @@ function aiSummonScore(c,opp){
     sc+=side(!opp).field.filter(m=>m).length>=2?26:side(!opp).field.some(m=>m)?10:-10; // 大火炎は自傷なし・ドロー回復付き
   else if(c.ability==="aoe2")
     sc+=(side(!opp).field.filter(m=>m).length>=2&&side(opp).leaderHP>4)?26:-30; // 2体以上+自傷込み
-  else if(c.ability==="fairyKing")sc+=16+side(opp).hand.filter(x=>x.ability==="fairy").length*5; // 疾走+フェアリー3枚、フェアリーより先
   else if(c.ability==="spiritWind")sc+=14+Math.min(2,side(opp).hand.filter(x=>x.ability==="fairy").length)*4; // フェアリー2枚+フェアリーを出すたび2ダメージ。手札フェアリーより先に出す
   else if(c.ability==="gearTuner")sc+=side(opp).hand.length>=HAND_LIMIT?8:18;
   else if(c.ability==="dollGiant"){const x=side(opp).dollDeaths||0;
@@ -7527,9 +7543,7 @@ function aiMonsterValue(m,opp){
   if(m.ability==="gemGirl")v-=0.8; // 死んでも味方に聖なる盾が残る
   if(m.ability==="flameWitchCopy"||m.ability==="flameDeath")v-=0.5; // 死亡時リーダー1ダメージ
   if(m.ability==="spiritWind")v+=2.4; // 召喚のたび2ダメージ
-  if(m.ability==="fairyKing")v+=0.8; // フェアリーで伸びる疾走打点
   if(m.ability==="dollWorkshop")v+=1.2; // 人形が壊れるたび1ダメージ
-  if(hasGuardIgnore(m))v+=0.8;
   if(hasDeathtouch(m))v+=1.2;
   if(m.shield)v+=1.6;
   if(m.deathToken)v-=1.1;               // 死んでも1/1が残る
@@ -7558,9 +7572,7 @@ function aiThreatValue(m,opp){ // opp=そのモンスターの持ち主
   if(m.ability==="gemGirl")v-=0.9;
   if(m.ability==="flameWitchCopy"||m.ability==="flameDeath")v-=0.5;
   if(m.ability==="spiritWind")v+=2.8;
-  if(m.ability==="fairyKing")v+=1.0;
   if(m.ability==="dollWorkshop")v+=1.4;
-  if(hasGuardIgnore(m))v+=1.0;
   if(hasDeathtouch(m))v+=1.4;
   if(m.deathToken)v-=1.1;
   if(m.ability==="lastToken")v-=0.9;
@@ -7606,7 +7618,7 @@ function aiThemeHold(c,opp,phase,useXenh){
   const otherPlayable=s.hand.some(o=>o.id!==c.id&&!o.isSpell&&
     playCostOf(o,opp,s.pp).cost<=s.pp);
   const noOther=!otherPlayable;
-  const faceOpen=!foeF.some(m=>m.guard)||hasGuardIgnore(c);
+  const faceOpen=!foeF.some(m=>m.guard);
   // ---- 共通: 対象がいない除去・自傷だけの札は出さない ----
   if(ab==="bloodPing"&&!foeF.length)return "対象なし";
   if(ab==="pingMonster"&&!foeF.length)return "対象なし";
@@ -7682,9 +7694,9 @@ function aiThemeHold(c,opp,phase,useXenh){
       const fairies=x.handCount("fairy");
       // 妖精使いは出したターンにフェアリーを出せないので供給札に数えない
       const genInHand=["fairyCharge","fairyTrio",
-        "spiritWind","fairyKing"].some(a=>x.handHas(a));
+        "spiritWind"].some(a=>x.handHas(a));
       const genAffordable=s.hand.some(o=>o.id!==c.id&&
-        ["fairyCharge","fairyTrio","spiritWind","fairyKing"]
+        ["fairyCharge","fairyTrio","spiritWind"]
           .includes(o.ability)&&effCost(o,opp)<=s.pp-2);
       const lethal=faceOpen&&c.attack+fairies>=foe.leaderHP;
       if(lethal||x.danger)return null;
@@ -7697,28 +7709,16 @@ function aiThemeHold(c,opp,phase,useXenh){
         return "妖精姫を供給札と同ターンまで温存";
     }
     if(ab==="fairy"){
-      // 素のフェアリーは、妖精姫/森羅/翠風/巫女が場にいるか、
-      // 突進が付いているときに出す。手札に妖精姫/森羅がいて
+      // 素のフェアリーは、妖精姫/翠風/巫女が場にいるか、
+      // 突進が付いているときに出す。手札に妖精姫がいて
       // まだ出せないなら、バフの受け皿として貯める。
       const rush=c.fairyRush||s.fairyRushTurn;
-      const buffField=x.fieldHas("fairyBlade")||x.fieldHas("fairyKing")||
+      const buffField=x.fieldHas("fairyBlade")||
         x.fieldHas("spiritWind")||x.fieldHas("totem");
-      const buffInHand=x.handHas("fairyBlade")||x.handHas("fairyKing");
+      const buffInHand=x.handHas("fairyBlade");
       if(!rush&&!buffField&&buffInHand&&s.hand.length<6&&own.length>=1&&
          !x.late)
         return "フェアリーをバフ札まで温存";
-      // 森羅の妖精王を次のターン出せるなら、空きを埋めない
-      if(!x.fieldHas("fairyBlade")&&x.handHas("fairyKing")&&space<=3&&
-         s.maxPP>=5&&s.hand.length<7&&!x.late)
-        return "森羅の空きを確保";
-    }
-    if(ab==="fairyKing"){
-      const lethal=faceOpen&&c.attack+Math.min(2,Math.max(0,space-1))
-        +x.handCount("fairy")>=foe.leaderHP;
-      if(space<=1&&!lethal&&!x.danger&&!x.late&&!noOther)
-        return "森羅の空き不足";
-      if(s.hand.length>=8&&space<=2&&!lethal&&!x.danger)
-        return "森羅のフェアリーが燃える";
     }
     if(ab==="spiritWind"){
       if(s.hand.length>=7&&foeF.length<2&&!x.danger&&!x.late)
@@ -7735,7 +7735,7 @@ function aiThemeHold(c,opp,phase,useXenh){
   if(true){ // 人形系の温存は他テーマのデッキでも同じ
     if(ab==="mechDoll"){
       // 機械人形は相手ターン終了で消滅する。当たる相手がいて初めて
-      // 価値が出る。女王の加護(疾走・守護無視)があれば顔に通る。
+      // 価値が出る。女王の加護(疾走)があれば守護がいないとき顔に通る。
       const queenBuff=!!c.dollQueenBuff||x.fieldHas("dollQueen");
       if(queenBuff)return null;
       const guards=foeF.filter(m=>m.guard);
@@ -7748,7 +7748,7 @@ function aiThemeHold(c,opp,phase,useXenh){
         return "人形の当たる相手なし";
       }
       // 女王が手札にいて次のターン出せるなら、不利トレードで
-      // 捨てるより女王の加護(2/1疾走・守護無視)まで貯める。
+      // 捨てるより女王の加護(2/1疾走)まで貯める。
       // ただし今倒せる相手がいる・工房の主のピングで倒せる形は出す。
       const killable=targets.some(d=>!d.shield&&c.attack>=d.hp);
       const workshopKill=x.fieldHas("dollWorkshop")&&
@@ -7822,7 +7822,7 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
   let a=0;
   // リーサル圏内では疾走/突進/直接打点を押し込む
   if(foe.leaderHP<=9&&["fairyBlade","doubleStorm","dollQueen",
-    "generalAssault","queenOrder","fairyKing"].includes(ab))a+=2.6;
+    "generalAssault","queenOrder"].includes(ab))a+=2.6;
   if(foe.leaderHP<=6&&ab==="mechDoll")a+=1.8;
   // 死にそうなときは守護/全体除去を優先
   if(x.danger&&(c.guard||ab==="aoe2"||ab==="aoe3"||ab==="starSage"||
@@ -7863,26 +7863,20 @@ function aiProfileCardAdjust(c,opp,phase,useXenh){
     a+=s.maxPP<MAX_PP_CAP?1.0:-1.0; // ランプは先に
   if(prof==="fairy"){
     if(ab==="spiritWind")a+=1.6+Math.min(2,x.handCount("fairy"))*0.8; // 先に出してフェアリーを出すたび2ダメージを取る(加える2枚も対象)
-    if(ab==="fairyKing"){
-      const fairies=x.handCount("fairy");
-      a+=fairies>=1?2.2:1.2; // 自分でフェアリー2枚も加える。疾走フィニッシャー
-      if(space>=4)a+=0.8;
-      if(foe.leaderHP<=8)a+=2.0;
-    }
     if(ab==="fairyBlade"){
       const fairies=x.handCount("fairy");
       const gen=x.handHas("fairyTamer")||x.handHas("fairyCharge")||
-        x.handHas("spiritWind")||x.handHas("fairyKing");
+        x.handHas("spiritWind");
       a+=fairies>=2?2.0:fairies===1?0.8:gen?-0.6:-2.0;
       if(foe.leaderHP<=10)a+=2.0;
     }
     if(ab==="fairy"){
-      if(x.fieldHas("fairyBlade")||x.fieldHas("fairyKing"))a+=1.4;
+      if(x.fieldHas("fairyBlade"))a+=1.4;
       else if(x.fieldHas("spiritWind"))a+=1.6; // フェアリーを出すたび2ダメージ
       else if(c.fairyRush||s.fairyRushTurn)a+=1.0;
-      else if(x.handHas("fairyBlade")||x.handHas("fairyKing"))a-=2.4;
+      else if(x.handHas("fairyBlade"))a-=2.4;
     }
-    if(ab==="fairyCharge"&&foeF.some(m=>m.guard))a+=1.4; // 守護無視・必殺
+    if(ab==="fairyCharge"&&foeF.some(m=>m.guard))a+=1.0; // 必殺で守護を倒せる
     if(ab==="fairyTrio")a+=x.handHas("bounce")?1.4:0.6; // 戻して回収できる
     if(ab==="bloodPing"&&foeF.length&&
        !foeF.some(d=>!d.shield&&d.hp<=(s.maxPP>=7?4:2)))a-=0.6;
@@ -7952,12 +7946,6 @@ function aiCardValue(c,opp,phase,level,useXenh){
       break;
     case "kunoichiAlly":v+=ownCount>=1?1.05:-0.6;break;
     case "gemGirl":v+=1.6+0.9;break; // 守護+死亡時盾/手札バフ
-    case "fairyKing":{
-      const fairies=s.hand.filter(x=>x.id!==c.id&&x.ability==="fairy").length;
-      const playable=Math.min(fairies+2,Math.max(0,space-1));
-      v+=1.6+Math.min(2,Math.max(0,HAND_LIMIT-(s.hand.length-1)))*2.2+playable*1.05;
-      if(phase==="pre"&&!foeField.some(m=>m.guard)&&c.attack+playable>=foe.leaderHP)v+=6;
-      break;}
     case "spiritWind":{
       // フェアリー2枚+フェアリーを出すたびランダム2ダメージ
       // (加えた2枚+手札のフェアリーがトリガー対象)
@@ -8014,7 +8002,7 @@ function aiCardValue(c,opp,phase,level,useXenh){
       const fit=Math.max(0,Math.min(2,HAND_LIMIT-(s.hand.length-1)));
       const bladeUp=s.field.some(a=>a&&a.ability==="fairyBlade")||
         s.hand.some(x=>x.id!==c.id&&x.ability==="fairyBlade");
-      v+=fit*(bladeUp?3.4:2.7)+1.6;break;} // 守護無視・必殺分
+      v+=fit*(bladeUp?3.4:2.7)+1.0;break;} // 必殺分
     case "banner":v+=ownCount===0?-2.2:ownCount<=2?ownCount*1.7:ownCount*1.05;break; // 他2体以下で他全体+1/+1、3体以上で他全体+1/+0(自分には付かない)
     case "totem":v+=1.15*ownCount;break; // 守護は削除済み
     case "paladinBuff":
@@ -8231,13 +8219,13 @@ function aiCardValue(c,opp,phase,level,useXenh){
   return v;
 }
 function aiPlayOrder(c,useXenh,opp){
-  // 順序の原則: ランプ→バフの源(翠風/妖精姫/森羅/女王)→供給→除去→
+  // 順序の原則: ランプ→バフの源(翠風/妖精姫/女王)→供給→除去→
   // 妖精使いだけは例外で最後(出した後は召喚不可なので他を先に出し切る)。
   // 本体→トークン(フェアリー/人形はバフ源の後、全体バフの前)→
   // 全体バフ(軍曹/旗手/指揮官エンハンス/将軍/号令)→バウンス(攻撃後)。
   const order={manaSpring:0,spiritBlessing:0.2,timeShrineMaiden:0.1,starSage:3,
     greatswordMaiden:-1,enhPPGuard:0,
-    fairyTamer:12,fairyTrio:5.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,fairyKing:0.9,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
+    fairyTamer:12,fairyTrio:5.5,fairyCharge:1,fairyBlade:0.8,spiritWind:0.7,gearTuner:1,dollGiant:2,sweepKnight:2,aoe2:2,aoe3:2,
     pingMonster:2,pingAny:2,pingAny1:2,destroyMonster:2,bloodPing:2,randomPingDraw:2,delayedDraw:1,dollQueen:0.5,dollMaker:1,dollGuide:1,dollWorkshop:1,dollRelay:1,draw1:1,rushDrawDeath:7,mechDoll:6.5,fairy:6.5,wolfToken:3,token2Plain:3,
     token2BuffAll:10,reinforcement:5,corpse:4,totem:5,paladinBuff:9,wolfRushCopy:3,flameWitchCopy:3,kunoichiAlly:6.8,gemGirl:6,
     gatherWarrior:3,handBuffAll:6,generalAssault:8.5,queenOrder:7.5,doubleStorm:7,dragonQueen:7,fateGoddess:9,
@@ -8340,7 +8328,6 @@ function aiSummonPlan(opp,budget,phase,level){
     let syn=0;
     if(has("fairyBlade"))syn+=(n("fairy")+n("fairyCharge")+n("fairyTrio"))*2.6; // 妖精使いのフェアリーは同ターンに出せない
     if(has("spiritWind"))syn+=n("fairy")*1.8; // フェアリーを出すたび2ダメージ(妖精使い自体では飛ばない)
-    if(has("fairyKing"))syn+=n("fairy")*1.6;
     if(has("gearTuner"))syn+=n("mechDoll")*1.1;
     if(has("dollQueen"))syn+=(n("mechDoll")+n("dollMaker")+n("dollGuide")+n("dollWorkshop")+n("dollRelay")+n("gearTuner"))*1.3;
     if(has("dollRelay"))syn+=n("mechDoll")*1.1;
@@ -8353,7 +8340,7 @@ function aiSummonPlan(opp,budget,phase,level){
     if(has("handBuffAll"))syn+=(n("mechDoll")+n("dollMaker")+n("dollGuide")+n("dollWorkshop"))*0.7;
     if(has("generalAssault"))syn+=chosen.filter(it=>["token2BuffAll","banner","commander"].includes(it.card.ability)).length*1.2;
     // 2026-12-24追加: 同ターンに出して初めて強い組み合わせ
-    if(has("fairyBlade"))syn+=(n("spiritWind")+n("fairyKing"))*2.0;
+    if(has("fairyBlade"))syn+=n("spiritWind")*2.0;
     if(has("spiritWind"))syn+=n("fairy")*1.2; // フェアリー召喚のたび2ダメージ
     if(has("totem"))syn+=n("fairy")*0.8;
     if(has("dollWorkshop"))syn+=n("mechDoll")*0.9; // 人形の破壊/消滅で1ダメージ
@@ -8515,9 +8502,7 @@ function aiValue7(m,own,prof){
   if(m.ability==="gemGirl")v-=0.8;
   if(m.ability==="flameWitchCopy"||m.ability==="flameDeath")v-=0.5;
   if(m.ability==="spiritWind")v+=own?2.4:2.8;
-  if(m.ability==="fairyKing")v+=own?0.8:1.0;
   if(m.ability==="dollWorkshop")v+=own?1.2:1.4;
-  if(m.guardIgnore)v+=0.9;
   if(m.deathtouch)v+=1.3;
   if(m.ability==="mechDoll")
     // 自分の人形は相手ターン終了で消滅するので残存価値はほぼ0
@@ -8531,7 +8516,7 @@ function aiValue7(m,own,prof){
   if(own&&prof){
     // 専用AI: 次の勝ち筋に必要な駒をトレードで捨てない
     if(prof==="fairy"&&m.ability==="fairyBlade")v+=2.2;
-    if(prof==="fairy"&&["spiritWind","fairyKing"].includes(m.ability))v+=1.8;
+    if(prof==="fairy"&&m.ability==="spiritWind")v+=1.8;
     if(prof==="fairy"&&m.ability==="totem")v+=1.2;
     if(prof==="doll"&&m.ability==="dollQueen")v+=2.0;
     if(prof==="doll"&&m.ability==="dollWorkshop")v+=1.2;
@@ -8549,7 +8534,7 @@ function aiAttackPlan7(opp){
     id:m.id,atk:effAtk(m,isOwn?opp:!opp),hp:m.hp,maxHP:m.maxHP,
     shield:m.shield,guard:m.guard,ability:m.ability,xenhUsed:!!m.xenhUsed,
     deathToken:m.deathToken,frozen:m.frozen,revived:m.revived,
-    guardIgnore:hasGuardIgnore(m),deathtouch:hasDeathtouch(m),
+    deathtouch:hasDeathtouch(m),
     canFace:!sideObj.rushOnly.has(m.id)&&m.ability!=="dragonQueen",
   }:null);
   const own0=snap(s,true),foe0=snap(foe,false);
@@ -8589,7 +8574,7 @@ function aiAttackPlan7(opp){
       if(slot<0)return;
       arr[slot]={id:-1,atk:atk||1,hp:hp||1,maxHP:hp||1,shield:false,guard:!!guard,
         ability:guard?"guard":"",deathToken:false,frozen:false,revived:true,canFace:false,
-        guardIgnore:false,deathtouch:false};
+        deathtouch:false};
     }
   }
   function killCheck(arr,idx){
@@ -8633,7 +8618,7 @@ function aiAttackPlan7(opp){
       score+=width*0.3;
     // 女神/総隊長/女王が手札にあるときは空きの価値を上げる
     if(s.hand.some(c=>["fateGoddess","reinforcement","dollQueen",
-        "fairyKing","generalAssault","spiritWind"].includes(c.ability)))
+        "generalAssault","spiritWind"].includes(c.ability)))
       score+=own.filter(m=>!m).length*0.15;
     return score;
   }
@@ -8659,14 +8644,14 @@ function aiAttackPlan7(opp){
       const guardsAlive=foeArr.some(m=>m&&m.guard);
       // 攻撃しない選択肢
       consider(own,foeArr,faceDmg,null);
-      // リーダー攻撃(守護無視は守護がいても可)
-      if((!guardsAlive||attacker.guardIgnore)&&attacker.canFace)
+      // リーダー攻撃(守護がいないときだけ)
+      if(!guardsAlive&&attacker.canFace)
         consider(own,foeArr,Math.min(foeHP,faceDmg+attacker.atk),
           {attackerId:atkId,target:{type:"leader"}});
       // モンスター攻撃
       foeArr.forEach((d,di)=>{
         if(!d)return;
-        if(guardsAlive&&!d.guard&&!attacker.guardIgnore)return;
+        if(guardsAlive&&!d.guard)return;
         const own2=clone(own),foe2=clone(foeArr);
         const a2=own2[ai],d2=foe2[di];
         if(d2.shield){d2.shield=false;
@@ -8749,15 +8734,15 @@ function aiTarget(opp,attacker,level){
   const s=side(opp),foe=side(!opp),atkEff=effAtk(attacker,opp);
   // リーサルが見えたら全員リーダー(残り攻撃分で判定)
   const canFace=!s.rushOnly.has(attacker.id)&&attacker.ability!=="dragonQueen";
-  const ignore=hasGuardIgnore(attacker),deathtouch=hasDeathtouch(attacker);
+  const deathtouch=hasDeathtouch(attacker);
   let total=0;
   for(const m of s.field)if(m&&!s.sick.has(m.id)&&!m.frozen&&effAtk(m,opp)>0&&!s.rushOnly.has(m.id)&&m.ability!=="dragonQueen"
-      &&(!hasGuard(!opp)||hasGuardIgnore(m)))
+      &&!hasGuard(!opp))
     total+=effAtk(m,opp)*Math.max(0,maxAttacks(m,opp)-(s.attacksUsed[m.id]||0));
-  if(total>=foe.leaderHP&&canFace&&(!hasGuard(!opp)||ignore))return{type:"leader"};
+  if(total>=foe.leaderHP&&canFace&&!hasGuard(!opp))return{type:"leader"};
   let alive=foe.field.map((m,i)=>m?i:-1).filter(i=>i>=0);
-  const guards=ignore?[]:alive.filter(i=>foe.field[i].guard);
-  if(guards.length)alive=guards; // 守護がいる間は守護しか攻撃できない(守護無視は例外)
+  const guards=alive.filter(i=>foe.field[i].guard);
+  if(guards.length)alive=guards; // 守護がいる間は守護しか攻撃できない
   if(!alive.length)return canFace?{type:"leader"}:{type:"monster",id:-1};
   if(level===1){ // 雑魚:有利トレードがあれば必ず取る。無ければリーダー
     let best=null,bh=999;
@@ -8801,7 +8786,7 @@ function aiTarget(opp,attacker,level){
     if(foe.leaderHP<=12)faceW=1.25;
     if(foe.leaderHP<=7)faceW=1.6;
     if(inLethalRange)faceW*=0.35; // 次ターン死ぬなら盤面処理が先
-    // リーダー攻撃(守護なし/守護無視・突進でないとき)
+    // リーダー攻撃(守護なし・突進でないとき)
     if(!guards.length&&canFace){
       best={type:"leader"};bestScore=atkEff*faceW;
     }
@@ -9357,7 +9342,8 @@ const FOUR_KINGS=[
    // 適性測定2600戦85.1%(現行85.0%)で勝率を落とさず採用
     // 2026-12-24 v5b: 妖精の案内人2・双頭のドラゴン2→翠風の精霊2・森羅の妖精王2
     // 2026-12-24底上げ: 集う戦士2→魔力の泉2、血の契約者2→妖精の案内人2
-    deck:[["妖精使い",2],["疾風の妖精姫",2],["花園の妖精",2],["巫女",2],["花嵐の妖精騎士",2],["妖精の案内人",2],["翠風の精霊",2],["森羅の妖精王",2],["魔力の泉",2],["暗殺者",2]]},
+    // 2026-12-24調整: 森羅の妖精王削除に伴い旗手1+女王の号令1で補充(候補測定で選定)
+    deck:[["妖精使い",2],["疾風の妖精姫",2],["花園の妖精",2],["巫女",2],["花嵐の妖精騎士",2],["妖精の案内人",2],["翠風の精霊",2],["旗手",1],["女王の号令",1],["魔力の泉",2],["暗殺者",2]]},
   {id:"doll",name:"人形劇場の女王",theme:"人形",
    // 20枚固定・同じカード2枚までで探し直した最強人形デッキ
    // (候補400種100戦→上位+近傍変異200種300戦→上位6種、計約11.2万戦)で採用。
@@ -9798,10 +9784,9 @@ function aiProfileMulligan(s,prof){
   const dup=(c,max)=>{seen[c.ability]=(seen[c.ability]||0)+1;return seen[c.ability]>max;};
   let returned=[];
   if(prof==="fairy"){
-    // 序盤と供給を残し、森羅の妖精王/翠風の精霊は1枚だけ、余分な花嵐を戻す
+    // 序盤と供給を残し、翠風の精霊は1枚だけ、余分な花嵐を戻す
     for(const c of hand){
       if(c.ability==="doubleStorm")returned.push(c);
-      else if(c.ability==="fairyKing"&&dup(c,1))returned.push(c);
       else if(c.ability==="spiritWind"&&dup(c,1))returned.push(c);
       else if(c.ability==="fairyCharge"&&dup(c,1))returned.push(c);
       else if(c.ability==="commander"&&dup(c,1))returned.push(c);
@@ -10693,7 +10678,6 @@ const KEYWORD_INFO={
   "突進":"場に出たターンからモンスターに攻撃できる。リーダーには攻撃できない。",
   "聖なる盾":"最初に受けるダメージを1回だけ無効にする。0ダメージでは消えない。",
   "聖盾":"最初に受けるダメージを1回だけ無効にする。0ダメージでは消えない。",
-  "守護無視":"守護を無視して、モンスターとリーダーのどちらにも攻撃できる。",
   "必殺":"ダメージを与えたモンスターを破壊する。聖なる盾で無効化されたら発動しない。",
   "号令":"リーダースキル。2PPで、味方全体の攻撃力をそのターン+1する。",
   "スカウト":"リーダースキル。2PPで相手モンスター1体に1ダメージ。倒したら、そのカードのコピーを手札に加える。戦闘後に1枚選んでデッキにも加えられる。",
@@ -10761,7 +10745,7 @@ function registerCardDetail(m,opts){
     maxHP:m.maxHP!==undefined?m.maxHP:m.hp,
     text:m.text||"",isSpell:!!m.isSpell,opp:!!opts.opp,
     guard:!!m.guard,shield:!!m.shield,frozen:!!m.frozen,
-    guardIgnore:hasGuardIgnore(m),deathtouch:hasDeathtouch(m),
+    deathtouch:hasDeathtouch(m),
     dollCount:m.ability==="dollGiant"?(G.screen==="battle"?((side(opts.opp)&&side(opts.opp).dollDeaths)||0):0):null,
     deathToken:!!m.deathToken,artVariant:opts.artVariant||"",
     actionLabel:opts.actionLabel||"",action:opts.action||null,
@@ -10888,7 +10872,6 @@ function showCardDetail(token,silent){
   if(d.shield)status.push(px("shield")+' <span class="kw" onclick="showKeyword(\'聖なる盾\');event.stopPropagation()">聖なる盾</span>');
   if(d.frozen)status.push(px("snow")+' <span class="kw" onclick="showKeyword(\'凍結\');event.stopPropagation()">凍結</span>');
   if(d.deathToken)status.push(px("skull")+" 死亡時1/1");
-  if(d.guardIgnore)status.push(px("swirl")+' <span class="kw" onclick="showKeyword(\'守護無視\');event.stopPropagation()">守護無視</span>');
   if(d.deathtouch)status.push(px("sword")+' <span class="kw" onclick="showKeyword(\'必殺\');event.stopPropagation()">必殺</span>');
   if(d.dollCount!==null&&d.dollCount!==undefined)status.push(px("gearDoll")+" 破壊された機械人形 "+d.dollCount+"体");
   const fullArtHtml=d.fullArt?cardFullArtHtml(d.name,d.fullArtNavList):"";
@@ -11018,8 +11001,7 @@ function cardHtml(m,opts){
   let badges="";
   if(m.shield)badges+=px("shield");
   if(m.frozen)badges+=px("snow");
-  // 守護無視・必殺の状態表示(2026-12-24)
-  if(hasGuardIgnore(m))badges+='<span title="守護無視">'+px("swirl")+"</span>";
+  // 必殺の状態表示(2026-12-24)
   if(hasDeathtouch(m))badges+='<span title="必殺">'+px("sword")+"</span>";
   // 人形の巨神: 手札で破壊された機械人形の数が分かる表示
   if(inHand&&m.ability==="dollGiant")badges+='<span class="dollCountBadge" title="破壊された機械人形">'+px("gearDoll")+((s&&s.dollDeaths)||0)+"</span>";
@@ -11045,7 +11027,7 @@ function cardHtml(m,opts){
     +' onclick="showCardDetail(\''+token+'\')" title="'+esc(m.name)+'">'
     +'<div class="cost'+(enhActive?" enhCost":"")+'">'+cost+"</div>"
     +(badges?'<div class="badges">'+badges+"</div>":"")+stateBadge+guardBadge+deathBadge
-    +(["森羅の妖精王","翠風の精霊","歯車の調律師","人形の巨神"].includes(m.name)?'<div class="tempArtBadge">仮絵</div>':"")
+    +(["翠風の精霊","歯車の調律師","人形の巨神"].includes(m.name)?'<div class="tempArtBadge">仮絵</div>':"")
     +'<div class="name">'+esc(m.name)+"</div>"
     +'<div class="emoji">'+cardArt(m.name,(!inHand&&!preview)?m.artVariant:"")+"</div>"
     +(m.isSpell?"":'<div class="atk">'+atk+'</div><div class="hpv'+(!preview&&!inHand&&m.hp<m.maxHP?" hurt":"")+'">'+Math.max(0,m.hp)+"</div>")
@@ -11121,7 +11103,7 @@ function fieldHtml(opp){
   // 攻撃候補として光らせるのは、選択中の攻撃者が実際に攻撃できるときだけ
   const selF=G.selected!==null?findOnField(G.selected,false):null;
   const selCanHit=!!(selF&&!G.pending&&canAttackNow(selF.m,false,false));
-  const guardBlock=opp&&hasGuard(true)&&!(selF&&hasGuardIgnore(selF.m)); // 守護がいる間は守護だけが攻撃候補(守護無視は例外)
+  const guardBlock=opp&&hasGuard(true); // 守護がいる間は守護だけが攻撃候補
   s.field.forEach((m,i)=>{
     if(!m)return; // 空きスロットは描かず、残りが中央に寄る
     h+='<div class="slot">';
@@ -11157,7 +11139,7 @@ function pendingHtml(){
 function battleHtml(){
   const selF=G.selected!==null?findOnField(G.selected,false):null;
   const leaderTargetable=
-    !!(selF&&!G.pending&&canAttackNow(selF.m,false,true)&&(!hasGuard(true)||hasGuardIgnore(selF.m)));
+    !!(selF&&!G.pending&&canAttackNow(selF.m,false,true)&&!hasGuard(true));
   const isCh=G.mode==="challenge"&&G.ch;
   const isChAuto=isCh&&G.ch.playMode!=="manual";
   const isVs=isCh&&(G.ch.kind==="versus"||G.ch.kind==="king");
@@ -13064,7 +13046,7 @@ function refreshAttackArrow(){
   // 候補全体の発光を付け直す(renderでDOMが作り直されても消えない)。
   // ドラッグ中は従来のdragTargetも併せて付ける。
   const dragging=!!(dragAtk&&dragAtk.active);
-  const guardBlock=hasGuard(true)&&!hasGuardIgnore(atk.m); // 守護無視は全対象が候補
+  const guardBlock=hasGuard(true); // 守護がいる間は守護だけが攻撃候補
   document.querySelectorAll('[data-field^="e"]').forEach(t=>{
     const idx=parseInt(t.getAttribute("data-field").slice(1),10);
     const tm=G.e.field[idx];
