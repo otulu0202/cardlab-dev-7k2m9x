@@ -3135,8 +3135,8 @@ const ENEMY_SWAP_TEMPLATES={
 };
 /* 戦場の暴君(2026-12-24特殊カード化): 通常出現(報酬・ショップ・ガチャ・
    ランダムデッキ・ランダム召喚・カード一覧)には出ず、暴君への貢物が
-   破壊されたときにだけ手札に加わる。0コスト8/8(2026-12-24測定で調整。貢物3c1/1が破壊される遅効性を込みで少し強い水準) */
-const TYRANT_TEMPLATE={name:"戦場の暴君",emoji:"",cost:0,attack:8,hp:8,ability:"tyrant",
+   破壊されたときにだけ手札に加わる。2コスト8/8(2026-12-24、0cから1cずつ上げて測定。2cで貢物の保有側勝率51.0%＝50%程度) */
+const TYRANT_TEMPLATE={name:"戦場の暴君",emoji:"",cost:2,attack:8,hp:8,ability:"tyrant",
   text:"登場時、他のモンスターを全て破壊する。相手の場に2体以上いる間、リーダーを攻撃できない",isSpell:false};
 function tyrantTmpl(){return cloneTmpl(TYRANT_TEMPLATE);}
 function enemySwapTemplates(deck){
@@ -5468,7 +5468,7 @@ function onSummon(m,opp){
       break;}
     case "fateGoddess":return summonFateGoddess(m,opp);
     case "tyrant":{
-      // 戦場の暴君(2026-12-24再設計): 7コスト7/7。登場時、他のモンスターを
+      // 戦場の暴君(2026-12-24再設計・特殊カード化): 2コスト8/8。登場時、他のモンスターを
       // 全て破壊する(自分の場・相手の場の両方。死亡時効果は通常通り発動し、
       // 死亡時に召喚されるトークン等は場に残る)。
       // 相手の場に2体以上いる間はリーダーを攻撃できない(tyrantFaceBlocked、
