@@ -2851,12 +2851,43 @@ body:has(#cardPopup:not([hidden]))
 <div id="kwPopup" hidden onclick="if(event.target===this)closeKeyword()"></div>
 <div id="giftPopup" hidden onclick="if(event.target===this)closeGiftBox()"></div>
 <div id="kingDeckPopup" hidden onclick="if(event.target===this)closeKingDeckPopup()"></div>
+
+<style id="tower-theme">
+/* 試練の塔+四天王 モードカード(2026-12-25) */
+.modePair{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(430px,94%);margin:16px auto 0}
+.titlePanel button.modeCard{width:100%;padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.modeCard .pxIcon{width:52px;height:52px}
+.modeCard .modeName{font-size:23px;letter-spacing:.14em;line-height:1.1}
+.modeCard .modeSub{font-size:12.5px;letter-spacing:.08em;color:#ffe9a8;background:rgba(0,0,0,.42);padding:3px 10px}
+.titlePanel button.modeTower{background:linear-gradient(180deg,#7a3fd1 0 26%,#55279e 26% 72%,#38166e 72% 100%)!important}
+.titlePanel button.modeKing{background:linear-gradient(180deg,#a62b4d 0 26%,#7c1d3a 26% 72%,#4d1024 72% 100%)!important}
+.titlePanel button.modeCard::before{left:8px}
+/* 試練の塔 入口 */
+.towerPanel{max-width:620px;padding-top:22px}
+.towerHero{display:flex;flex-direction:column;align-items:center;gap:2px}
+.towerHero .pxIcon{width:76px;height:76px}
+.towerPanel h1{margin-bottom:8px}
+.towerFloors{display:flex;gap:5px;justify-content:center;margin:12px auto 4px;width:min(460px,96%)}
+.towerFloors span{flex:1;height:16px;background:#141d3d;box-shadow:inset 0 0 0 2px rgba(201,164,92,.45)}
+.towerFloors span.on{background:linear-gradient(180deg,#ffd76a 0 45%,#d99a1f 45% 100%)}
+.towerFloorNums{display:flex;justify-content:space-between;width:min(460px,96%);margin:0 auto;color:#9fb4d8;font-size:12px}
+.towerPanel .challengeDeckRow{background:linear-gradient(180deg,rgba(122,63,209,.20) 0 30%,rgba(20,28,58,.92) 30% 100%);border:2px solid rgba(201,164,92,.65);padding:13px 14px}
+.towerPanel .challengeDeckRow .cdName{font-size:19px}
+.towerPanel .nextReward{margin-top:14px}
+@media (max-width:640px){
+  .modePair{gap:9px}
+  .titlePanel button.modeCard{padding:15px 4px 12px}
+  .modeCard .pxIcon{width:44px;height:44px}
+  .modeCard .modeName{font-size:20px}
+  .towerHero .pxIcon{width:62px;height:62px}
+}
+</style>
 <script>
 "use strict";
 /* ================= ドット絵アイコン(UI用) =================
    12x12のピクセルマップ文字列からinline SVGを生成する。
    OS絵文字は使わない(キャラクター絵もCARD_ARTのドット絵)。 */
-const PX_ICONS={ticket:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",w:"#fff3d6"},r:"............/.kkkkkkkkkk./krRRrrrrrrrk/krRrrwwrrrrk/kkrrrrwwrrkk/.krrrrrrrrk./kkrrrrrrrrkk/krRrrrrrrRrk/krRrrwwrrrrk/krRrrwwrrrrk/.kkkkkkkkkk./............"},ticketGold:{p:{k:"#191007",r:"#d99a1f",R:"#ffd76a",w:"#fff3d6"},r:"............/.kkkkkkkkkk./krRRrrrrrrrk/krRrrwwrrrrk/kkrrrrwwrrkk/.krrrrrrrrk./kkrrrrrrrrkk/krRrrrrrrRrk/krRrrwwrrrrk/krRrrwwrrrrk/.kkkkkkkkkk./............"},lock:{p:{k:"#191007",g:"#c9a45c",G:"#f0d48a",d:"#7a5c22"},r:"....kkkk..../...kgGGgk.../...kg..gk.../...kg..gk.../..kkkkkkkk../.kgGGGGGGgk./.kgGkkkkGgk./.kgGkddkGgk./.kgGGddGGgk./.kgGGGGGGgk./..kkkkkkkk../............"},unlock:{p:{k:"#191007",g:"#c9a45c",G:"#f0d48a",d:"#7a5c22"},r:"....kkkk..../...kgGGgk.../...kg..gk.../...kg.....k./..kkkkkkk.gk/.kgGGGGGGgk./.kgGkkkkGgk./.kgGkddkGgk./.kgGGddGGgk./.kgGGGGGGgk./..kkkkkkkk../............"},heart:{p:{k:"#191007",r:"#e83a4a",R:"#ff8a96",d:"#a31624",w:"#fff3f3"},r:"............/.kkk....kkk./kRRRkkkkrrrk/kRwRrrrrrrdk/kRRrrrrrrrdk/.krrrrrrrdk./.krrrrrrdk../..krrrrrdk../...krrrdk.../....krdk..../.....kk...../............"},heartOff:{p:{k:"#5a6478",r:"#232c4a",R:"#39466e",d:"#161e38"},r:"............/.kkk....kkk./kRRRkkkkrrrk/kRRrrrrrrrdk/kRRrrrrrrrdk/.krrrrrrrdk./.krrrrrrdk../..krrrrrdk../...krrrdk.../....krdk..../.....kk...../............"},gold:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",w:"#fff3d6",d:"#8a5c0a"},r:".....kk...../....kGGk..../...kkGGkk.../..kddddddk../.kgGGGGGGgk./kgGwGGGGGGdk/kgGGGGGGGGdk/kgGGGGGGdddk/.kgGGGGddgk./.kggggggggk./..kkkkkkkk../............"},coin:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",w:"#fff3d6"},r:"...kkkkkk.../..kGGGGGGk../.kGwGGGGGGk./.kGGkkkkGGk./kGGGkwwkGGGk/kGGGkwGGGGGk/kGGGkGGkGGGk/.kGGkkkkGGk./.kGGGGGGGgk./..kggggggk../...kkkkkk.../............"},soundOn:{p:{k:"#191007",w:"#eef1ff",b:"#7fd4ff"},r:"............/......k...b./.....kwk...b/..kk.kwwk.b./.kwwkkwwwk.b/kwwwwwwwwk.b/kwwwwwwwwk.b/.kwwkkwwwk.b/..kk.kwwk.b./.....kwk...b/......k...b./............"},soundOff:{p:{k:"#191007",w:"#8b96b8",r:"#e84a5f"},r:"............/......k..r.r/.....kwk..r./..kk.kwwkr.r/.kwwkkwwwkr./kwwwwwwwwk../kwwwwwwwwkr./.kwwkkwwwkr./..kk.kwwkr.r/.....kwk..r./......k..r.r/............"},deck:{p:{k:"#191007",w:"#f7ecd2",b:"#3a5bd9",g:"#ffd76a",d:"#8a6d3b"},r:"..kkkkkkkk../.kwwwwwwwwk./.kwbbbbbbwk./.kwbggggbwk./.kwbgwwgbwk./.kwbggggbwk./.kwbbbbbbwk./.kwwwwwwwwk./.kwddddddwk./.kwwwwwwwwk./..kkkkkkkk../............"},sword:{p:{k:"#191007",s:"#dfe8ff",S:"#9fb4d8",g:"#c9a45c",b:"#6e4a22"},r:"..........kk/.........ksk/........kssk/..k....kssk./.ksk..kssk../.ksskkkssk../..ksskkssk../...kssgkk.../..kggkggk.../.kggk.kbbk../.kk...kbbk../.......kk..."},trophy:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",w:"#fff3d6",d:"#8a5c0a"},r:".kkkkkkkkkk./kgkGGGGGGkgk/kgkGwGGGGkgk/.kkGGGGGGkk./..kGGGGGGk../...kGGGGk.../....kGGk..../....kddk..../...kGGGGk.../..kGGGGGGk../..kkkkkkkk../............"},cart:{p:{k:"#191007",s:"#dfe8ff",g:"#c9a45c",r:"#e84a5f"},r:"............/kk........../.kkkkkkkkkk./..ksssssssk./..ksrsskssk./..ksssssssk./...kkkkkkk../....k...k.../...kkk.kkk../...ksk.ksk../...kkk.kkk../............"},gift:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",g:"#ffd76a",b:"#3a5bd9"},r:"...kk..kk.../..krrkkrrk../..krrkkrrk../.kkkkkkkkkk./.kbbbbgbbbbk/.kkkkkgkkkk./.kbbbkgkbbbk/.kbbbkgkbbbk/.kbbbkgkbbbk/.kbbbkgkbbbk/.kkkkkkkkkk./............"},shuffle:{p:{k:"#191007",b:"#7fd4ff",g:"#8fd694"},r:"............/......kkkk../.....kbbbbkk/..kkkkbbkkbk/.kbbbbk..kk./..kkkk....../......kkkk../..kkkkggkk../.kggggk.kk../..kkkkggkkbk/.....kggggkk/......kkkk.."},trash:{p:{k:"#191007",s:"#9fb4d8",S:"#dfe8ff",d:"#4a5878"},r:"....kkkk..../...kssssk.../.kkkkkkkkkk./.kSSSSSSSSk./..ksdssdsk../..ksdssdsk../..ksdssdsk../..ksdssdsk../..ksdssdsk../...kssssk.../...kkkkkk.../............"},home:{p:{k:"#191007",r:"#c94a3a",w:"#f7ecd2",d:"#6e4a22"},r:".....kk...../....krrk..../...krrrrk.../..krrrrrrk../.krrrrrrrrk./kkkkkkkkkkkk/.kwwwwwwwwk./.kwwkkkkwwk./.kwwkddkwwk./.kwwkddkwwk./.kkkkkkkkkk./............"},robot:{p:{k:"#191007",s:"#9fb4d8",S:"#dfe8ff",b:"#7fd4ff",r:"#e84a5f"},r:".....kk...../....krrk..../.....kk...../.kkkkkkkkkk./kskSSSSSSksk/kskSbSSbSksk/.kSSSSSSSSk./.kSkkkkkkSk./.kSSSSSSSSk./..kkkkkkkk../...k....k.../..kkk..kkk.."},gamepad:{p:{k:"#191007",p:"#6a4fa3",P:"#9a7ac8",w:"#eef1ff",r:"#e84a5f",g:"#8fd694"},r:"............/..kkkkkkkk../.kPPPPPPPPk./kPPwPPPPrrPk/kPwwwPPPrgPk/kPPwPPPPggPk/kPPPPPPPPPPk/.kkkPPPPkkk./..kk....kk../............/............/............"},chart:{p:{k:"#191007",b:"#7fd4ff",g:"#8fd694",y:"#ffd76a",r:"#e84a5f"},r:"............/.k.....kk.../.k....krrk../.k....krrk../.k.kk.krrk../.kkggkrrk.../.kkggkrrk.../.kbbkrrk..../.kbbkrrk..../.kyykrrk..../.kkkkkkkkkk./............"},copy:{p:{k:"#191007",w:"#f7ecd2",s:"#9fb4d8",b:"#3a5bd9"},r:"...kkkkkkk../..kwwwwwwwk./..kwbbbbbwk./..kwbbbbbwk./.kkkkkkkwkk./.kwwwwwwk.k./.kwbbbbbkk../.kwbbbbbwk../.kwbbbbbwk../.kwwwwwwwk../.kkkkkkkkk../............"},import:{p:{k:"#191007",b:"#7fd4ff",w:"#eef1ff",g:"#c9a45c"},r:".....kk...../....kbbk..../....kbbk..../..k.kbbk.k../...kbbbbk.../....kbbk..../.....kk...../.kkkkkkkkkk./.kggggggggk./.kggggggggk./.kkkkkkkkkk./............"},check:{p:{k:"#191007",g:"#4caf50",G:"#8fd694",w:"#eaffea"},r:"............/..........kk/.........kGk/........kGk./.kk....kGk../kGGk..kGk.../kGGGkkGk..../.kGGGGGk..../..kGGGk...../...kGk....../....k......./............"},star:{p:{k:"#191007",y:"#ffd76a",Y:"#fff3b0",d:"#d99a1f"},r:".....kk...../....kYYk..../....kYYk..../.kkkkYYkkkk./kYYYYYYYYYdk/.kYYYYYYddk./..kYYYYddk../..kYYkkddk../.kYYk..kddk./.kYk....kdk./.kk......kk./............"},warn:{p:{k:"#191007",y:"#ffd76a",d:"#191007"},r:".....kk...../....kyyk..../....kyyk..../...kyddyk.../...kyddyk.../..kyyddyyk../..kyyddyyk../.kyyyyyyyyk./.kyyyddyyyk./kyyyyyyyyyyk/kkkkkkkkkkkk/............"},skull:{p:{k:"#191007",w:"#f2ecd8",d:"#191007"},r:"...kkkkkk.../..kwwwwwwk../.kwwwwwwwwk./.kwwkkkkwwk./.kwkddddkwk./.kwwkkkkwwk./..kwwwwwwk../...kwkwkwk../...kkkkkkk../............/............/............"},shield:{p:{k:"#191007",b:"#3a7bd9",B:"#7fd4ff",w:"#eef1ff",g:"#ffd76a"},r:".kkkkkkkkkk./kBBbbbbbbBBk/kBbwwwwwwbBk/kBbwggggwbBk/kBbwgwwgwbBk/.kbwgwwgwbbk/.kbbggggbbk./..kbbbbbbk../...kbbbbk.../....kbbk..../.....kk...../............"},snow:{p:{k:"#bdefff",b:"#7fd4ff"},r:".....bb...../.b...bb...b./..b..bb..b../...bbbbbb.../.bbbbbbbbbb./....bbbb..../.bbbbbbbbbb./...bbbbbb.../..b..bb..b../.b...bb...b./.....bb...../............"},zzz:{p:{k:"#191007",b:"#7fd4ff",p:"#9a7ac8"},r:"............/.kkkk......./.kbbbk..kkk./....bk.kpppk/...bk....pk./..bk....pk../.kbbbk.kpppk/.kkkk..kkk../............/............/............/............"},run:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",w:"#f7ecd2",b:"#7fd4ff"},r:"............/..bb......../.bbbb.kkk.../..bb.kRRRk../....kRRRRk../.bb.kRRRRk../....kRRRRkk./....kRRRRRRk/....kwwwwwwk/....kkkkkkkk/............/............"},hourglass:{p:{k:"#191007",g:"#c9a45c",s:"#ffd76a",w:"#bdefff"},r:".kkkkkkkkkk./.kggggggggk./..kwwwwwwk../...kwsswk.../....kssk..../.....kk...../....kssk..../...kssssk.../..kssssssk../.kggggggggk./.kkkkkkkkkk./............"},guardShield:{p:{k:"#102a3a",w:"#ffffff",L:"#cfeeff",b:"#8fd8ff"},r:"....kkkk..../...kwwwwk.../..kwLLLLbk../..kwLLLLbk../..kwLLLLbk../..kLLLLLbk../..kLLLLLbk../...kLLLbk.../...kLLLbk.../....kLbk..../.....kk...../............"},target:{p:{k:"#191007",r:"#e83a4a",w:"#f7ecd2"},r:"...kkkkkk.../..krrrrrrk../.krwwwwwwrk./.krwrrrrwrk./krwrwwwwrwrk/krwrwrrwrwrk/krwrwrrwrwrk/krwrwwwwrwrk/.krwrrrrwrk./.krwwwwwwrk./..krrrrrrk../...kkkkkk..."},play:{p:{k:"#191007",g:"#4caf50",G:"#8fd694"},r:"............/..kk......../..kGk......./..kGGk....../..kGGGk...../..kGGGGk..../..kGGGk...../..kGGk....../..kGk......./..kk......../............/............"},pause:{p:{k:"#191007",w:"#eef1ff"},r:"............/..kkk..kkk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kkk..kkk../............/............"},ff:{p:{k:"#191007",g:"#ffd76a",G:"#fff3b0"},r:"............/.kk....kk.../.kGk...kGk../.kGGk..kGGk./.kGGGk.kGGGk/.kGGGGkkGGGk/.kGGGk.kGGGk/.kGGk..kGGk./.kGk...kGk../.kk....kk.../............/............"},flag:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",b:"#6e4a22",g:"#ffd76a"},r:"..kk......../..kbkkkkkkk./..kbkRRRRRrk/..kbkRgggrrk/..kbkRRRRRrk/..kbkkkkkkk./..kbk......./..kbk......./..kbk......./..kbk......./.kkkk......./............"},compass:{p:{k:"#191007",g:"#c9a45c",w:"#f7ecd2",r:"#e84a5f",b:"#3a5bd9"},r:"...kkkkkk.../..kggggggk../.kgwwwwwwgk./.kgwwrrwwgk./kgwwwrrwwwgk/kgwwrrrrwwgk/kgwwbbbbwwgk/kgwwwbbwwwgk/.kgwwbbwwgk./.kgwwwwwwgk./..kggggggk../...kkkkkk..."},feather:{p:{k:"#191007",w:"#eef1ff",b:"#bdefff",d:"#7a8ab0"},r:".......kkk../......kwwwk./.....kwbwwk./....kwbwwk../...kwbwwk.../..kwbwwk..../.kwbwwk...../.kwbwk....../kdwk......../kk........../............/............"},horn:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",r:"#c94a3a"},r:"..........kk/.........kGG/........kGGk/.......kGGgk/..kkkkkGGgk./.krrrrGGGGk./.krrrrGGGGk./..kkkkkGGgk./.......kGGgk/........kGGk/.........kGG/..........kk"},bomb:{p:{k:"#191007",d:"#2a3048",D:"#4a5878",y:"#ffd76a",o:"#ff8a3a"},r:".......y.y../......yoy.../.......y..../.....kkk..../....kDDDk.../...kDDDDDk../..kDDddddDk./..kDddddddk./..kdddddddk./...kdddddk../....kkkkk.../............"},swirl:{p:{k:"#191007",p:"#9a7ac8",P:"#cdb4f0",b:"#7fd4ff"},r:"...kkkkkk.../..kPPPPPPk../.kPPkkkkPPk./.kPk....kPk./kPk.kbbk.kPk/kPk.kbPk.kPk/kPk.kPPk.kPk/.kPk.kkkkPk./.kPk....kPk./.kPPkkkkPPk./..kPPPPPPk../...kkkkkk..."},sparkle:{p:{k:"#191007",y:"#ffd76a",Y:"#fff3b0",w:"#ffffff"},r:".....kk...../....kYYk..../....kYYk..../.kk.kYYk.kk./kYYkkYYkkYYk/.kYYYYYYYYk./..kYYwwYYk../.kYYYYYYYYk./kYYkkYYkkYYk/.kk.kYYk.kk./....kYYk..../.....kk....."},oni:{p:{k:"#191007",r:"#c94a3a",R:"#e87a5a",w:"#f7ecd2",y:"#ffd76a"},r:".kk......kk./.kyk....kyk./..kykkkkkyk./..kRRRRRRk../.kRwwRRwwRk./.kRwkRRkwRk./.kRRRRRRRRk./.kRwwwwwwRk./..kRwkwkwk../...kkkkkk.../............/............"},person:{p:{k:"#191007",s:"#f0c8a0",b:"#3a5bd9",B:"#7fa8e8",h:"#4a3220"},r:"....kkkk..../...khhhhk.../...kssssk.../...kskssk.../....kssk..../..kkbbbbkk../.kBbBBBBbBk./.kBbBBBBbBk./.kkBBBBBBkk./...kbbbbk.../...kkkkkk.../............"},hand:{p:{k:"#191007",s:"#f0c8a0",S:"#ffd9b0"},r:"...k.k.k..../..ksksksk.../..kskskskk../..kssssssk../.kssssssssk./.kSsssssssk./.kSssssssk../..ksssssk.../...kkkkk..../............/............/............"},save:{p:{k:"#191007",b:"#3a5bd9",w:"#eef1ff",s:"#9fb4d8"},r:".kkkkkkkkk../.kbbbbbbbkkk/.kbwwwwwwkk./.kbwsssswkk./.kbwwwwwwbk./.kbbbbbbbbk./.kbkkkkkkbk./.kbkwwwwkbk./.kbkwwwwkbk./.kbkkkkkkbk./.kkkkkkkkkk./............"},party:{p:{k:"#191007",y:"#ffd76a",r:"#e84a5f",b:"#7fd4ff",g:"#8fd694",p:"#cdb4f0"},r:".r..y...b.../..r...y...b./.kkkkkkkk.../krybgrypbkk./.kppppppk.../..kppppk..../...kppk..g../....kk....../..g....r..../.g......r.../............/............"},goalFlag:{p:{k:"#191007",w:"#f7ecd2",d:"#2a3048",b:"#6e4a22"},r:"..kkkkkkkkk./..kbkwdkwdk./..kbkdkwdkwk/..kbkwdkwdk./..kbkdkwdkwk/..kbkkkkkkk./..kbk......./..kbk......./..kbk......./..kbk......./.kkkk......./............"},repeat:{p:{k:"#191007",g:"#8fd694",b:"#7fd4ff"},r:"............/...kkkkkkk../..kgggggggkk/.kgk.....kkb/.kgk.......b/.kgk......../........bkb./.b.......bkb/.kbk....kbk./..kkbbbbbbk./...kkkkkk.../............"},swords:{p:{k:"#191007",s:"#dfe8ff",S:"#9fb4d8",g:"#c9a45c",b:"#6e4a22"},r:".kk......kk./.ksk....ksk./.kssk..kssk./..ksskkkssk./...ksskkssk./....kssssk../...kggkggk../..kggk.kggk./.kbbk...kbbk/.kbbk...kbbk/..kk.....kk./............"},gem:{p:{k:"#191007",b:"#3a7bd9",B:"#7fd4ff",w:"#ffffff",p:"#9a5fc0"},r:"....kkkk..../..kkBBBBkk../.kBwwBBBBBk./kBwBBBBBBpBk/kBBBBBBBBppk/.kBBBBBBppk./..kBBBBppk../...kBBppk.../....kBpk..../.....kk...../............/............"},fairyWing:{p:{k:"#191007",p:"#ff8fa0",P:"#ffd3dc",g:"#8fd694",y:"#ffd76a",w:"#ffffff"},r:"............/..kk....kk../.kPPk..kPPk./kPwwPkkPwwPk/kPPPPyyPPPPk/.kPPkyyykPPk/..kkkyyykkk./....kyyyk.../...kggggk.../..kggggggk../...kkkkkk.../............"},gearDoll:{p:{k:"#191007",s:"#9fb4d8",S:"#dfe8ff",b:"#7fd4ff",g:"#ffd76a"},r:".....kk...../....kssk..../..kksssskk../.kssSSSSssk./kssSbbbbSssk/kskSbSSbSksk/kssSbbbbSssk/.kssSSSSssk./..kksssskk../....kssk..../.....kk...../............"},flame:{p:{k:"#191007",r:"#e84a2a",o:"#ff8a3a",y:"#ffd76a",w:"#fff3b0"},r:".....kk...../....koyk..../...koyyk..../...koyyk..../..koyyyok.../.koywwwyok../.koywwwyork./koyywwyyorrk/koryyyyyorrk/.korrrrrrok./..kkkkkkkk../............"},crown:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",r:"#e84a5f",b:"#7fd4ff",w:"#fff3d6"},r:"............/.kk..kk..kk./kGGkkGGkkGGk/kGGGGGGGGGGk/kGwGgrrgGwGk/kGGGGbbGGGGk/.kGGGGGGGGk./.kggggggggk./..kkkkkkkk../............/............/............"},dice:{p:{k:"#191007",w:"#f7ecd2",r:"#e84a5f",d:"#2a3048"},r:".kkkkkkkkkk./.kwwwwwwwwk./.kwddwwddwk./.kwddwwddwk./.kwwwwwwwwk./.kwwwrrwwwk./.kwwwrrwwwk./.kwwwwwwwwk./.kwddwwddwk./.kwddwwddwk./.kkkkkkkkkk./............"}};
+const PX_ICONS={ticket:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",w:"#fff3d6"},r:"............/.kkkkkkkkkk./krRRrrrrrrrk/krRrrwwrrrrk/kkrrrrwwrrkk/.krrrrrrrrk./kkrrrrrrrrkk/krRrrrrrrRrk/krRrrwwrrrrk/krRrrwwrrrrk/.kkkkkkkkkk./............"},ticketGold:{p:{k:"#191007",r:"#d99a1f",R:"#ffd76a",w:"#fff3d6"},r:"............/.kkkkkkkkkk./krRRrrrrrrrk/krRrrwwrrrrk/kkrrrrwwrrkk/.krrrrrrrrk./kkrrrrrrrrkk/krRrrrrrrRrk/krRrrwwrrrrk/krRrrwwrrrrk/.kkkkkkkkkk./............"},lock:{p:{k:"#191007",g:"#c9a45c",G:"#f0d48a",d:"#7a5c22"},r:"....kkkk..../...kgGGgk.../...kg..gk.../...kg..gk.../..kkkkkkkk../.kgGGGGGGgk./.kgGkkkkGgk./.kgGkddkGgk./.kgGGddGGgk./.kgGGGGGGgk./..kkkkkkkk../............"},unlock:{p:{k:"#191007",g:"#c9a45c",G:"#f0d48a",d:"#7a5c22"},r:"....kkkk..../...kgGGgk.../...kg..gk.../...kg.....k./..kkkkkkk.gk/.kgGGGGGGgk./.kgGkkkkGgk./.kgGkddkGgk./.kgGGddGGgk./.kgGGGGGGgk./..kkkkkkkk../............"},heart:{p:{k:"#191007",r:"#e83a4a",R:"#ff8a96",d:"#a31624",w:"#fff3f3"},r:"............/.kkk....kkk./kRRRkkkkrrrk/kRwRrrrrrrdk/kRRrrrrrrrdk/.krrrrrrrdk./.krrrrrrdk../..krrrrrdk../...krrrdk.../....krdk..../.....kk...../............"},heartOff:{p:{k:"#5a6478",r:"#232c4a",R:"#39466e",d:"#161e38"},r:"............/.kkk....kkk./kRRRkkkkrrrk/kRRrrrrrrrdk/kRRrrrrrrrdk/.krrrrrrrdk./.krrrrrrdk../..krrrrrdk../...krrrdk.../....krdk..../.....kk...../............"},gold:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",w:"#fff3d6",d:"#8a5c0a"},r:".....kk...../....kGGk..../...kkGGkk.../..kddddddk../.kgGGGGGGgk./kgGwGGGGGGdk/kgGGGGGGGGdk/kgGGGGGGdddk/.kgGGGGddgk./.kggggggggk./..kkkkkkkk../............"},coin:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",w:"#fff3d6"},r:"...kkkkkk.../..kGGGGGGk../.kGwGGGGGGk./.kGGkkkkGGk./kGGGkwwkGGGk/kGGGkwGGGGGk/kGGGkGGkGGGk/.kGGkkkkGGk./.kGGGGGGGgk./..kggggggk../...kkkkkk.../............"},soundOn:{p:{k:"#191007",w:"#eef1ff",b:"#7fd4ff"},r:"............/......k...b./.....kwk...b/..kk.kwwk.b./.kwwkkwwwk.b/kwwwwwwwwk.b/kwwwwwwwwk.b/.kwwkkwwwk.b/..kk.kwwk.b./.....kwk...b/......k...b./............"},soundOff:{p:{k:"#191007",w:"#8b96b8",r:"#e84a5f"},r:"............/......k..r.r/.....kwk..r./..kk.kwwkr.r/.kwwkkwwwkr./kwwwwwwwwk../kwwwwwwwwkr./.kwwkkwwwkr./..kk.kwwkr.r/.....kwk..r./......k..r.r/............"},deck:{p:{k:"#191007",w:"#f7ecd2",b:"#3a5bd9",g:"#ffd76a",d:"#8a6d3b"},r:"..kkkkkkkk../.kwwwwwwwwk./.kwbbbbbbwk./.kwbggggbwk./.kwbgwwgbwk./.kwbggggbwk./.kwbbbbbbwk./.kwwwwwwwwk./.kwddddddwk./.kwwwwwwwwk./..kkkkkkkk../............"},sword:{p:{k:"#191007",s:"#dfe8ff",S:"#9fb4d8",g:"#c9a45c",b:"#6e4a22"},r:"..........kk/.........ksk/........kssk/..k....kssk./.ksk..kssk../.ksskkkssk../..ksskkssk../...kssgkk.../..kggkggk.../.kggk.kbbk../.kk...kbbk../.......kk..."},trophy:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",w:"#fff3d6",d:"#8a5c0a"},r:".kkkkkkkkkk./kgkGGGGGGkgk/kgkGwGGGGkgk/.kkGGGGGGkk./..kGGGGGGk../...kGGGGk.../....kGGk..../....kddk..../...kGGGGk.../..kGGGGGGk../..kkkkkkkk../............"},cart:{p:{k:"#191007",s:"#dfe8ff",g:"#c9a45c",r:"#e84a5f"},r:"............/kk........../.kkkkkkkkkk./..ksssssssk./..ksrsskssk./..ksssssssk./...kkkkkkk../....k...k.../...kkk.kkk../...ksk.ksk../...kkk.kkk../............"},gift:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",g:"#ffd76a",b:"#3a5bd9"},r:"...kk..kk.../..krrkkrrk../..krrkkrrk../.kkkkkkkkkk./.kbbbbgbbbbk/.kkkkkgkkkk./.kbbbkgkbbbk/.kbbbkgkbbbk/.kbbbkgkbbbk/.kbbbkgkbbbk/.kkkkkkkkkk./............"},shuffle:{p:{k:"#191007",b:"#7fd4ff",g:"#8fd694"},r:"............/......kkkk../.....kbbbbkk/..kkkkbbkkbk/.kbbbbk..kk./..kkkk....../......kkkk../..kkkkggkk../.kggggk.kk../..kkkkggkkbk/.....kggggkk/......kkkk.."},trash:{p:{k:"#191007",s:"#9fb4d8",S:"#dfe8ff",d:"#4a5878"},r:"....kkkk..../...kssssk.../.kkkkkkkkkk./.kSSSSSSSSk./..ksdssdsk../..ksdssdsk../..ksdssdsk../..ksdssdsk../..ksdssdsk../...kssssk.../...kkkkkk.../............"},home:{p:{k:"#191007",r:"#c94a3a",w:"#f7ecd2",d:"#6e4a22"},r:".....kk...../....krrk..../...krrrrk.../..krrrrrrk../.krrrrrrrrk./kkkkkkkkkkkk/.kwwwwwwwwk./.kwwkkkkwwk./.kwwkddkwwk./.kwwkddkwwk./.kkkkkkkkkk./............"},robot:{p:{k:"#191007",s:"#9fb4d8",S:"#dfe8ff",b:"#7fd4ff",r:"#e84a5f"},r:".....kk...../....krrk..../.....kk...../.kkkkkkkkkk./kskSSSSSSksk/kskSbSSbSksk/.kSSSSSSSSk./.kSkkkkkkSk./.kSSSSSSSSk./..kkkkkkkk../...k....k.../..kkk..kkk.."},gamepad:{p:{k:"#191007",p:"#6a4fa3",P:"#9a7ac8",w:"#eef1ff",r:"#e84a5f",g:"#8fd694"},r:"............/..kkkkkkkk../.kPPPPPPPPk./kPPwPPPPrrPk/kPwwwPPPrgPk/kPPwPPPPggPk/kPPPPPPPPPPk/.kkkPPPPkkk./..kk....kk../............/............/............"},chart:{p:{k:"#191007",b:"#7fd4ff",g:"#8fd694",y:"#ffd76a",r:"#e84a5f"},r:"............/.k.....kk.../.k....krrk../.k....krrk../.k.kk.krrk../.kkggkrrk.../.kkggkrrk.../.kbbkrrk..../.kbbkrrk..../.kyykrrk..../.kkkkkkkkkk./............"},copy:{p:{k:"#191007",w:"#f7ecd2",s:"#9fb4d8",b:"#3a5bd9"},r:"...kkkkkkk../..kwwwwwwwk./..kwbbbbbwk./..kwbbbbbwk./.kkkkkkkwkk./.kwwwwwwk.k./.kwbbbbbkk../.kwbbbbbwk../.kwbbbbbwk../.kwwwwwwwk../.kkkkkkkkk../............"},import:{p:{k:"#191007",b:"#7fd4ff",w:"#eef1ff",g:"#c9a45c"},r:".....kk...../....kbbk..../....kbbk..../..k.kbbk.k../...kbbbbk.../....kbbk..../.....kk...../.kkkkkkkkkk./.kggggggggk./.kggggggggk./.kkkkkkkkkk./............"},check:{p:{k:"#191007",g:"#4caf50",G:"#8fd694",w:"#eaffea"},r:"............/..........kk/.........kGk/........kGk./.kk....kGk../kGGk..kGk.../kGGGkkGk..../.kGGGGGk..../..kGGGk...../...kGk....../....k......./............"},star:{p:{k:"#191007",y:"#ffd76a",Y:"#fff3b0",d:"#d99a1f"},r:".....kk...../....kYYk..../....kYYk..../.kkkkYYkkkk./kYYYYYYYYYdk/.kYYYYYYddk./..kYYYYddk../..kYYkkddk../.kYYk..kddk./.kYk....kdk./.kk......kk./............"},warn:{p:{k:"#191007",y:"#ffd76a",d:"#191007"},r:".....kk...../....kyyk..../....kyyk..../...kyddyk.../...kyddyk.../..kyyddyyk../..kyyddyyk../.kyyyyyyyyk./.kyyyddyyyk./kyyyyyyyyyyk/kkkkkkkkkkkk/............"},skull:{p:{k:"#191007",w:"#f2ecd8",d:"#191007"},r:"...kkkkkk.../..kwwwwwwk../.kwwwwwwwwk./.kwwkkkkwwk./.kwkddddkwk./.kwwkkkkwwk./..kwwwwwwk../...kwkwkwk../...kkkkkkk../............/............/............"},shield:{p:{k:"#191007",b:"#3a7bd9",B:"#7fd4ff",w:"#eef1ff",g:"#ffd76a"},r:".kkkkkkkkkk./kBBbbbbbbBBk/kBbwwwwwwbBk/kBbwggggwbBk/kBbwgwwgwbBk/.kbwgwwgwbbk/.kbbggggbbk./..kbbbbbbk../...kbbbbk.../....kbbk..../.....kk...../............"},snow:{p:{k:"#bdefff",b:"#7fd4ff"},r:".....bb...../.b...bb...b./..b..bb..b../...bbbbbb.../.bbbbbbbbbb./....bbbb..../.bbbbbbbbbb./...bbbbbb.../..b..bb..b../.b...bb...b./.....bb...../............"},zzz:{p:{k:"#191007",b:"#7fd4ff",p:"#9a7ac8"},r:"............/.kkkk......./.kbbbk..kkk./....bk.kpppk/...bk....pk./..bk....pk../.kbbbk.kpppk/.kkkk..kkk../............/............/............/............"},run:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",w:"#f7ecd2",b:"#7fd4ff"},r:"............/..bb......../.bbbb.kkk.../..bb.kRRRk../....kRRRRk../.bb.kRRRRk../....kRRRRkk./....kRRRRRRk/....kwwwwwwk/....kkkkkkkk/............/............"},hourglass:{p:{k:"#191007",g:"#c9a45c",s:"#ffd76a",w:"#bdefff"},r:".kkkkkkkkkk./.kggggggggk./..kwwwwwwk../...kwsswk.../....kssk..../.....kk...../....kssk..../...kssssk.../..kssssssk../.kggggggggk./.kkkkkkkkkk./............"},guardShield:{p:{k:"#102a3a",w:"#ffffff",L:"#cfeeff",b:"#8fd8ff"},r:"....kkkk..../...kwwwwk.../..kwLLLLbk../..kwLLLLbk../..kwLLLLbk../..kLLLLLbk../..kLLLLLbk../...kLLLbk.../...kLLLbk.../....kLbk..../.....kk...../............"},target:{p:{k:"#191007",r:"#e83a4a",w:"#f7ecd2"},r:"...kkkkkk.../..krrrrrrk../.krwwwwwwrk./.krwrrrrwrk./krwrwwwwrwrk/krwrwrrwrwrk/krwrwrrwrwrk/krwrwwwwrwrk/.krwrrrrwrk./.krwwwwwwrk./..krrrrrrk../...kkkkkk..."},play:{p:{k:"#191007",g:"#4caf50",G:"#8fd694"},r:"............/..kk......../..kGk......./..kGGk....../..kGGGk...../..kGGGGk..../..kGGGk...../..kGGk....../..kGk......./..kk......../............/............"},pause:{p:{k:"#191007",w:"#eef1ff"},r:"............/..kkk..kkk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kwk..kwk../..kkk..kkk../............/............"},ff:{p:{k:"#191007",g:"#ffd76a",G:"#fff3b0"},r:"............/.kk....kk.../.kGk...kGk../.kGGk..kGGk./.kGGGk.kGGGk/.kGGGGkkGGGk/.kGGGk.kGGGk/.kGGk..kGGk./.kGk...kGk../.kk....kk.../............/............"},flag:{p:{k:"#191007",r:"#e84a5f",R:"#ff8fa0",b:"#6e4a22",g:"#ffd76a"},r:"..kk......../..kbkkkkkkk./..kbkRRRRRrk/..kbkRgggrrk/..kbkRRRRRrk/..kbkkkkkkk./..kbk......./..kbk......./..kbk......./..kbk......./.kkkk......./............"},compass:{p:{k:"#191007",g:"#c9a45c",w:"#f7ecd2",r:"#e84a5f",b:"#3a5bd9"},r:"...kkkkkk.../..kggggggk../.kgwwwwwwgk./.kgwwrrwwgk./kgwwwrrwwwgk/kgwwrrrrwwgk/kgwwbbbbwwgk/kgwwwbbwwwgk/.kgwwbbwwgk./.kgwwwwwwgk./..kggggggk../...kkkkkk..."},feather:{p:{k:"#191007",w:"#eef1ff",b:"#bdefff",d:"#7a8ab0"},r:".......kkk../......kwwwk./.....kwbwwk./....kwbwwk../...kwbwwk.../..kwbwwk..../.kwbwwk...../.kwbwk....../kdwk......../kk........../............/............"},horn:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",r:"#c94a3a"},r:"..........kk/.........kGG/........kGGk/.......kGGgk/..kkkkkGGgk./.krrrrGGGGk./.krrrrGGGGk./..kkkkkGGgk./.......kGGgk/........kGGk/.........kGG/..........kk"},bomb:{p:{k:"#191007",d:"#2a3048",D:"#4a5878",y:"#ffd76a",o:"#ff8a3a"},r:".......y.y../......yoy.../.......y..../.....kkk..../....kDDDk.../...kDDDDDk../..kDDddddDk./..kDddddddk./..kdddddddk./...kdddddk../....kkkkk.../............"},swirl:{p:{k:"#191007",p:"#9a7ac8",P:"#cdb4f0",b:"#7fd4ff"},r:"...kkkkkk.../..kPPPPPPk../.kPPkkkkPPk./.kPk....kPk./kPk.kbbk.kPk/kPk.kbPk.kPk/kPk.kPPk.kPk/.kPk.kkkkPk./.kPk....kPk./.kPPkkkkPPk./..kPPPPPPk../...kkkkkk..."},sparkle:{p:{k:"#191007",y:"#ffd76a",Y:"#fff3b0",w:"#ffffff"},r:".....kk...../....kYYk..../....kYYk..../.kk.kYYk.kk./kYYkkYYkkYYk/.kYYYYYYYYk./..kYYwwYYk../.kYYYYYYYYk./kYYkkYYkkYYk/.kk.kYYk.kk./....kYYk..../.....kk....."},oni:{p:{k:"#191007",r:"#c94a3a",R:"#e87a5a",w:"#f7ecd2",y:"#ffd76a"},r:".kk......kk./.kyk....kyk./..kykkkkkyk./..kRRRRRRk../.kRwwRRwwRk./.kRwkRRkwRk./.kRRRRRRRRk./.kRwwwwwwRk./..kRwkwkwk../...kkkkkk.../............/............"},person:{p:{k:"#191007",s:"#f0c8a0",b:"#3a5bd9",B:"#7fa8e8",h:"#4a3220"},r:"....kkkk..../...khhhhk.../...kssssk.../...kskssk.../....kssk..../..kkbbbbkk../.kBbBBBBbBk./.kBbBBBBbBk./.kkBBBBBBkk./...kbbbbk.../...kkkkkk.../............"},hand:{p:{k:"#191007",s:"#f0c8a0",S:"#ffd9b0"},r:"...k.k.k..../..ksksksk.../..kskskskk../..kssssssk../.kssssssssk./.kSsssssssk./.kSssssssk../..ksssssk.../...kkkkk..../............/............/............"},save:{p:{k:"#191007",b:"#3a5bd9",w:"#eef1ff",s:"#9fb4d8"},r:".kkkkkkkkk../.kbbbbbbbkkk/.kbwwwwwwkk./.kbwsssswkk./.kbwwwwwwbk./.kbbbbbbbbk./.kbkkkkkkbk./.kbkwwwwkbk./.kbkwwwwkbk./.kbkkkkkkbk./.kkkkkkkkkk./............"},party:{p:{k:"#191007",y:"#ffd76a",r:"#e84a5f",b:"#7fd4ff",g:"#8fd694",p:"#cdb4f0"},r:".r..y...b.../..r...y...b./.kkkkkkkk.../krybgrypbkk./.kppppppk.../..kppppk..../...kppk..g../....kk....../..g....r..../.g......r.../............/............"},goalFlag:{p:{k:"#191007",w:"#f7ecd2",d:"#2a3048",b:"#6e4a22"},r:"..kkkkkkkkk./..kbkwdkwdk./..kbkdkwdkwk/..kbkwdkwdk./..kbkdkwdkwk/..kbkkkkkkk./..kbk......./..kbk......./..kbk......./..kbk......./.kkkk......./............"},repeat:{p:{k:"#191007",g:"#8fd694",b:"#7fd4ff"},r:"............/...kkkkkkk../..kgggggggkk/.kgk.....kkb/.kgk.......b/.kgk......../........bkb./.b.......bkb/.kbk....kbk./..kkbbbbbbk./...kkkkkk.../............"},swords:{p:{k:"#191007",s:"#dfe8ff",S:"#9fb4d8",g:"#c9a45c",b:"#6e4a22"},r:".kk......kk./.ksk....ksk./.kssk..kssk./..ksskkkssk./...ksskkssk./....kssssk../...kggkggk../..kggk.kggk./.kbbk...kbbk/.kbbk...kbbk/..kk.....kk./............"},gem:{p:{k:"#191007",b:"#3a7bd9",B:"#7fd4ff",w:"#ffffff",p:"#9a5fc0"},r:"....kkkk..../..kkBBBBkk../.kBwwBBBBBk./kBwBBBBBBpBk/kBBBBBBBBppk/.kBBBBBBppk./..kBBBBppk../...kBBppk.../....kBpk..../.....kk...../............/............"},fairyWing:{p:{k:"#191007",p:"#ff8fa0",P:"#ffd3dc",g:"#8fd694",y:"#ffd76a",w:"#ffffff"},r:"............/..kk....kk../.kPPk..kPPk./kPwwPkkPwwPk/kPPPPyyPPPPk/.kPPkyyykPPk/..kkkyyykkk./....kyyyk.../...kggggk.../..kggggggk../...kkkkkk.../............"},gearDoll:{p:{k:"#191007",s:"#9fb4d8",S:"#dfe8ff",b:"#7fd4ff",g:"#ffd76a"},r:".....kk...../....kssk..../..kksssskk../.kssSSSSssk./kssSbbbbSssk/kskSbSSbSksk/kssSbbbbSssk/.kssSSSSssk./..kksssskk../....kssk..../.....kk...../............"},flame:{p:{k:"#191007",r:"#e84a2a",o:"#ff8a3a",y:"#ffd76a",w:"#fff3b0"},r:".....kk...../....koyk..../...koyyk..../...koyyk..../..koyyyok.../.koywwwyok../.koywwwyork./koyywwyyorrk/koryyyyyorrk/.korrrrrrok./..kkkkkkkk../............"},crown:{p:{k:"#191007",g:"#d99a1f",G:"#ffd76a",r:"#e84a5f",b:"#7fd4ff",w:"#fff3d6"},r:"............/.kk..kk..kk./kGGkkGGkkGGk/kGGGGGGGGGGk/kGwGgrrgGwGk/kGGGGbbGGGGk/.kGGGGGGGGk./.kggggggggk./..kkkkkkkk../............/............/............"},tower:{p:{k:"#191007",s:"#8fa3c8",S:"#dfe8ff",d:"#46557e",g:"#ffd76a",r:"#e84a5f"},r:".....kk...../....krrk..../....krrrk.../..kkkkkkkk../.kSSSSSSSSk./.kSddSSddSk./..kSSSSSSk../..kSkggkSk../..kSSSSSSk../.kSSddddSSk./.kSSSSSSSSk./kkkkkkkkkkkk"},dice:{p:{k:"#191007",w:"#f7ecd2",r:"#e84a5f",d:"#2a3048"},r:".kkkkkkkkkk./.kwwwwwwwwk./.kwddwwddwk./.kwddwwddwk./.kwwwwwwwwk./.kwwwrrwwwk./.kwwwrrwwwk./.kwwwwwwwwk./.kwddwwddwk./.kwddwwddwk./.kkkkkkkkkk./............"}};
 const pxCache={};
 function px(name,cls){
   const key=name+"|"+(cls||"");
@@ -4233,7 +4264,7 @@ let nextID=1;
 const G={
   screen:"start", // start | battle | mulligan | reward | shop | over | challenge
   battle:1,playerSkill:0,enemySkill:0, // リーダースキルは両者「号令」固定
-  mode:"run", // run=通常5戦 / nuki=50人抜き(手動) / challenge=コード対戦(自動) / manual=手動対戦・四天王
+  mode:"run", // run=通常5戦 / nuki=試練の塔(手動) / challenge=コード対戦(自動) / manual=手動対戦・四天王
   ch:null, // チャレンジ進行 {wins,lives,battles,deckName,deck,speed,skip,paused,runId,autoNextTimer}
   challengeData:{unlocked:false,best:0,decks:[],lastClearDeck:null,nuki:{bestReached:0,bestWins:0,conquered:false,title:"",milestonesAwarded:[]},vsRecords:{},vsManualRecords:{},firstRecords:{},unlockTickets:0,unlockTicketsEarned:0,kingRecords:{},kingTicketsAwarded:{},unlockTicketsV2:true,unlockTicketsV3:true,unlockTicketsV4:true,unlockTicketsV5:true,unlockTicketsV6:true,unlockTicketsV7:true,unlockTicketsV8:true,unlockedCards:[],appearanceOffCards:[]},
   challengeViewDeck:null,challengeMsg:"",challengePlayMode:"auto", // チャレンジの戦い方 auto|manual
@@ -4372,7 +4403,7 @@ function aiLevelFor(opp){
   if(G.aiLevels&&G.aiLevels[opp?"e":"p"])return G.aiLevels[opp?"e":"p"];
   if(aiProfileFor(opp))return 8; // 四天王・チャンピオンは専用AI
   if(G.mode==="challenge")return 7;
-  if(G.mode==="nuki")return 7; // 50人抜きの敵は一番賢いAI(level7、テーマ判定で8)
+  if(G.mode==="nuki")return 7; // 試練の塔の敵は一番賢いAI(level7、テーマ判定で8)
   if(G.mode==="manual")return 7; // 手動対戦の敵は一番賢いAI(level7)
   return opp?tier():7;
 }
@@ -4396,7 +4427,7 @@ function sideName(opp){
 function isAutoBattle(){
   return G.mode==="challenge"&&!!G.ch&&G.ch.kind==="versus";
 }
-function isChallengeManual(){return false;} // 旧チャレンジの手動は50人抜きへ移行
+function isChallengeManual(){return false;} // 旧チャレンジの手動は試練の塔へ移行
 /* 強化コイン(2026-12-24): 後攻補償。0PPで使えて、そのターンだけPP+2。
    1回限り。付けるのは本編ボス戦(第3・6・9戦、敵ボス側)と
    コード対戦(自動・手動とも後攻側)だけ。四天王・チャンピオン
@@ -6067,7 +6098,7 @@ function serializeEdit(ed){
     pendingSource:ed.pendingSource||null,msg:ed.msg||""};
 }
 function saveGame(){
-  if(G.mode!=="run")return; // 50人抜き/対戦は通常プレイのセーブを上書きしない
+  if(G.mode!=="run")return; // 試練の塔/対戦は通常プレイのセーブを上書きしない
   if(!G.myDeck||G.myDeck.length<1)return;
   storageSet(SAVE_KEY,JSON.stringify({
     runV:2,battle:G.battle,myDeck:G.myDeck,gold:0,items:[],poolV:3,
@@ -6792,7 +6823,7 @@ function loadChallengeData(){
       unlockTicketsV13:!!d.unlockTicketsV13,
       unlockTicketsV14:!!d.unlockTicketsV14,
       unlockTicketsV15:!!d.unlockTicketsV15,
-      // 50人抜きの記録(旧チャレンジのbest/firstRecordsとは別に保持)
+      // 試練の塔の記録(旧チャレンジのbest/firstRecordsとは別に保持)
       nuki:(d.nuki&&typeof d.nuki==="object"&&!Array.isArray(d.nuki))?{
         bestReached:Math.min(50,Math.max(0,Math.floor(d.nuki.bestReached||0))),
         bestWins:Math.min(50,Math.max(0,Math.floor(d.nuki.bestWins||0))),
@@ -7603,7 +7634,7 @@ async function aiSkillAtTurnStart(opp){
 // 旧AIは攻撃可能な味方が2体いれば常に温存・使用していたため、
 // 2PPで+2点のために4〜5コストの召喚を遅らせる場面が多かった。
 function aiSkillDecision(opp,stage,level){
-  if(G.mode==="nuki"&&opp)return false; // 50人抜きの敵リーダースキルは無し
+  if(G.mode==="nuki"&&opp)return false; // 試練の塔の敵リーダースキルは無し
   const s=side(opp),foe=side(!opp);
   if(s.skillUsed||s.pp<2)return false;
   const ready=s.field.filter(m=>m&&canAttackNow(m,opp,false));
@@ -9453,7 +9484,7 @@ function openRetryShop(savedShop){
 }
 
 /* ================= 戦後編集(2026-12-25) =================
-   通常プレイ・50人抜き共通。勝敗問わず戦後に1回だけ、
+   通常プレイ・試練の塔共通。勝敗問わず戦後に1回だけ、
    スカウト採用かショップのどちらか1つを選ぶ(スキップ可)。
    1回の編集でできるのは追加/入れ替え/削除/変化のどれか1アクション。
    同名枚数・デッキ枚数の制限なし(削除は最低1枚を残す)。
@@ -9709,7 +9740,7 @@ function finishEdit(){
   }else afterNukiEdit();
 }
 
-/* ================= 50人抜き(2026-12-25) =================
+/* ================= 試練の塔(2026-12-25) =================
    旧チャレンジを置き換える。四天王はそのまま。
    保存デッキ持ち込み可(無ければ固定初期デッキ)、最初から入れる。
    ライフ最大3・負け-1・勝ち+1(上限3)。リトライ/お荷物なし。
@@ -9724,7 +9755,7 @@ const NUKI_MILESTONES=[
   {at:5,tickets:5},{at:10,tickets:5},{at:15,tickets:5},{at:20,tickets:5},
   {at:25,tickets:5},{at:30,tickets:5},{at:35,tickets:5},{at:40,tickets:5},
   {at:45,tickets:5},
-  {at:50,tickets:0,title:"五十人抜き制覇",deckPick:true}
+  {at:50,tickets:0,title:"試練の塔制覇",deckPick:true}
 ];
 const NUKI_LIFE_MAX=3;
 const NUKI_KEY="cardlab-nuki-v1";
@@ -9797,7 +9828,7 @@ function openChallenge(){openNuki();} // 旧ボタン互換
 function startNuki(deckName,deck,sourceId){
   const saved=loadNukiRun();
   if(saved&&saved.state!=="over"
-    &&!window.confirm("挑戦中の50人抜き（"+saved.pos+"人目）を消して新しく始める？"))return;
+    &&!window.confirm("挑戦中の試練の塔（"+saved.pos+"人目）を消して新しく始める？"))return;
   SFX.button();closeDeckViewer();
   G.mode="nuki";
   G.ch={kind:"nuki",deckName:deckName,sourceId:sourceId||null,
@@ -9867,7 +9898,7 @@ function resumeNuki(){
   startNukiBattle(false,true); // 戦闘途中終了はその戦闘の最初から(先後は保存通り)
 }
 function deleteNukiRun(){
-  if(!window.confirm("挑戦中の50人抜きを消す？"))return;
+  if(!window.confirm("挑戦中の試練の塔を消す？"))return;
   clearNukiRun();SFX.button();render();
 }
 function startNukiBattle(newRun,keepFirst){
@@ -9899,7 +9930,7 @@ function startNukiBattle(newRun,keepFirst){
   G.message=ch.pos+"人目："+ch.opp.legend+"・"+ch.opp.type
     +(ch.opp.boss?"（中間ボス）":"")+"。先行は"+(ch.firstIsMe?"あなた":"相手");
   saveNukiRun("battle"); // 1戦ごとに自動保存
-  devLogBegin("50人抜き "+ch.pos+"人目",ch.deckName,ch.deck,
+  devLogBegin("試練の塔 "+ch.pos+"人目",ch.deckName,ch.deck,
     ch.opp.legend+"・"+ch.opp.type,oppTemplates,ch.firstIsMe);
   SFX.turn();render();
 }
@@ -10018,7 +10049,7 @@ function nukiOverHtml(){
   const ch=G.ch,rec=nukiRecord();
   const conquered=!!ch.conquered;
   let h='<div class="overlay"><div class="panel"><h1>'
-    +(conquered?px("trophy","pxMid")+" 50人抜き制覇！"
+    +(conquered?px("trophy","pxMid")+" 試練の塔制覇！"
       :px("goalFlag","pxMid")+" "+ch.pos+"人目で終了")
     +'</h1><div class="vsScore">'+ch.wins+"勝"+ch.losses+"敗</div>"
     +'<div class="statChips"><span class="chip">「'+esc(ch.deckName)+'」</span>'
@@ -10045,7 +10076,7 @@ function nukiOverHtml(){
   }
   h+='<div class="choiceRow" style="margin-top:18px">'+deckButtonHtml()
     +'<button style="font-size:18px;padding:14px 36px;background:#6a1b9a" onclick="openNuki()">'
-    +px("trophy")+" 50人抜きへ</button>"
+    +px("trophy")+" 試練の塔へ</button>"
     +'<button class="sub" onclick="backToStart()">'+px("home")+" タイトル</button>"
     +"</div></div></div>";
   return h;
@@ -10054,8 +10085,11 @@ function nukiHtml(){
   const cd=G.challengeData,rec=nukiRecord(),saved=loadNukiRun();
   const perks=challengePerks(challengePerkBest());
   const nextMs=NUKI_MILESTONES.find(m=>!rec.milestonesAwarded.includes(m.at));
-  let h='<div class="overlay"><div class="panel"><h1>'
-    +px("trophy","pxMid")+" 50人抜き</h1>"
+  let floors='<div class="towerFloors">';
+  for(let i=1;i<=10;i++)floors+='<span class="'+(rec.bestReached>=i*5?"on":"")+'"></span>';
+  floors+='</div><div class="towerFloorNums"><span>5</span><span>25</span><span>50</span></div>';
+  let h='<div class="overlay"><div class="panel towerPanel"><div class="towerHero">'
+    +px("tower")+'</div><h1>試練の塔</h1>'+floors
     +'<div class="statChips">'
     +'<span class="chip">'+px("heart")+"×3</span>"
     +'<span class="chip">'+px("chart")+" 最高 "+rec.bestReached+"人目・"+rec.bestWins+"勝</span>"
@@ -10066,10 +10100,8 @@ function nukiHtml(){
       +nextMs.at+"人目で "+(nextMs.tickets?"封印チケット"+nextMs.tickets+"枚"
         :"称号＋好きなカード1枚")+"</div>"
       :'<div class="nextReward nextRewardBig">'+px("party","pxMid")+" 節目コンプリート</div>")
-    +'<div class="statChips"><span class="chip">旧チャレンジ 最高 '+cd.best+"勝</span>"
-    +(perks.unlocked.length?'<span class="chip">'+px("gift")+" "
-      +challengePerkSummary(perks)+"</span>":"")
-    +"</div>"
+    +(perks.unlocked.length?'<div class="statChips"><span class="chip">'+px("gift")+" "
+      +challengePerkSummary(perks)+"</span></div>":"")
     +(G.challengeMsg?'<p style="color:#ffd76a;font-weight:bold">'
       +esc(G.challengeMsg)+"</p>":"");
   if(saved){
@@ -12241,12 +12273,14 @@ function startHtml(){
       :"")
     +(G.challengeMsg?'<p style="color:#ffd76a;font-weight:bold">'+esc(G.challengeMsg)+"</p>":"")
     +'<div style="margin-top:18px"><button style="font-size:20px;padding:16px 44px" onclick="startRun()">'+(G.savedRun?"最初から始める":px("play")+" 通常プレイ 5戦")+'</button></div>'
-    +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#6a1b9a" onclick="openNuki()">'+px("trophy")+' 50人抜き'
-      +(G.nukiSaved&&G.nukiSaved.state!=="over"?'（つづき '+G.nukiSaved.pos+'人目）'
-        :nukiRecord().bestReached?'（最高'+nukiRecord().bestReached+'人目）':"")
-      +'</button></div>' 
+    +'<div class="modePair"><button class="modeCard modeTower" onclick="openNuki()">'+px("tower")
+      +'<span class="modeName">試練の塔</span><span class="modeSub">'
+      +(G.nukiSaved&&G.nukiSaved.state!=="over"?'つづき '+G.nukiSaved.pos+'人目'
+        :nukiRecord().bestReached?'最高 '+nukiRecord().bestReached+'人目':'50人・ライフ3')
+      +'</span></button>'
     // 四天王は最初から挑める(2026-12-23)
-    +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#5e1f3a" onclick="openFourKings()">'+px("oni")+' 四天王</button></div>'
+    +'<button class="modeCard modeKing" onclick="openFourKings()">'+px("oni")
+      +'<span class="modeName">四天王</span><span class="modeSub">4人＋チャンピオン</span></button></div>'
     // デッキコード対戦だけは最初から開いている(友達がURLを開いてすぐ対戦できる入口)
     +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#c62828" onclick="openVersus()">'+px("swords")+' デッキコード対戦</button></div>'
     +(devLogEnabled()?'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#1565c0" onclick="openCpuBattle()">CPU戦</button></div>':"")
@@ -13526,7 +13560,7 @@ function overHtml(){
               +px("save")+" デッキを保存</button>")
           +"</div>")
       +'<div class="choiceRow"><button style="background:#6a1b9a" onclick="openNuki()">'
-      +px("trophy")+" 50人抜きへ</button></div>";
+      +px("trophy")+" 試練の塔へ</button></div>";
   }
   h+='<div class="choiceRow" style="margin-top:18px">'+deckButtonHtml()
     +'<button style="font-size:18px;padding:14px 36px" onclick="backToStart()">'+px("home")+' タイトル</button></div></div></div>';
@@ -13664,11 +13698,11 @@ function deckListActionsHtml(e){
   let h='<div class="deckListActions">';
   if(e.savedId){
     h+='<button style="background:#2e7d32" onclick="startSavedDeckFromList(\''+e.savedId+'\')">'
-      +px("trophy")+' 50人抜き開始</button>';
+      +px("trophy")+' 試練の塔開始</button>';
     h+='<button class="warn" onclick="deleteSavedDeckFromList(\''+e.savedId+'\')">削除</button>';
   }else if(e.lastClear)
     h+='<button style="background:#2e7d32" onclick="startLastClearFromList()">'
-      +px("trophy")+' 50人抜き開始</button>';
+      +px("trophy")+' 試練の塔開始</button>';
   else if(e.run)
     h+='<button style="background:#2e7d32" onclick="resumeRunFromList()">'
       +px("play")+' つづきから</button>';
