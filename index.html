@@ -2855,6 +2855,11 @@ body:has(#cardPopup:not([hidden]))
 <style id="tower-theme">
 /* 試練の塔+四天王 モードバナー(2026-12-25 横長・紺紫背景・金の塔。四天王の赤黒と配色を揃える。稲妻装飾は2026-12-25ユーザー指示で削除) */
 .modePair{display:flex;flex-direction:column;gap:10px;width:min(430px,94%);margin:16px auto 0}
+/* タイトル下段4ボタン(対戦/ショップ/カード一覧/ガチャ)は2x2でコンパクトに(2026-12-25) */
+.titleSubGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(430px,94%);margin:12px auto 0}
+.titlePanel .titleSubGrid button{width:100%;min-width:0;font-size:17px;padding:11px 6px;white-space:nowrap}
+.titlePanel .titleSubGrid button::before{left:8px}
+.titlePanel .titleFootRow button.sub{min-width:0;padding-left:16px;padding-right:16px;white-space:nowrap}
 .titlePanel button.modeCard{position:relative;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:0 20px;border:2px solid #c9a45c;border-radius:6px}
 .modeCard .modeName{position:relative;z-index:2;font-family:var(--mincho);font-weight:800;line-height:1.1}
 .titlePanel button.modeTower{height:104px;background:
@@ -12306,23 +12311,24 @@ function startHtml(){
     +'<button class="modeCard modeKing" onclick="openFourKings()">'
       +championArtHtml()
       +'<span class="modeName">四天王</span></button></div>'
-    // デッキコード対戦だけは最初から開いている(友達がURLを開いてすぐ対戦できる入口)
-    +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#c62828" onclick="openVersus()">'+px("swords")+' デッキコード対戦</button></div>'
-    +(devLogEnabled()?'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#1565c0" onclick="openCpuBattle()">CPU戦</button></div>':"")
-    +'<div style="margin-top:14px"><button'
+    // 対戦だけは最初から開いている(友達がURLを開いてすぐ対戦できる入口)
+    // 下段4ボタンは2x2でコンパクトに(2026-12-25)。ショップはチケット数表示なし
+    +'<div class="titleSubGrid">'
+    +'<button style="background:#c62828" onclick="openVersus()">'+px("swords")+' 対戦</button>'
+    +'<button'
     +((unlockTickets()>=UNLOCK_TICKET_COST&&appearanceOffNames().length<APPEARANCE_OFF_MAX)
       ?' class="unlockReadyBtn"':"")
-    +' style="font-size:18px;padding:14px 36px;background:#b8860b" onclick="openTicketShop()">'
+    +' style="background:#b8860b" onclick="openTicketShop()">'
     +((unlockTickets()>=UNLOCK_TICKET_COST&&appearanceOffNames().length<APPEARANCE_OFF_MAX)
       ?'<span class="unlockSpark s1">'+px("sparkle")+'</span>'
        +'<span class="unlockSpark s2">'+px("star")+"</span>":"")
-    +px("cart")+' ショップ '+px("ticketGold")+unlockTickets()+'枚'
-    +((unlockTickets()>=UNLOCK_TICKET_COST&&appearanceOffNames().length<APPEARANCE_OFF_MAX)
-      ?'<span class="unlockBadge">'+px("lock")+' 封印できる</span>':"")
-    +'</button></div>'
-    +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#1565c0" onclick="openCardList()">'+px("deck")+' カード一覧</button></div>'
-    +'<div style="margin-top:14px"><button style="font-size:18px;padding:14px 36px;background:#6a1b9a" onclick="openGacha()">'+px("gem")+' ガチャ</button></div>'
-    +'<div style="margin-top:14px">'+deckButtonHtml()
+    +px("cart")+' ショップ'
+    +'</button>'
+    +'<button style="background:#1565c0" onclick="openCardList()">'+px("deck")+' カード一覧</button>'
+    +'<button style="background:#6a1b9a" onclick="openGacha()">'+px("gem")+' ガチャ</button>'
+    +'</div>'
+    +'<div class="titleFootRow" style="margin-top:12px">'+deckButtonHtml()
+    +(devLogEnabled()?' <button class="sub" onclick="openCpuBattle()">CPU戦</button>':"")
     +' <button class="sub" onclick="toggleMute()">'+(muted?px("soundOff")+" 音OFF":px("soundOn")+" 音ON")+"</button></div>"
     +"</div></div>";
   return h;
