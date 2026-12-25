@@ -2853,14 +2853,14 @@ body:has(#cardPopup:not([hidden]))
 <div id="kingDeckPopup" hidden onclick="if(event.target===this)closeKingDeckPopup()"></div>
 
 <style id="tower-theme">
-/* 試練の塔+四天王 モードバナー(2026-12-25 覇者の塔風: 横長・稲妻・青背景・金の塔) */
+/* 試練の塔+四天王 モードバナー(2026-12-25 横長・金の稲妻・紺紫背景・金の塔。四天王の赤黒+暖色稲妻と配色を揃える) */
 .modePair{display:flex;flex-direction:column;gap:10px;width:min(430px,94%);margin:16px auto 0}
 .titlePanel button.modeCard{position:relative;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:0 20px;border:2px solid #c9a45c;border-radius:6px}
 .modeCard .modeName{position:relative;z-index:2;font-family:var(--mincho);font-weight:800;line-height:1.1}
 .titlePanel button.modeTower{height:104px;background:
-  radial-gradient(180px 90px at 82% 30%,rgba(127,212,255,.55),transparent 70%),
-  radial-gradient(140px 80px at 12% 80%,rgba(232,58,74,.35),transparent 70%),
-  linear-gradient(100deg,#4a060f 0%,#7a1020 24%,#2a0a4a 50%,#062a6e 78%,#0a4a9e 100%)!important}
+  radial-gradient(180px 90px at 82% 30%,rgba(255,183,71,.34),transparent 70%),
+  radial-gradient(140px 80px at 12% 82%,rgba(143,16,36,.30),transparent 70%),
+  linear-gradient(100deg,#0d1226 0%,#1a2340 28%,#241640 55%,#160f2e 82%,#0d1226 100%)!important}
 .modeTower .modeName{font-size:36px;letter-spacing:.1em;color:#ffdf7e;
   text-shadow:2px 2px 0 #3a1c00,-1px -1px 0 rgba(58,28,0,.8),0 0 14px rgba(255,170,40,.75)}
 .titlePanel button.modeKing{height:104px;background:
@@ -2876,10 +2876,10 @@ body:has(#cardPopup:not([hidden]))
 .towerArtImg{position:absolute;right:12px;bottom:-68px;height:172px;z-index:1;image-rendering:pixelated;pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%);mask-composite:intersect;
-  filter:drop-shadow(0 0 14px rgba(127,212,255,.55))}
-.bolt{position:absolute;z-index:1;background:linear-gradient(180deg,#fff,#7fd4ff);pointer-events:none;
+  filter:drop-shadow(0 0 14px rgba(255,183,71,.55))}
+.bolt{position:absolute;z-index:1;background:linear-gradient(180deg,#fff7d6,#ffd76a 45%,#d99a1f);pointer-events:none;
   clip-path:polygon(55% 0,100% 0,62% 42%,94% 42%,28% 100%,46% 55%,16% 55%);
-  filter:drop-shadow(0 0 6px rgba(127,212,255,.95))}
+  filter:drop-shadow(0 0 6px rgba(255,183,71,.9))}
 .bolt.b1{left:2px;top:-6px;width:14px;height:66px;opacity:.65}
 .bolt.b2{left:57%;top:-10px;width:15px;height:60px;opacity:.8}
 .bolt.b3{right:96px;top:-8px;width:20px;height:80px;opacity:.95}
@@ -2887,9 +2887,9 @@ body:has(#cardPopup:not([hidden]))
 .towerPanel{max-width:620px;padding-top:18px}
 .towerHero{position:relative;overflow:hidden;height:150px;border:2px solid #c9a45c;border-radius:6px;
   display:flex;align-items:center;padding:0 24px;text-align:left;
-  background:radial-gradient(240px 120px at 84% 26%,rgba(127,212,255,.55),transparent 70%),
-  radial-gradient(180px 100px at 10% 84%,rgba(232,58,74,.35),transparent 70%),
-  linear-gradient(100deg,#4a060f 0%,#7a1020 24%,#2a0a4a 50%,#062a6e 78%,#0a4a9e 100%)}
+  background:radial-gradient(240px 120px at 84% 26%,rgba(255,183,71,.34),transparent 70%),
+  radial-gradient(180px 100px at 10% 84%,rgba(143,16,36,.30),transparent 70%),
+  linear-gradient(100deg,#0d1226 0%,#1a2340 28%,#241640 55%,#160f2e 82%,#0d1226 100%)}
 .towerHero .towerArtImg{right:16px;bottom:-94px;height:244px}
 .towerHero h1{position:relative;z-index:2;font-size:42px;letter-spacing:.1em;margin:0;padding:0;background:none;color:#ffdf7e;
   text-shadow:2px 2px 0 #3a1c00,-1px -1px 0 rgba(58,28,0,.8),0 0 16px rgba(255,170,40,.75)}
@@ -2897,7 +2897,7 @@ body:has(#cardPopup:not([hidden]))
 .towerFloors span{flex:1;height:16px;background:#141d3d;box-shadow:inset 0 0 0 2px rgba(201,164,92,.45)}
 .towerFloors span.on{background:linear-gradient(180deg,#ffd76a 0 45%,#d99a1f 45% 100%)}
 .towerFloorNums{display:flex;justify-content:space-between;width:min(460px,96%);margin:0 auto;color:#9fb4d8;font-size:12px}
-.towerPanel .challengeDeckRow{background:linear-gradient(180deg,rgba(122,63,209,.20) 0 30%,rgba(20,28,58,.92) 30% 100%);border:2px solid rgba(201,164,92,.65);padding:13px 14px}
+.towerPanel .challengeDeckRow{background:linear-gradient(180deg,rgba(201,164,92,.14) 0 30%,rgba(20,28,58,.92) 30% 100%);border:2px solid rgba(201,164,92,.65);padding:13px 14px}
 .towerPanel .challengeDeckRow .cdName{font-size:19px}
 .towerPanel .nextReward{margin-top:14px}
 @media (max-width:640px){
