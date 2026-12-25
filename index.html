@@ -2611,7 +2611,7 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
   color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kingDeckCurrent .pxIcon{vertical-align:-3px}
 .kingDeckBtn{flex:0 0 auto;font-size:16px;padding:11px 20px!important}
-/* 四天王画面(2026-12-23): 細かい文字(テーマデッキ・枚数・先行・
+/* 四天王画面(2026-12-23): 細かい文字(テーマデッキ・枚数・先攻・
    通算・撃破報酬)を消し、四天王/チャンピオン本人の絵を大きく出す。
    名前と挑戦/確認ボタンだけ。撃破済みは星、未解放チャンピオンは
    絵をシルエットにして撃破した四天王の数だけ星を光らせる。 */
@@ -2969,6 +2969,41 @@ body:has(#cardPopup:not([hidden]))
   .towerHero{height:136px;padding:0 18px}
   .towerHero h1{font-size:36px}
   .towerHero .towerArtImg{height:216px;bottom:-80px;right:8px}
+}
+/* 対戦画面批評反映(2026-12-25): 先攻・後攻は手動と枠でまとめ、入力欄と読み込むを
+   横並び、記録は2列、音はヘッダー隅アイコン、下部はタイトルへ戻るだけ */
+.versusPanel{position:relative;max-width:620px;padding-top:18px}
+.versusPanel h1{padding-left:56px;padding-right:56px}
+.versusPanel .soundCornerBtn{position:absolute;top:12px;left:12px;z-index:5;
+  width:52px!important;min-width:52px;height:52px;padding:6px!important;
+  background:#3a1a5e!important;border:3px solid #c9a45c!important;
+  box-shadow:inset 0 0 0 2px #14081f,3px 4px 0 rgba(0,0,0,.55)!important}
+.versusPanel .soundCornerBtn::before{content:none!important}
+.versusPanel .soundCornerBtn .pxIcon{width:30px;height:30px;vertical-align:middle}
+.vsCodeRow{display:flex;gap:8px;align-items:stretch;margin:12px 0 4px}
+.vsCodeRow .codeInput{flex:1;min-width:0;width:auto}
+.vsCodeRow button{flex:0 0 auto;background:#1565c0;white-space:nowrap}
+.vsHint{font-size:12.5px;color:#9fb4d8;margin:2px 0 0}
+.vsManualBox{border:1.5px solid rgba(201,164,92,.55);border-radius:12px;
+  padding:10px 10px 12px;margin:14px auto 0;max-width:460px;background:rgba(255,255,255,.03)}
+.vsManualBox .choiceRow{margin:0 0 10px}
+.vsRecords{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;text-align:left}
+.vsRecordCol{min-width:0}
+.vsRecordCol h2{font-size:16px;margin:0 0 6px;text-align:center;white-space:nowrap}
+.vsRecordCol .vsRecordRow{border:none;background:rgba(255,255,255,.04);
+  padding:6px 8px;margin:5px 0;font-size:13.5px}
+.vsRecordCol .statChips{margin:0}
+.vsRecordCol .chip{font-size:13px;padding:4px 12px}
+.vsFoot{margin-top:16px}
+@media (max-width:640px){
+  .versusPanel{padding:14px 10px}
+  .versusPanel .soundCornerBtn{top:10px;left:10px;width:48px!important;min-width:48px;height:48px}
+  .versusPanel .soundCornerBtn .pxIcon{width:31px;height:31px}
+  .versusPanel h1{font-size:22px;white-space:nowrap;padding-left:54px;padding-right:6px;
+    padding-bottom:10px;margin-bottom:8px}
+  .vsRecords{margin-top:12px}
+  .vsRecordCol .vsRecordRow{font-size:13px;padding:5px 7px}
+  .vsFoot{margin-top:12px}
 }
 </style>
 <script>
@@ -4528,7 +4563,7 @@ function isChallengeManual(){return false;} // 旧チャレンジの手動は試
    コード対戦(自動・手動とも後攻側)だけ。四天王・チャンピオン
    (自分後攻固定)とチャレンジ・本編雑魚/エリートには付けない。
    測定根拠: second-player-compensation-20261224.md
-   (先行勝率81.9%→強化コインで51.8%)。
+   (先攻勝率81.9%→強化コインで51.8%)。
    コインは手札のカードではなくside.coinフラグで持つので、
    マリガン交換・手札上限/燃焼・スカウト・デッキ保存/コードに混入しない。 */
 const COIN_PP=2;
@@ -6162,9 +6197,9 @@ function confirmMulligan(redraw){
   cleanupTransientFx();closeCardDetail();
   G.mulliganSel=[];G.screen="battle";
   if((G.mode==="manual"||G.mode==="nuki")&&G.ch&&!G.ch.firstIsMe){
-    // 後攻: 相手の先行ターンから始まる
+    // 後攻: 相手の先攻ターンから始まる
     G.phase="enemy";G.animating=true;
-    G.message="相手が先行。"+enemyName()+"のターン…";
+    G.message="相手が先攻。"+enemyName()+"のターン…";
     render();
     const m=G.mode;
     sleep(900).then(()=>{if(G.mode===m&&G.screen==="battle"){
@@ -10023,7 +10058,7 @@ function startNukiBattle(newRun,keepFirst){
   first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
   second.coin=true; // 後攻に強化コイン+2
   G.message=ch.pos+"人目："+ch.opp.legend+"・"+ch.opp.type
-    +(ch.opp.boss?"（中間ボス）":"")+"。先行は"+(ch.firstIsMe?"あなた":"相手");
+    +(ch.opp.boss?"（中間ボス）":"")+"。先攻は"+(ch.firstIsMe?"あなた":"相手");
   saveNukiRun("battle"); // 1戦ごとに自動保存
   devLogBegin("試練の塔 "+ch.pos+"人目",ch.deckName,ch.deck,
     ch.opp.legend+"・"+ch.opp.type,oppTemplates,ch.firstIsMe);
@@ -10293,7 +10328,7 @@ function curveLabel(deck){
    タイトル画面の「四天王」から挑める固定デッキの強敵
    (チャレンジバトルとは別。手動対戦のみでオートバトルなし)。
    4人全員実装済み(nullは未登場枠)。
-   先行は四天王側(デッキは先行前提で構築)。敵はlevel7・体力20。
+   先攻は四天王側(デッキは先攻前提で構築)。敵はlevel7・体力20。
    自分のデッキは保存デッキ/直近クリア/初期デッキから選ぶ。
    通算記録はchallengeData.kingRecordsに保存する。
    撃破報酬(2026-12-23): 各四天王の初回撃破で、勝利後報酬の
@@ -10307,7 +10342,7 @@ const FOUR_KINGS=[
    // 20枚固定・同じカード2枚までで探し直した最強フェアリーデッキ
    // (候補400種100戦→上位40種+近傍変異160種300戦→上位6種、計約11.2万戦)で採用。
    // 最終検証2000戦84.0%(1679勝)
-   // (先行、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
+   // (先攻、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
    // 2026-12-23コンセプト7枚調整後: 花園の妖精1->2(鍛冶の見習いと入替)。
    // 適性測定2600戦85.1%(現行85.0%)で勝率を落とさず採用
     // 2026-12-24 v5b: 妖精の案内人2・双頭のドラゴン2→翠風の精霊2・森羅の妖精王2
@@ -10318,7 +10353,7 @@ const FOUR_KINGS=[
    // 20枚固定・同じカード2枚までで探し直した最強人形デッキ
    // (候補400種100戦→上位+近傍変異200種300戦→上位6種、計約11.2万戦)で採用。
    // 最終検証2000戦94.3%(1887勝)
-   // (先行、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
+   // (先攻、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
    // 2026-12-23コンセプト7枚調整後: 竜血の女王1追加(鍛冶の見習い2->1)。
    // 適性測定2600戦92.8%(現行91.7%)
     // 2026-12-24 v5b: 氷の騎士1・戦場の指揮官1・竜血の女王1→歯車の調律師2・妖精の巨神1
@@ -10330,7 +10365,7 @@ const FOUR_KINGS=[
    // 2枚まで(将軍2枚固定)で探した最強構成
    // (候補400種100戦→上位40種+近傍変異160種300戦→上位6種、計約11.2万戦)で採用。
    // 最終検証2000戦92.4%(1848勝)
-   // (先行、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
+   // (先攻、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
    // 2026-12-23コンセプト7枚調整後: 増援の総隊長1追加(聖騎士と入替)。
    // 適性測定2600戦89.5%(現行88.8%)
    // 2026-12-23軍曹・不死の軍団長調整後: 軍曹2+不死の軍団長1追加
@@ -10338,7 +10373,7 @@ const FOUR_KINGS=[
    // (現行88.3%、軍曹のみ入替90.5%)
    // 2026-12-24底上げ: 時を待つ占い師1+氷の騎士1→暗殺者2、城壁の巨女1→女王の号令1
    // 2026-12-24未実装まとめ: 新構成(甲賀/影狼/軍曹疾走/死体集め/猛進/招集)へ組み直し
-   // (候補測定44.3%→49.8%、代表9デッキ相手・先行level8)
+   // (候補測定44.3%→49.8%、代表9デッキ相手・先攻level8)
    // 2026-12-25 招集の伝令削除・将軍5コスト化: 招集2→妖精の案内人2(候補測定で最良)
    deck:[["甲賀の忍び",2],["集う戦士",2],["影の狼",2],["軍曹",2],["死体集め",2],["戦場の指揮官",2],["猛進の騎兵",2],["妖精の案内人",2],["女王の号令",2],["総攻撃の将軍",2]]},
   {id:"wall",name:"城壁の巨女",theme:"守護・壁",
@@ -10347,7 +10382,7 @@ const FOUR_KINGS=[
    // (候補480種80戦→各型上位を含む200種300戦→上位8種、計約11.4万戦)。
    // 型別最終検証2000戦: 守護・壁91.6%/凍結・妨害91.2%/墓地90.9%/時計90.7%
    // 採用は守護・壁。最終検証2000戦91.6%(1832勝)
-   // (先行、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
+   // (先攻、相手=ランダム16枚50%/ランダム20枚25%/ラスボステーマ25%)
    // 2026-12-23コンセプト7枚調整後: 大剣の乙女1+竜血の女王1追加
    // (女王の号令・双頭のドラゴンと入替)。適性測定2000戦92.4%(現行88.1%)
    // 2026-12-23次点5枚調整後: 炎の雨2を女王の号令1+大火炎1に入替
@@ -10357,20 +10392,20 @@ const FOUR_KINGS=[
    ["城壁の巨女",2],["星詠みの賢者",1],["大剣の乙女",1],["大火炎",1],["水晶の獅子",1],["魔力の泉",1],["時を待つ占い師",2]]}];
 /* チャンピオン(2026-12-23): 四天王4人全員に勝ったら戦える。
    デッキは枚数・同名枚数無制限。運命の女神とPPブーストを軸に、
-   四天王4デッキ相手に先行・後攻ともに勝率の高い構成を探索して
+   四天王4デッキ相手に先攻・後攻ともに勝率の高い構成を探索して
    採用(運命の女神2枚以上・PPブースト3枚以上を条件に、評価は
-   先行/後攻の低い方を主・平均を従。候補1200種→近傍変異500種→
+   先攻/後攻の低い方を主・平均を従。候補1200種→近傍変異500種→
    300種→上位10種→近傍変異300種→上位10種→上位5種別シード
    再検証、計約32.1万戦、両者level7)。
    魔力の泉で最大PPを伸ばし、城壁の巨女・水晶の獅子の守護で
    受けて、運命の女神で場を埋める形。
    最終検証(2シード合計・各四天王×先後各400戦=計3200戦):
-   先行95.2%(1524/1600)・後攻74.2%(1188/1600)・平均84.8%。
-   先行/後攻の内訳は疾風の妖精姫100.0%/87.8%・妖精劇場の女王
+   先攻95.2%(1524/1600)・後攻74.2%(1188/1600)・平均84.8%。
+   先攻/後攻の内訳は疾風の妖精姫100.0%/87.8%・妖精劇場の女王
    96.2%/65.5%・総攻撃の将軍97.2%/79.8%・城壁の巨女87.5%/64.0%。
-   旧・守護デッキ12枚(先行94.6%・後攻82.7%・平均88.6%)より
+   旧・守護デッキ12枚(先攻94.6%・後攻82.7%・平均88.6%)より
    後攻と平均は下がるが、運命の女神+PPブースト軸として差し替え。
-   手動のみ・先行はチャンピオン・封印無効。撃破報酬はなし
+   手動のみ・先攻はチャンピオン・封印無効。撃破報酬はなし
    (通算記録のみ)。 */
 // 2026-12-23コンセプト7枚調整後: 竜血の女王1追加(城壁の巨女3->2)。
 // 適性測定4800戦87.2%(現行85.9%、四天王4デッキ相手・先後両方)
@@ -10477,10 +10512,10 @@ function startKingBattle(){
   const ch=G.ch;
   if(!ch||ch.kind!=="king")return;
   if(ch.autoNextTimer){clearTimeout(ch.autoNextTimer);ch.autoNextTimer=null;}
-  ch.battles++;ch.paused=false;ch.firstIsMe=false;ch.kingReward=null; // 先行は四天王
+  ch.battles++;ch.paused=false;ch.firstIsMe=false;ch.kingReward=null; // 先攻は四天王
   cleanupTransientFx();
   // 手動対戦と同じ流れ: マリガン画面から開始し、確定後に
-  // 四天王(level7)の先行ターンが始まる(confirmMulligan経由)
+  // 四天王(level7)の先攻ターンが始まる(confirmMulligan経由)
   G.screen="mulligan";G.phase="mulligan";G.animating=false;G.pending=null;
   G.mulliganSel=[];G.mulliganAt=Date.now();closeCardDetail();
   G.selected=null;G.queue=[];G.processingQueue=false;
@@ -10497,7 +10532,7 @@ function startKingBattle(){
   aiMulligan(true,8); // 四天王・チャンピオンは専用AI(level8)が自動マリガン
   G.e.maxPP=1;G.e.pp=1;G.p.maxPP=0;G.p.pp=0;
   G.message=ch.oppName+" 第"+ch.battles+"戦(現在"+ch.wins+"勝"+ch.losses
-    +"敗)。先行は四天王。マリガン：引き直したいカードを選んでね";
+    +"敗)。先攻は四天王。マリガン：引き直したいカードを選んでね";
   devLogBegin(ch.oppName+"戦",ch.deckName,ch.deck,ch.oppName,ch.oppDeck,false);
   SFX.turn();render();
 }
@@ -10905,7 +10940,7 @@ function challengeRetry(){
 /* ================= デッキコード対戦 =================
    保存デッキにデッキコードを発行し、友達とコードを交換して
    10勝先取のオートバトル(両者とも一番賢いAI level6)で競う。
-   先行・後攻は1戦ごとに交互、体力は両者20固定。
+   先攻・後攻は1戦ごとに交互、体力は両者20固定。
    累計記録は相手デッキ(コード)ごとにlocalStorageへずっと保存する。
 
    コード形式(2026-12-22に短縮): "CL2-" + Base64url(8文字ごとにハイフン)。
@@ -11353,7 +11388,7 @@ function startVersusBattle(){
   if(ch.autoNextTimer){clearTimeout(ch.autoNextTimer);ch.autoNextTimer=null;}
   ch.battles++;ch.paused=false;
   // スキップは戦闘間で維持する(自動進行で10勝まで回すときに等速へ戻らない)
-  ch.firstIsMe=(ch.battles%2===1); // 先行・後攻は1戦ごとに交互
+  ch.firstIsMe=(ch.battles%2===1); // 先攻・後攻は1戦ごとに交互
   cleanupTransientFx();
   G.screen="battle";G.phase="auto";G.animating=true;G.pending=null;G.mulliganSel=[];
   G.selected=null;G.queue=[];G.processingQueue=false;
@@ -11373,7 +11408,7 @@ function startVersusBattle(){
   first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
   second.coin=true; // コード対戦(自動)は後攻側に強化コイン
   G.message="デッキコード対戦 第"+ch.battles+"戦(現在"+ch.wins+"勝"+ch.losses
-    +"敗・10勝先取)。先行は"+(ch.firstIsMe?"あなた":"相手")
+    +"敗・10勝先取)。先攻は"+(ch.firstIsMe?"あなた":"相手")
     +"。両者とも一番賢いAIが操作するよ"
     +((retP.length||retE.length)?"(自動マリガン 自分"+retP.length+"枚/相手"+retE.length+"枚)":"");
   devLogBegin("デッキコード対戦(自動)「"+ch.deckName+"」vs「"+ch.oppName+"」",ch.deckName,ch.deck,ch.oppName,ch.oppDeck,ch.firstIsMe);
@@ -11400,7 +11435,7 @@ async function versusBattleLoopInner(runId){
    友達のデッキと、自分で操作して1戦ずつ戦う通常対戦モード。
    操作は本編と同じ(マリガン・ドラッグ召喚・矢印攻撃・号令・
    対象選択・中央リーダー)。敵はチャレンジ専用の一番賢いAI(level6)。
-   先行・後攻は「先行/後攻/交互」から選べる(交互は再戦のたびに入れ替え)。
+   先攻・後攻は「先攻/後攻/交互」から選べる(交互は再戦のたびに入れ替え)。
    勝敗の累計は自動バトル(10勝先取)と分けて手動対戦の記録に保存する。 */
 function setVsFirstMode(m){G.vsFirstMode=m;SFX.select();render();}
 function startVersusManual(){
@@ -11444,7 +11479,7 @@ function startManualBattle(){
   first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
   second.coin=true; // コード対戦(手動)は後攻側に強化コイン
   G.message="手動対戦 第"+ch.battles+"戦「"+ch.deckName+"」vs「"+ch.oppName
-    +"」。先行は"+(ch.firstIsMe?"あなた":"相手")
+    +"」。先攻は"+(ch.firstIsMe?"あなた":"相手")
     +"。敵は一番賢いAIが操作するよ。マリガン：引き直したいカードを選んでね";
   devLogBegin("手動対戦「"+ch.deckName+"」vs「"+ch.oppName+"」",ch.deckName,ch.deck,ch.oppName,ch.oppDeck,ch.firstIsMe);
   SFX.turn();render();
@@ -11589,7 +11624,7 @@ function devLogBegin(title,myName,myDeck,oppName,oppDeck,firstIsMe){
   devBattleLog.push("【戦闘ログ】"+title);
   devBattleLog.push("自分デッキ「"+myName+"」"+(myDeck?myDeck.length:0)+"枚: "+devDeckListLabel(myDeck));
   devBattleLog.push("相手デッキ「"+oppName+"」"+(oppDeck?oppDeck.length:0)+"枚: "+devDeckListLabel(oppDeck));
-  devBattleLog.push("先行: "+(firstIsMe?"自分":"相手")+" / 後攻に強化コイン+2PP(該当モードのみ)");
+  devBattleLog.push("先攻: "+(firstIsMe?"自分":"相手")+" / 後攻に強化コイン+2PP(該当モードのみ)");
   if(G.p&&G.e){
     devBattleLog.push("自分 初期手札: "+devHandLabel(G.p));
     devBattleLog.push("相手 初期手札: "+devHandLabel(G.e));
@@ -11731,7 +11766,7 @@ function cpuScreenHtml(){
       +'<button class="sub" onclick="cpuCancelEdit()">やめる</button></div>';
   }
   h+='<div class="choiceRow" style="margin-top:16px">';
-  for(const [m,label] of [["first","先行"],["second","後攻"],["alternate","交互"]])
+  for(const [m,label] of [["first","先攻"],["second","後攻"],["alternate","交互"]])
     h+='<button class="sub'+(c.firstMode===m?" sel":"")+'" '
       +'onclick="cpuSetFirstMode(\''+m+'\')">'+label+'</button>';
   h+='</div><div class="choiceRow" style="margin-top:8px">'
@@ -11775,7 +11810,7 @@ function startCpuBattle(){
   const first=ch.firstIsMe?G.p:G.e,second=ch.firstIsMe?G.e:G.p;
   first.maxPP=1;first.pp=1;second.maxPP=0;second.pp=0;
   second.coin=true;
-  G.message="CPU戦「"+ch.deckName+"」vs「"+ch.oppName+"」。先行は"
+  G.message="CPU戦「"+ch.deckName+"」vs「"+ch.oppName+"」。先攻は"
     +(ch.firstIsMe?"あなた":"相手")+"。マリガン：引き直したいカードを選んでね";
   devLogBegin("CPU戦「"+ch.deckName+"」vs「"+ch.oppName+"」",
     ch.deckName,ch.deck,ch.oppName,ch.oppDeck,ch.firstIsMe);
@@ -12266,13 +12301,13 @@ function battleHtml(){
   if(isManual){
     h+='<span id="battleInfo">'+px("gamepad")+' '+(G.ch.kind==="king"
       ?(G.ch.kingId==="champion"?"チャンピオン ":"四天王 "):"")+'第'+G.ch.battles+"戦　"
-      +G.ch.wins+"勝"+G.ch.losses+"敗　先行"+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
+      +G.ch.wins+"勝"+G.ch.losses+"敗　先攻"+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
       +'<span style="font-size:12.5px;color:#aab">「'+esc(G.ch.deckName)+"」"
       +G.ch.deck.length+"枚 vs 「"+esc(G.ch.oppName)+"」"
       +G.ch.oppDeck.length+"枚</span>";
   }else if(isVs){
     h+='<span id="battleInfo">'+px("swords")+' '+(G.ch.kind==="king"?"四天王 ":"")+'第'+G.ch.battles+"戦　"
-      +G.ch.wins+"勝 - "+G.ch.losses+(G.ch.kind==="king"?"敗　先行":"敗／10勝　先行")+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
+      +G.ch.wins+"勝 - "+G.ch.losses+(G.ch.kind==="king"?"敗　先攻":"敗／10勝　先攻")+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
       +'<span style="font-size:12.5px;color:#aab">「'+esc(G.ch.deckName)+"」"
       +G.ch.deck.length+"枚 vs 「"+esc(G.ch.oppName)+"」"
       +G.ch.oppDeck.length+"枚</span>";
@@ -13127,10 +13162,13 @@ function setCardListCost(c){
 }
 function challengeHtml(){return nukiHtml();}
 function versusScreenHtml(){
-  let h='<div class="overlay"><div class="panel"><h1>'+px("swords","pxMid")+' デッキコード対戦</h1>';
+  // 音はタイトル画面と同じくヘッダー左上隅のアイコンボタン。下部はタイトルへ戻るだけ
+  let h='<div class="overlay"><div class="panel versusPanel">'
+    +'<button class="soundCornerBtn" onclick="toggleMute()" aria-label="音" title="音">'
+    +(muted?px("soundOff"):px("soundOn"))+"</button>"
+    +'<h1>'+px("swords","pxMid")+' デッキコード対戦</h1>';
   h+=versusHtml();
-  h+='<div style="margin-top:16px"><button class="sub" onclick="backToStart()">'+px("home")+' タイトル</button>'
-    +' <button class="sub" onclick="toggleMute()">'+(muted?px("soundOff")+" 音OFF":px("soundOn")+" 音ON")+"</button></div>"
+  h+='<div class="vsFoot"><button class="sub" onclick="backToStart()">'+px("home")+' タイトルへ戻る</button></div>'
     +"</div></div>";
   return h;
 }
@@ -13152,12 +13190,13 @@ function ticketShopHtml(){
 }
 function versusHtml(){
   const cd=G.challengeData;
-  let h="" 
+  let h=""
     +(G.vsMsg?'<p style="color:#ffd76a;font-weight:bold">'+esc(G.vsMsg)+"</p>":"")
-    +'<div style="margin:12px 0"><input id="vsCodeInput" class="codeInput" '
-    +'placeholder="相手のコード(CL2-…／旧CL1-も可)" '
-    +'value="'+esc(G.vsCodeInput)+'" oninput="G.vsCodeInput=this.value"></div>'
-    +'<div class="choiceRow"><button style="background:#1565c0" onclick="loadVsOpponent()">'+px("import")+' 読み込む</button></div>';
+    +'<div class="vsCodeRow"><input id="vsCodeInput" class="codeInput" '
+    +'placeholder="相手のコード(CL2-…)" '
+    +'value="'+esc(G.vsCodeInput)+'" oninput="G.vsCodeInput=this.value">'
+    +'<button onclick="loadVsOpponent()">'+px("import")+' 読み込む</button></div>'
+    +(G.vsOpp?"":'<p class="vsHint">相手のコードを読み込むと対戦できます</p>');
   if(G.vsOpp){
     h+='<div class="challengeDeckRow"><span class="cdName">'+px("oni")+' 相手「'+esc(G.vsOpp.name)+"」</span>"
       +'<button class="sub" onclick="viewVsOpponentDeck()">'+px("deck")+' 確認</button>'
@@ -13187,20 +13226,22 @@ function versusHtml(){
   const canStart=!!(own&&G.vsOpp);
   h+='<div style="margin-top:16px"><button style="font-size:19px;padding:15px 40px;background:#c62828" '
     +'onclick="startVersus()"'+(canStart?"":" disabled")+'>'+px("robot")+' 自動バトル 10勝先取</button></div>';
-  // 手動対戦: 先行・後攻・交互を選んで開始
+  // 手動対戦: 先攻・後攻は手動専用の設定なので「手動で戦う」と枠でまとめる
+  // (自動バトルは1戦ごとに交互で固定)
   const fm=G.vsFirstMode||"alternate";
   const fmBtn=(m,label)=>'<button class="'+(fm===m?"selDeck":"sub")
     +'" onclick="setVsFirstMode(\''+m+'\')">'+(fm===m?px("check")+" ":"")+label+"</button>";
-  h+='<div style="margin-top:14px"><div class="choiceRow">'
-    +'<span style="font-weight:bold">'+px("gamepad")+' 先行・後攻</span>'
-    +fmBtn("first","先行")+fmBtn("second","後攻")+fmBtn("alternate","交互")
+  h+='<div class="vsManualBox"><div class="choiceRow">'
+    +'<span style="font-weight:bold">'+px("coin")+' 先攻・後攻</span>'
+    +fmBtn("first","先攻")+fmBtn("second","後攻")+fmBtn("alternate","交互")
     +"</div>"
-    +'<button style="font-size:19px;padding:15px 40px;background:#2e7d32;margin-top:8px" '
+    +'<button style="font-size:19px;padding:15px 40px;background:#2e7d32" '
     +'onclick="startVersusManual()"'+(canStart?"":" disabled")+'>'+px("gamepad")+' 手動で戦う</button></div>';
-  // 累計記録
+  // 累計記録(自動/手動を2列横並び。押せない表示なのでボタン風の枠は付けない)
   const records=Object.values(cd.vsRecords||{})
     .sort((a,b)=>(b.updated||0)-(a.updated||0));
-  h+="<h2>"+px("chart")+" 自動バトル記録</h2>";
+  h+='<div class="vsRecords"><div class="vsRecordCol">'
+    +"<h2>"+px("chart")+" 自動バトル記録</h2>";
   if(records.length){
     const byMine={};
     for(const r of records){
@@ -13216,14 +13257,16 @@ function versusHtml(){
       h+='<div class="vsRecordRow"><span>「'+esc(r.myName)+"」vs「"+esc(r.oppName)+"」</span>"
         +'<span class="vrScore">'+vsRecordLabel(r)+"</span></div>";
     }
-    h+='<div style="margin-top:10px"><button class="warn" onclick="resetVsRecords()">記録リセット</button></div>';
+    h+='<div style="margin-top:8px;text-align:center"><button class="warn" onclick="resetVsRecords()">記録リセット</button></div>';
   }else{
     h+='<div class="statChips"><span class="chip">記録 0</span></div>';
   }
+  h+="</div>";
   // 手動対戦の累計は自動バトルと分けて表示
   const mRecords=Object.values(cd.vsManualRecords||{})
     .sort((a,b)=>(b.updated||0)-(a.updated||0));
-  h+="<h2>"+px("gamepad")+" 手動記録</h2>";
+  h+='<div class="vsRecordCol">'
+    +"<h2>"+px("gamepad")+" 手動記録</h2>";
   if(mRecords.length){
     const byMineM={};
     for(const r of mRecords){
@@ -13242,6 +13285,7 @@ function versusHtml(){
   }else{
     h+='<div class="statChips"><span class="chip">記録 0</span></div>';
   }
+  h+="</div></div>";
   return h;
 }
 
@@ -13256,15 +13300,15 @@ function mulliganHtml(){
     +opponentBannerHtml("")
     +'<div class="statChips">'
     +(G.mode==="manual"&&G.ch
-      ?'<span class="chip">先行 '+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
+      ?'<span class="chip">先攻 '+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
       :G.mode==="nuki"&&G.ch
       ?'<span class="chip">'+px("trophy")+" "+G.ch.pos+"／50人目</span>"
        +'<span class="chip">'+esc(G.ch.opp.legend)+"・"+esc(G.ch.opp.type)+"</span>"
-       +'<span class="chip">先行 '+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
+       +'<span class="chip">先攻 '+(G.ch.firstIsMe?"あなた":"相手")+"</span>"
        +'<span class="chip">'+pxHearts(G.ch.lives,3)+"</span>"
       :G.mode==="run"
       ?'<span class="chip">第'+G.battle+"／"+RUN_BATTLES+"戦・"+esc(RUN_KINDS[G.battle-1])+"</span>"
-       +'<span class="chip">先行 あなた</span>':"")
+       +'<span class="chip">先攻 あなた</span>':"")
     +(G.p.coin?'<span class="chip">'+px("coin")+" 自分+2PP</span>":"")
     +(G.e.coin?'<span class="chip">'+px("coin")+" 相手+2PP</span>":"")
     +"</div>"
@@ -13572,7 +13616,7 @@ function overHtml(){
       +'<div class="vsScore">手動対戦 第'+ch.battles+"戦："+ch.wins+"勝 - "+ch.losses+"敗</div>"
       +'<div class="statChips"><span class="chip">「'+esc(ch.deckName)+'」 vs 「'+esc(ch.oppName)+'」</span>'
       +(ch.firstMode==="alternate"
-        ?'<span class="chip">次は先行 '+(ch.firstIsMe?"相手":"あなた")+"</span>":"")
+        ?'<span class="chip">次は先攻 '+(ch.firstIsMe?"相手":"あなた")+"</span>":"")
       +(rec?'<span class="chip">'+px("chart")+" "+vsRecordLabel(rec)+"</span>":"")
       +'</div><div class="choiceRow" style="margin-top:18px">'
       +'<button style="font-size:18px;padding:14px 36px;background:#2e7d32" onclick="manualRematch()">'+px("gamepad")+' 再戦</button>'
@@ -13626,7 +13670,7 @@ function overHtml(){
       +(G.won?px("party","pxMid")+" 第"+ch.battles+"戦 勝利！":px("skull","pxMid")+" 第"+ch.battles+"戦 敗北…")+"</h1>"
       +'<div class="vsScore">'+ch.wins+"勝 - "+ch.losses+"敗</div>"
       +'<div class="statChips"><span class="chip">「'+esc(ch.deckName)+'」 vs 「'+esc(ch.oppName)+'」</span>'
-      +'<span class="chip">次は先行 '+(ch.firstIsMe?"相手":"あなた")+"</span>"
+      +'<span class="chip">次は先攻 '+(ch.firstIsMe?"相手":"あなた")+"</span>"
       +(rec?'<span class="chip">'+px("chart")+" "+vsRecordLabel(rec)+"</span>":"")
       +'</div><div class="choiceRow" style="margin-top:18px">'
       +'<button style="font-size:18px;padding:14px 36px;background:#2e7d32" onclick="challengeNextNow()">次の戦闘へ '+px("play")+'</button>'
