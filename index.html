@@ -2934,6 +2934,23 @@ body:has(#cardPopup:not([hidden]))
   background:rgba(10,15,36,.85);border:1.5px solid rgba(201,164,92,.85);border-radius:999px;
   padding:2px 10px;font-size:13px;font-weight:700;color:#ffe9a8;letter-spacing:.06em}
 .titlePanel .titleFootRow{display:flex;justify-content:center}
+/* タイトル批評第3弾(2026-12-25、セーブあり状態): つづきからを主役(金枠グラデ)に、
+   最初から始める/セーブを消すは横並び小ボタン(脇役・破壊的操作は赤系枠なし)、
+   戦績タイルは他と同じ濃い紺に */
+.titleContinueWrap{width:min(430px,94%);margin:18px auto 0}
+.titlePanel .mainPlayBtn.continueBtn{width:100%;padding:13px 18px 11px;line-height:1.25}
+.continueMain{display:block;font-size:23px;color:#fff}
+.continueSub{display:block;margin-top:3px;font-size:13px;font-weight:700;letter-spacing:.08em;
+  color:#aebfe6;font-family:inherit;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+.titleSaveSubRow{display:flex;gap:10px;width:min(430px,94%);margin:10px auto 0}
+.titlePanel .titleSaveSubRow button{flex:1;min-width:0;width:auto;height:44px;padding:8px 6px;
+  font-size:15px;white-space:nowrap;border-radius:6px}
+.titlePanel .restartBtn{background:#1c2747!important;background-image:none!important;
+  border:1px solid #3a466e!important;color:#c9d4f2;
+  box-shadow:2px 3px 0 rgba(0,0,0,.45)!important}
+.titlePanel .clearSaveBtn{background:transparent!important;background-image:none!important;
+  border:none!important;color:#e58a8a;box-shadow:none!important;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+.titlePanel .titleStatTile{background:linear-gradient(180deg,#26315a,#1a2340)}
 @media (max-width:640px){
   .titlePanel{margin-top:9vh}
   .titlePanel h1{font-size:18px;padding-left:48px;padding-right:48px}
@@ -12348,11 +12365,17 @@ function startHtml(){
       :'<span class="giftCheck">'+px("check")+"</span>")
     +"</button>"
     +(G.savedRun
-      ?'<div style="margin-top:18px"><button style="font-size:20px;padding:16px 44px;background:#2e7d32" onclick="resumeRun()">'+px("play")+' つづきから(第'+G.savedRun.battle+'戦'+(G.savedRun.screen==="edit"?"・編集":G.savedRun.screen==="reward"?"・報酬":"")+'・デッキ'+G.savedRun.myDeck.length+'枚)</button></div>'
-       +'<div style="margin-top:8px"><button class="sub" onclick="clearSaveBtn()">セーブを消す</button></div>'
+      ?'<div class="titleContinueWrap"><button class="mainPlayBtn continueBtn" onclick="resumeRun()">'
+       +'<span class="continueMain">'+px("play")+' つづきから</span>'
+       +'<span class="continueSub">第'+G.savedRun.battle+'戦'
+       +(G.savedRun.screen==="edit"?"・編集":G.savedRun.screen==="reward"?"・報酬":"")
+       +'・デッキ'+G.savedRun.myDeck.length+'枚</span></button></div>'
+       +'<div class="titleSaveSubRow"><button class="restartBtn" onclick="startRun()">最初から始める</button>'
+       +'<button class="clearSaveBtn" onclick="clearSaveBtn()">セーブを消す</button></div>'
       :"")
     +(G.challengeMsg?'<p style="color:#ffd76a;font-weight:bold">'+esc(G.challengeMsg)+"</p>":"")
-    +'<div style="margin-top:18px"><button class="mainPlayBtn" onclick="startRun()">'+(G.savedRun?"最初から始める":px("play")+" 通常プレイ")+'</button></div>'
+    +(G.savedRun?""
+      :'<div style="margin-top:18px"><button class="mainPlayBtn" onclick="startRun()">'+px("play")+' 通常プレイ</button></div>')
     +'<div class="modePair"><button class="modeCard modeTower" onclick="openNuki()">'
       +towerArtHtml()
       +'<span class="modeName">試練の塔</span>'
