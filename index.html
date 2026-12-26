@@ -11897,6 +11897,14 @@ function closeKeyword(){
    戦闘中はドラッグ召喚・ドラッグ攻撃を維持し、短いタップだけここへ来る。 */
 const CARD_DETAIL_REGISTRY=new Map();
 let cardDetailSeq=0;
+/* 直接タップでカードを選ぶ画面(2026-12-24、2026-12-26に戦後編集を追加):
+   ポップアップはバトル画面と同じコンパクト表示(全身絵・前後矢印なし)。
+   戦後編集(edit)のスカウト採用・ショップ・追加/入れ替え・削除・変化も
+   ここに含める。カード一覧・デッキ確認・ガチャ結果一覧などの閲覧画面は
+   含めず、従来通り全身絵+矢印のフル表示にする。 */
+const DIRECT_PICK_SCREENS=["mulligan","reward","scoutpick","bringpick",
+  "swappick","shop","freeshop","ticketshop","deckpick","edit"];
+function isDirectPickScreen(){return DIRECT_PICK_SCREENS.includes(G.screen);}
 function registerCardDetail(m,opts){
   opts=opts||{};
   const token="c"+(++cardDetailSeq);
@@ -11953,11 +11961,7 @@ function syncPopupDock(){
   // 選んでも画面は動かない。画面が低くても確保をやめない
   // (2026-12-24: バトル形式の不透明パネルがカードに重ならないように。
   // 収まらない分は確保エリアの下でスクロールする)。
-  const reserveScreen=(G.screen==="mulligan"||G.screen==="reward"
-    ||G.screen==="scoutpick"||G.screen==="bringpick"
-    ||G.screen==="swappick"||G.screen==="shop"
-    ||G.screen==="freeshop"||G.screen==="ticketshop"
-    ||G.screen==="deckpick");
+  const reserveScreen=isDirectPickScreen();
   body.classList.remove("popupNoReserve");
   if(!panel){
     body.classList.remove("popupDockOpen","popupDockBattle","popupDockOverlay");
@@ -12002,8 +12006,7 @@ function showCardDetail(token,silent){
   const el=document.getElementById("cardPopup");
   if(!d||!el)return;
   if(d.kind==="item"){
-    const itemDirectPick=["mulligan","reward","scoutpick","bringpick",
-      "swappick","shop","freeshop","ticketshop","deckpick"].includes(G.screen);
+    const itemDirectPick=isDirectPickScreen();
     const itemDeckViewer=document.getElementById("deckViewer");
     const itemBattleStyle=itemDirectPick&&(!itemDeckViewer||itemDeckViewer.hidden);
     el.innerHTML='<div class="cardDetailPanel itemDetailPanel'
@@ -12041,8 +12044,7 @@ function showCardDetail(token,silent){
   // (2026-12-24 ユーザー指示。全身絵と前後矢印は出さず、左上の
   // 小さいパネルで効果・封印切替だけを出す。選択ボタンは置かない)。
   // カード一覧・デッキ確認など閲覧用では全身絵と矢印を残す。
-  const directPickScreen=["mulligan","reward","scoutpick","bringpick",
-    "swappick","shop","freeshop","ticketshop","deckpick"].includes(G.screen);
+  const directPickScreen=isDirectPickScreen();
   const deckViewerEl=document.getElementById("deckViewer");
   const browsingDeck=deckViewerEl&&!deckViewerEl.hidden;
   const battleStylePopup=directPickScreen&&!browsingDeck;
