@@ -2843,6 +2843,16 @@ body:has(#cardPopup:not([hidden]))
 :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)) .panel{margin-top:92px}
 .overlay.compactPickOverlay .gachaPanel{margin-top:210px}
 </style>
+<style id="edit-cards-below-popup-20261226">
+/* 戦後編集/ショップのカードを説明ポップアップの下へ(2026-12-26):
+   スカウト採用/ショップで、左上の説明ポップアップ(上端10px・
+   最大高さ258px=下端268px)が上段カードに被さっていた。
+   マリガン/報酬と同じくパネルごと常時下げ、カード上端(142px→276px)が
+   ポップアップ下端より下に来るようにする。開閉・切替で位置は動かない。
+   choose/追加・入れ替え/削除/変化、タイトルのショップ(封印)や
+   50勝報酬など同じ作りの選択パネルも同じ位置に揃える。 */
+.overlay.compactPickOverlay .belowPopupPanel{margin-top:134px}
+</style>
 <style id="qa-fix-20261226">
 /* 夜間QA修正(2026-12-26): デスクトップでタイトルが2行に折れる/
    スマホで強化コイン表示時にターン終了が折り返して手札2段目が切れる */
@@ -9736,7 +9746,7 @@ function editDeckListHtml(action){
 }
 function editHtml(){
   const ed=G.edit;if(!ed)return "";
-  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">';
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel belowPopupPanel" style="max-width:980px">';
   if(ed.stage==="choose"){
     h+=editHeaderHtml(px("sparkle","pxMid")+" デッキ編集")
       +'<div class="choiceRow" style="margin-top:14px">'
@@ -13222,7 +13232,7 @@ function openTicketShop(){
   render();
 }
 function ticketShopHtml(){
-  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel"><h1>'+px("cart","pxMid")+' ショップ</h1>'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel belowPopupPanel"><h1>'+px("cart","pxMid")+' ショップ</h1>'
     +(G.ticketShopMsg?'<p style="color:#ffd76a;font-weight:bold">'+esc(G.ticketShopMsg)+"</p>":"");
   h+=unlockShopHtml()
     +'<div style="margin-top:16px"><button class="sub" onclick="backToStart()">'+px("home")+' タイトル</button>'
@@ -13453,7 +13463,7 @@ function deckSaveHtml(){
 }
 function deckPickHtml(){
   // 50勝特典: 全プールから好きなカードを1枚選んで初期デッキに追加
-  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel belowPopupPanel" style="max-width:980px">'
     +"<h1>"+px("deck","pxMid")+" 初回50勝報酬</h1>"
     +'<div class="statChips"><span class="chip">'+px("deck")+" "+G.myDeck.length+'枚</span>'
     +'<span class="chip">好きなカード +1枚</span></div>'
@@ -13481,7 +13491,7 @@ function deckPickHtml(){
 function freeShopHtml(){
   const sh=G.shop;
   const isRetry=!!(sh&&sh.retryFree);
-  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel belowPopupPanel" style="max-width:980px">'
     +"<h1>"+(isRetry?px("repeat","pxMid")+" リトライショップ":px("gift","pxMid")+" 無料ショップ")+"</h1>"
     +opponentBannerHtml("次")
     +'<div class="statChips"><span class="chip">'+px("gift")+(shopFreePick(sh)?' 1つだけ無料':' 無料 使用済み')+'</span>'
@@ -13547,7 +13557,7 @@ function freeShopHtml(){
 }
 function shopHtml(){
   const sh=G.shop;if(!sh)return "";
-  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel" style="max-width:980px">'
+  let h='<div class="overlay compactPickOverlay"><div class="panel shopPanel belowPopupPanel" style="max-width:980px">'
     +"<h1>"+px("cart","pxMid")+" ショップ</h1>"
     +opponentBannerHtml("次")
     +'<div class="statChips"><span class="chip">'+goldHtml()+'</span>'
