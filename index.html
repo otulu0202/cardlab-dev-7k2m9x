@@ -4420,7 +4420,7 @@ const G={
   battle:1,playerSkill:0,enemySkill:0, // リーダースキルは両者「号令」固定
   mode:"run", // run=通常5戦 / nuki=試練の塔(手動) / challenge=コード対戦(自動) / manual=手動対戦・四天王
   ch:null, // チャレンジ進行 {wins,lives,battles,deckName,deck,speed,skip,paused,runId,autoNextTimer}
-  challengeData:{unlocked:false,best:0,decks:[],lastClearDeck:null,nuki:{bestReached:0,bestWins:0,conquered:false,title:"",milestonesAwarded:[]},vsRecords:{},vsManualRecords:{},firstRecords:{},unlockTickets:0,unlockTicketsEarned:0,kingRecords:{},kingTicketsAwarded:{},unlockTicketsV2:true,unlockTicketsV3:true,unlockTicketsV4:true,unlockTicketsV5:true,unlockTicketsV6:true,unlockTicketsV7:true,unlockTicketsV8:true,unlockedCards:[],appearanceOffCards:[]},
+  challengeData:{unlocked:false,best:0,decks:[],lastClearDeck:null,nuki:{bestReached:0,bestWins:0,conquered:false,title:"",milestonesAwarded:[]},vsRecords:{},vsManualRecords:{},firstRecords:{},unlockTickets:0,unlockTicketsEarned:0,kingRecords:{},kingTicketsAwarded:{},unlockTicketsV2:true,unlockTicketsV3:true,unlockTicketsV4:true,unlockTicketsV5:true,unlockTicketsV6:true,unlockTicketsV7:true,unlockTicketsV8:true,rewardTicketMax:0,shopTicketMax:0,unlockedCards:[],appearanceOffCards:[]},
   challengeViewDeck:null,challengeMsg:"",challengePlayMode:"auto", // チャレンジの戦い方 auto|manual
   vsOpp:null,vsMsg:"",vsCodeInput:"",vsSelId:null,vsFirstMode:"alternate", // 手動対戦の先後: first|second|alternate // デッキコード対戦の相手・入力・選択中デッキ
   mulliganSel:[],
@@ -4431,7 +4431,7 @@ const G={
   queue:[],processingQueue:false,anim:null,floats:[],summonedId:null,
   rewardChoices:[],won:false,turnCount:1,savedRun:null,
   gold:0,items:[],shop:null,lastGoldGain:0,lastStoneGain:0,itemFirstSummonUsed:false,
-  rewardTickets:0,shopTickets:0, // チャレンジ最高記録の持ち込み特典(リロール券)
+  rewardTickets:0,shopTickets:0,rewardTicketMax:0,shopTicketMax:0, // リロール券(現在/上限。通常プレイ開始時に上限まで回復)
   retryCount:0,retryCard:null, // リトライ回数と、次に加わるカード(選択前に提示)
   finalBossDeckIndex:null, // ラスボスのテーマデッキ抽選結果(0〜2、セーブ保持)
   scouted:[], // この戦闘でスカウト成功したカード(戦闘後に1枚選んでデッキへ)
@@ -6254,9 +6254,12 @@ function serializeEdit(ed){
 function saveGame(){
   if(G.mode!=="run")return; // 試練の塔/対戦は通常プレイのセーブを上書きしない
   if(!G.myDeck||G.myDeck.length<1)return;
+  G.rewardTicketMax=Math.max(G.rewardTicketMax||0,G.rewardTickets||0);
+  G.shopTicketMax=Math.max(G.shopTicketMax||0,G.shopTickets||0);
   storageSet(SAVE_KEY,JSON.stringify({
     runV:2,battle:G.battle,myDeck:G.myDeck,gold:0,items:[],poolV:3,
     rewardTickets:G.rewardTickets||0,shopTickets:G.shopTickets||0,
+    rewardTicketMax:G.rewardTicketMax||0,shopTicketMax:G.shopTicketMax||0,
     runWins:G.runWins||0,runLosses:G.runLosses||0,won:!!G.won,
     lastStoneGain:G.lastStoneGain||0,
     finalBossDeckIndex:Number.isInteger(G.finalBossDeckIndex)?G.finalBossDeckIndex:null,
@@ -6306,6 +6309,14 @@ function loadSave(){
       ?Math.min(99,Math.floor(sv.rewardTickets)):0;
     sv.shopTickets=(typeof sv.shopTickets==="number"&&sv.shopTickets>=0)
       ?Math.min(99,Math.floor(sv.shopTickets)):0;
+    // リロール券は使い切りではなく上限制(2026-12-26): 旧セーブの
+    // 所持枚数は上限として移行し、通常プレイ開始時にその上限まで回復する。
+    sv.rewardTicketMax=Math.max(sv.rewardTickets,
+      (typeof sv.rewardTicketMax==="number"&&sv.rewardTicketMax>=0)
+        ?Math.min(99,Math.floor(sv.rewardTicketMax)):0);
+    sv.shopTicketMax=Math.max(sv.shopTickets,
+      (typeof sv.shopTicketMax==="number"&&sv.shopTicketMax>=0)
+        ?Math.min(99,Math.floor(sv.shopTicketMax)):0);
     sv.runWins=Math.max(0,Math.floor(sv.runWins||0));
     sv.runLosses=Math.max(0,Math.floor(sv.runLosses||0));
     sv.won=!!sv.won;sv.lastStoneGain=Math.max(0,Math.floor(sv.lastStoneGain||0));
@@ -6377,7 +6388,11 @@ function migrateLegacyRunSave(){
     storageRemove(SAVE_KEY);
   }catch(e){}
 }
-function clearSave(){storageRemove(SAVE_KEY);G.savedRun=null;}
+function clearSave(){
+  const sv=G.savedRun||loadSave();
+  if(sv)syncRerollTicketCaps({reward:sv.rewardTicketMax,shop:sv.shopTicketMax});
+  storageRemove(SAVE_KEY);G.savedRun=null;
+}
 function clearSaveBtn(){SFX.button();clearSave();render();}
 function resumeRun(){
   const sv=G.savedRun||loadSave();if(!sv)return;
@@ -6386,7 +6401,9 @@ function resumeRun(){
   G.mode="run";G.ch=null;G.playerSkill=0;G.enemySkill=0;
   G.myDeck=sv.myDeck.map(cloneTmpl);
   G.battle=sv.battle;G.gold=0;G.items=[];
-  G.rewardTickets=sv.rewardTickets||0;G.shopTickets=sv.shopTickets||0;
+  const caps=syncRerollTicketCaps({reward:sv.rewardTicketMax,shop:sv.shopTicketMax});
+  G.rewardTickets=Math.min(sv.rewardTickets||0,caps.reward);
+  G.shopTickets=Math.min(sv.shopTickets||0,caps.shop);
   G.runWins=sv.runWins||0;G.runLosses=sv.runLosses||0;
   G.won=!!sv.won;G.lastGoldGain=0;G.lastStoneGain=sv.lastStoneGain||0;
   G.retryCount=0;G.retryCard=null;G.clearReward=false;
@@ -6643,11 +6660,38 @@ function unlockShopHtml(){
   });
   return h+"</div>";
 }
+function rerollTicketCaps(extra){
+  // 入手済みリロール券の上限。特典(旧チャレンジ記録・四天王撃破・
+  // ゴールド特典の換算)で決まる分と、保存済み上限(旧セーブの所持枚数
+  // からの移行分を含む)の大きい方。消費しても上限は減らない。
+  const perks=challengePerks(challengePerkBest());
+  const cd=G.challengeData||{};
+  const cap=v=>(typeof v==="number"&&v>=0)?Math.min(99,Math.floor(v)):0;
+  return {
+    reward:Math.max(cap(cd.rewardTicketMax),perks.rewardTickets,
+      cap(extra&&extra.reward)),
+    shop:Math.max(cap(cd.shopTicketMax),
+      perks.shopTickets+Math.floor((perks.startGold||0)/100),
+      cap(extra&&extra.shop))};
+}
+function syncRerollTicketCaps(extra){
+  const caps=rerollTicketCaps(extra),cd=G.challengeData;
+  const changed=cd.rewardTicketMax!==caps.reward||cd.shopTicketMax!==caps.shop;
+  cd.rewardTicketMax=caps.reward;cd.shopTicketMax=caps.shop;
+  G.rewardTicketMax=caps.reward;G.shopTicketMax=caps.shop;
+  if(changed)saveChallengeData();
+  return caps;
+}
+function rewardTicketCountLabel(){
+  return (G.rewardTickets||0)+"/"+Math.max(G.rewardTicketMax||0,G.rewardTickets||0);
+}
+function shopTicketCountLabel(){
+  return (G.shopTickets||0)+"/"+Math.max(G.shopTicketMax||0,G.shopTickets||0);
+}
 function challengePerkSummary(perks){
-  const parts=[];
-  if(perks.rewardTickets)parts.push(px("ticket")+"×"+perks.rewardTickets);
-  if(perks.shopTickets)parts.push(px("ticketGold")+"×"+perks.shopTickets);
-  if(perks.startGold)parts.push(px("gold")+perks.startGold+"G");
+  const parts=[],caps=rerollTicketCaps();
+  if(caps.reward)parts.push(px("ticket")+"×"+caps.reward);
+  if(caps.shop)parts.push(px("ticketGold")+"×"+caps.shop);
   if(perks.deckPick)parts.push(px("deck")+"+1枚");
   return parts.join("・");
 }
@@ -6694,12 +6738,16 @@ function challengeNextRewardHtml(){
   return h;
 }
 function applyRunPerks(){
-  // 既存特典は通常プレイへ引き継ぐ。ゴールド特典はゴールド廃止に伴い
-  // ショップ引き直し券へ換算する(100G=1枚)。
+  // リロール券は使い切りではなく、入手済み枚数が上限で通常プレイ
+  // 開始時に上限まで回復する(例: 3枚入手なら3/3→使って2/3→次の
+  // 通常プレイで3/3)。ゴールド特典はショップ券へ換算(100G=1枚)。
   const perks=challengePerks(challengePerkBest());
+  const sv=G.savedRun;
+  const caps=syncRerollTicketCaps(sv
+    ?{reward:sv.rewardTicketMax,shop:sv.shopTicketMax}:null);
   G.gold=0;G.items=[];
-  G.rewardTickets=perks.rewardTickets;
-  G.shopTickets=perks.shopTickets+Math.floor((perks.startGold||0)/100);
+  G.rewardTickets=caps.reward;
+  G.shopTickets=caps.shop;
   return perks;
 }
 function startRun(){
@@ -6977,6 +7025,11 @@ function loadChallengeData(){
       unlockTicketsV13:!!d.unlockTicketsV13,
       unlockTicketsV14:!!d.unlockTicketsV14,
       unlockTicketsV15:!!d.unlockTicketsV15,
+      // リロール券の上限(入手済み枚数。通常プレイごとに回復し、消費で上限は減らない)
+      rewardTicketMax:(typeof d.rewardTicketMax==="number"&&d.rewardTicketMax>=0)
+        ?Math.min(99,Math.floor(d.rewardTicketMax)):0,
+      shopTicketMax:(typeof d.shopTicketMax==="number"&&d.shopTicketMax>=0)
+        ?Math.min(99,Math.floor(d.shopTicketMax)):0,
       // 試練の塔の記録(旧チャレンジのbest/firstRecordsとは別に保持)
       nuki:(d.nuki&&typeof d.nuki==="object"&&!Array.isArray(d.nuki))?{
         bestReached:Math.min(50,Math.max(0,Math.floor(d.nuki.bestReached||0))),
@@ -9585,7 +9638,7 @@ function rerollShop(){
   sh.itemIds=pickShopItemIds(3);sh.itemId=sh.itemIds[0]||null;
   sh.itemSoldIds=[];sh.itemSold=false;
   sh.mode=null;
-  sh.msg="引き直し（残り"+G.shopTickets+"枚）";
+  sh.msg="引き直し（"+shopTicketCountLabel()+"）";
   SFX.shuffle();saveGame();render();
 }
 function leaveShop(){
@@ -9771,7 +9824,7 @@ function editHtml(){
       +px("trash")+' 削除</button>'
       +'<button onclick="editTransformStart()">'+px("shuffle")+' 変化</button>'
       +'<button class="sub" onclick="rerollEditShop()"'+(G.shopTickets>0?"":" disabled")+'>'
-      +px("ticketGold")+' 引き直す(残り'+G.shopTickets+'枚)</button>'
+      +px("ticketGold")+' 引き直す('+shopTicketCountLabel()+')</button>'
       +'<button class="sub" onclick="editBack()">戻る</button>'
       +deckButtonHtml()+'</div>';
   }else if(ed.stage==="action"&&ed.pendingCard){
@@ -9941,6 +9994,7 @@ function saveNukiRun(state){
     lives:ch.lives,opponents:ch.opponents,state:ch.state,
     firstIsMe:ch.firstIsMe,won:!!G.won,scouted:(G.scouted||[]).map(cloneTmpl),
     edit:ch.state==="edit"?serializeEdit(G.edit):null,
+    shopTickets:G.shopTickets||0,shopTicketMax:G.shopTicketMax||0,
     conquered:!!ch.conquered,milestoneMsg:ch.milestoneMsg||"",
     finalSaved:!!ch.finalSaved,savedDeckName:ch.savedDeckName||"",updated:Date.now()};
   storageSet(NUKI_KEY,JSON.stringify(data));
@@ -9959,6 +10013,10 @@ function loadNukiRun(){
     d.losses=Math.min(50,Math.max(0,Math.floor(d.losses||0)));
     d.lives=Math.min(NUKI_LIFE_MAX,Math.max(0,Math.floor(d.lives==null?3:d.lives)));
     d.deckName=String(d.deckName||"デッキ").slice(0,24);
+    d.shopTickets=(typeof d.shopTickets==="number"&&d.shopTickets>=0)
+      ?Math.min(99,Math.floor(d.shopTickets)):null; // 旧塔セーブは開始時回復扱い
+    d.shopTicketMax=(typeof d.shopTicketMax==="number"&&d.shopTicketMax>=0)
+      ?Math.min(99,Math.floor(d.shopTicketMax)):0;
     d.state=["battle","edit","setbreak","over"].includes(d.state)?d.state:"battle";
     for(const o of d.opponents){
       if(!o||!Array.isArray(o.deck)||o.deck.length<1)return null;
@@ -9993,7 +10051,11 @@ function startNuki(deckName,deck,sourceId){
     runId:(G.ch?G.ch.runId+1:1),autoNextTimer:null};
   G.myDeck=deck.map(cloneTmpl);
   G.items=[];G.gold=0;G.shop=null;G.edit=null;
-  G.rewardTickets=0;G.shopTickets=0;
+  // 試練の塔は挑戦開始時にショップ券を上限まで回復し、塔セーブ側で
+  // 残数を保持する。通常プレイのセーブ・残数には影響しない。
+  const caps=syncRerollTicketCaps(G.savedRun
+    ?{reward:G.savedRun.rewardTicketMax,shop:G.savedRun.shopTicketMax}:null);
+  G.rewardTickets=caps.reward;G.shopTickets=caps.shop;
   startNukiBattle(true);
 }
 function startNukiWithSaved(id){
@@ -10021,7 +10083,10 @@ function resumeNuki(){
     runId:(G.ch?G.ch.runId+1:1),autoNextTimer:null};
   G.myDeck=d.deck.map(cloneTmpl);
   G.items=[];G.gold=0;G.shop=null;G.edit=null;
-  G.rewardTickets=0;G.shopTickets=0;
+  const caps=syncRerollTicketCaps({shop:d.shopTicketMax,
+    reward:G.savedRun?G.savedRun.rewardTicketMax:0});
+  G.rewardTickets=caps.reward;
+  G.shopTickets=d.shopTickets==null?caps.shop:Math.min(d.shopTickets,caps.shop);
   G.won=!!d.won;G.scouted=(d.scouted||[]).map(x=>sanitizeTmpl(x)).filter(Boolean);
   if(d.state==="edit"){
     cleanupTransientFx();
@@ -11862,7 +11927,7 @@ const KEYWORD_INFO={
   "フェアリー":"0コスト1/1・突進のモンスター。相手のターン終了時に消滅する。",
   "星の大英霊":"4/4・突進・守護のモンスター。相手のターン終了時に破壊される。",
   "マリガン":"戦闘開始時、手札のカードを選んで引き直せる。",
-  "リロール":"提示されたカードを全部引き直す。",
+  "リロール":"提示されたカードを全部引き直す。券は入手した枚数が上限で、通常プレイ開始時に上限まで回復する。",
   "最大PP":"毎ターン回復するPPの上限。増やすと、以後のターンで使えるPPが増える(上限10)。増えた分はそのターンには使えず、次のターンから使える。",
   "封印チケット":"5枚でカード1枚を登場OFFにできる。ONに戻すと5枚戻る。登場OFFは最大12枚。四天王・チャンピオンとラスボスには効かない。"
 };
@@ -13425,8 +13490,8 @@ function rewardHtml(){
   });
   h+='</div><div class="choiceRow">'+deckButtonHtml()
     +'<button class="sub" onclick="rerollReward()"'
-    +(G.rewardTickets>0?"":" disabled")+">"+px("ticket")+" 引き直す(残り"
-    +G.rewardTickets+"枚)</button>"
+    +(G.rewardTickets>0?"":" disabled")+">"+px("ticket")+" 引き直す("
+    +rewardTicketCountLabel()+")</button>"
     +'<button class="sub" onclick="skipReward()">スキップ '+px("play")
     +"</button></div></div></div>";
   return h;
@@ -13501,8 +13566,8 @@ function freeShopHtml(){
     +"</div>"
     +'<div style="margin:8px 0">'+deckButtonHtml()
     +' <button class="sub" onclick="rerollShop()"'
-    +(G.shopTickets>0?"":" disabled")+">"+px("ticketGold")+" 引き直す(残り"
-    +G.shopTickets+"枚)</button></div>"
+    +(G.shopTickets>0?"":" disabled")+">"+px("ticketGold")+" 引き直す("
+    +shopTicketCountLabel()+")</button></div>"
     +(sh&&sh.msg?'<p style="color:#ffd76a;font-weight:bold">'+esc(sh.msg)+"</p>":"")
     +"<h2>"+px("deck")+" カード</h2>"
     +'<div class="shopCards">';
@@ -13564,8 +13629,8 @@ function shopHtml(){
     +'<span class="chip">'+px("deck")+" "+G.myDeck.length+'枚</span></div>'
     +'<div style="margin:8px 0">'+deckButtonHtml()
     +' <button class="sub" onclick="rerollShop()"'
-    +(G.shopTickets>0?"":" disabled")+">"+px("ticketGold")+" 引き直す(残り"
-    +G.shopTickets+"枚)</button></div>"
+    +(G.shopTickets>0?"":" disabled")+">"+px("ticketGold")+" 引き直す("
+    +shopTicketCountLabel()+")</button></div>"
     +(G.items.length?"<p>"+itemsHtml()+"</p>":"")
     +'<p style="color:#ffd76a;font-weight:bold">'+esc(sh.msg)+"</p>"
     +"<h2>"+px("deck")+" カード</h2>"
@@ -13691,7 +13756,7 @@ function overHtml(){
       +(ch.kingReward
         ?'<div class="perkFxBanner" data-mid="kingreward">'
           +px("gift","pxMid")+" 撃破報酬！ "+px("ticket")
-          +"報酬リロール+1（次回から）"
+          +"報酬リロール上限+1（次回から）"
           +'<span class="ticketHint">'+px("ticketGold")
           +"封印チケット+"+ch.kingReward.tickets+"枚（所持"
           +ch.kingReward.total+"枚）</span></div>"
