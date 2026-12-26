@@ -2341,8 +2341,8 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
 .gachaFanCard.big .fanCost{border-color:#e84a5f;color:#ff8fa0}
 .gachaHeroWrap{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:3}
 .gachaBackCard{width:150px;height:212px;position:relative;
-  filter:drop-shadow(7px 9px 0 rgba(0,0,0,.6))}
-.gachaBackCard svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+  box-shadow:7px 9px 0 rgba(0,0,0,.6)}
+.gachaBackCard svg,.gachaBackCard img{width:100%;height:100%;display:block;shape-rendering:crispEdges;image-rendering:pixelated}
 .gachaBackCard.idle{animation:gachaIdle 2.2s steps(11,end) infinite}
 @keyframes gachaIdle{0%,100%{transform:translateY(0) rotate(-.6deg)}
   50%{transform:translateY(-9px) rotate(.6deg)}}
@@ -2390,8 +2390,10 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
 .gachaDeckRow .gdName{font-weight:bold;color:#ffd76a}
 .gachaDeckRow .gdMeta{font-size:12px;color:#cfd8ff;width:100%;text-align:center}
 /* --- 演出: 入場→溜め(予兆)→静止→解放めくり→余韻 --- */
+/* 演出中は不透明な全画面の下にあるガチャ画面を描画しない(2026-12-26 重さ対策) */
+body.gachaFxOpen #app{visibility:hidden}
 #gachaFx{position:fixed;inset:0;z-index:86;display:flex;align-items:center;
-  justify-content:center;padding:16px;overflow:hidden;
+  justify-content:center;padding:16px;overflow:hidden;touch-action:manipulation;
   background:repeating-radial-gradient(circle at 50% 46%,#17102e 0 90px,#0d0a24 90px 180px,#05030f 180px 270px)}
 #gachaFx::before{content:"";position:absolute;left:50%;top:46%;width:720px;height:720px;
   margin:-360px 0 0 -360px;pointer-events:none;opacity:.5;
@@ -2681,8 +2683,8 @@ body.popupNoReserve :is(.overlay:has(.rewardCards),.overlay:has(.scoutPickCards)
 @keyframes gachaFiveIdle{0%,100%{transform:translateX(-50%) translateY(0) rotate(-.6deg)}
   50%{transform:translateX(-50%) translateY(-9px) rotate(.6deg)}}
 .gachaFiveBack{width:23%;aspect-ratio:66/93;margin:0 -3.2%;position:relative;
-  filter:drop-shadow(5px 7px 0 rgba(0,0,0,.6));transform-origin:50% 92%}
-.gachaFiveBack svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+  box-shadow:5px 7px 0 rgba(0,0,0,.6);transform-origin:50% 92%}
+.gachaFiveBack svg,.gachaFiveBack img{width:100%;height:100%;display:block;shape-rendering:crispEdges;image-rendering:pixelated}
 .gachaFiveBack:nth-child(1){transform:rotate(-13deg) translateY(13px);z-index:1}
 .gachaFiveBack:nth-child(2){transform:rotate(-6.5deg) translateY(4px);z-index:2}
 .gachaFiveBack:nth-child(3){transform:translateY(-3px);z-index:3}
@@ -12659,9 +12661,16 @@ function gachaPrice(){
   if(st.countToday>=GACHA_DAILY_LIMIT)return null;
   return GACHA_PRICES[st.countToday];
 }
+let gachaMainTmplCache=null;
+function gachaMainTemplates(){
+  // テンプレート一覧はセッション中不変。毎回再構築すると
+  // gachaHtmlのソート比較だけで数百msかかるためキャッシュする(2026-12-26)
+  if(!gachaMainTmplCache)gachaMainTmplCache=cardListMainTemplates();
+  return gachaMainTmplCache;
+}
 function gachaPool(){
   // 登場OFFは除外(報酬・ショップと同じ出現条件)
-  return cardListMainTemplates()
+  return gachaMainTemplates()
     .filter(t=>!isCardUnavailableForPlayer(t.name));
 }
 const GACHA_RARITY_RATES=[0.50,0.25,0.17,0.08]; // [normal,rare,epic,legend] 役割定義レアリティ(21/13/16/8)で1枚あたりの希少さがエピック1.06%・レジェンド1.00%と並ぶため、フィニッシャーだけ絞る50/25/17/8(2026-12-24)
@@ -12685,7 +12694,7 @@ function gachaRollCard(){
   return gachaRollOne().name;
 }
 function gachaTmplByName(name){
-  const t=cardListMainTemplates().find(x=>x.name===name);
+  const t=gachaMainTemplates().find(x=>x.name===name);
   return t?cloneTmpl(t):null;
 }
 /* ガチャ専用カード裏面(2026-12-23作り直し): 66x93ドット。
@@ -12807,33 +12816,39 @@ function gachaBackArt(rarity){
     diamond(ox,oy,5,"k",true);diamond(ox,oy,4,"g2",true);
     diamond(ox,oy,3,"d2",true);diamond(ox,oy,2,"ac",true);put(ox,oy,"w");
   }
-  let rects="";
-  for(let y=0;y<H;y++){
-    let x=0;
-    while(x<W){
-      const ch=grid[y][x];let x2=x+1;
-      while(x2<W&&grid[y][x2]===ch)x2++;
-      rects+='<rect x="'+x+'" y="'+y+'" width="'+(x2-x)+'" height="1" fill="'+pal[ch]+'"/>';
-      x=x2;
+  // 66x93ドットをcanvasで1枚の画像に焼く。以前は3053個のSVG rectを
+  // <symbol>に置いて<use>参照していたが、4レアリティ分でDOM約1.2万
+  // ノードになり、震え・回転のたびの再ラスタライズで演出が重かった
+  // (2026-12-26)。画像ならドットは同一のまま描画が軽い。
+  let html="";
+  try{
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const cx2=cv.getContext("2d");
+    for(let y=0;y<H;y++){
+      let x=0;
+      while(x<W){
+        const ch=grid[y][x];let x2=x+1;
+        while(x2<W&&grid[y][x2]===ch)x2++;
+        cx2.fillStyle=pal[ch];cx2.fillRect(x,y,x2-x,1);
+        x=x2;
+      }
     }
+    // 描画文字列には短いdata-art参照だけ入れる(カード絵と同じ白画面対策)
+    html=artImgHtml("gachaback|"+key,cv.toDataURL("image/png"));
+  }catch(e){html="";}
+  if(!html){ // canvasが無い環境向けフォールバック(従来のSVG)
+    let rects="";
+    for(let y=0;y<H;y++){
+      let x=0;
+      while(x<W){
+        const ch=grid[y][x];let x2=x+1;
+        while(x2<W&&grid[y][x2]===ch)x2++;
+        rects+='<rect x="'+x+'" y="'+y+'" width="'+(x2-x)+'" height="1" fill="'+pal[ch]+'"/>';
+        x=x2;
+      }
+    }
+    html='<svg viewBox="0 0 66 93" preserveAspectRatio="none" aria-hidden="true">'+rects+"</svg>";
   }
-  // 実体は<symbol>に1回だけ置き、各カードは<use>で参照する(DOM軽量化)
-  if(typeof document!=="undefined"&&document.body){
-    let defs=document.getElementById("gachaBackDefs");
-    if(!defs){
-      defs=document.createElementNS("http://www.w3.org/2000/svg","svg");
-      defs.id="gachaBackDefs";defs.setAttribute("aria-hidden","true");
-      defs.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
-      document.body.appendChild(defs);
-    }
-    if(!document.getElementById("gachaBack-"+key)){
-      const sym=document.createElementNS("http://www.w3.org/2000/svg","symbol");
-      sym.id="gachaBack-"+key;sym.setAttribute("viewBox","0 0 66 93");
-      sym.innerHTML=rects;defs.appendChild(sym);
-    }
-  }
-  const html='<svg viewBox="0 0 66 93" preserveAspectRatio="none" aria-hidden="true">'
-    +'<use href="#gachaBack-'+key+'"/></svg>';
   GACHA_BACK_CACHE[key]=html;return html;
 }
 function openGacha(){
@@ -12969,6 +12984,16 @@ const GACHA_FX_STAGE_AT={
 const GACHA_FX_DWELL={normal:780,rare:920,epic:1180,legend:1550}; // 表示後の余韻
 function showGachaFx(cards,done){
   closeGachaFx(true);
+  // 段階上げの途中で裏面を生成したり、めくりで表絵を初デコードしたり
+  // しないよう、開始前に裏面4種の生成と表絵のデコードを済ませる
+  for(const r of ["normal","rare","epic","legend"])gachaBackArt(r);
+  for(const name of cards){
+    cardArt(name);
+    const src=ART_SRC_BY_KEY[canonicalCardName(name)+"|"];
+    if(src){const im=new Image();im.src=src;
+      if(im.decode)im.decode().catch(()=>{});}
+  }
+  if(document.body)document.body.classList.add("gachaFxOpen");
   const fxId=++gachaFxSeq;
   const el=document.createElement("div");
   el.id="gachaFx";el.setAttribute("role","dialog");el.setAttribute("aria-label","ガチャ");
@@ -12979,6 +13004,7 @@ function showGachaFx(cards,done){
   const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
   const finish=()=>{
     if(finished)return;finished=true;clearTimers();el.remove();
+    if(document.body)document.body.classList.remove("gachaFxOpen");
     if(done)done();
   };
   const showOne=()=>{
@@ -13138,6 +13164,8 @@ function closeGachaFx(silent){
   gachaFxSeq++;
   const el=document.getElementById("gachaFx");
   if(el)el.remove();
+  if(typeof document!=="undefined"&&document.body)
+    document.body.classList.remove("gachaFxOpen");
   G.gachaFxFinish=null;
 }
 function startRunWithDeckNames(names){
